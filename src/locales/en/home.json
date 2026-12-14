@@ -5,6 +5,12 @@
   "cta_contact": "Contact",
   "cta_project": "Projects",
   "cta_about": "About",
+  "scroll_cue": "Scroll to explore",
+  "featured": {
+    "tagline": "Recent work",
+    "title": "Selected projects",
+    "view_all": "View all projects"
+  },
   "error": {
     "tagline": "Projects",
     "title": "Kristian Gjertsen",

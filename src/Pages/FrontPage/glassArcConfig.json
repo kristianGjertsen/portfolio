@@ -1,0 +1,18 @@
+{
+  "blueStrength": 1.18,
+  "goldStrength": 1.2,
+  "punch": 1.12,
+  "chromeStrength": 1,
+  "gloss": 1.08,
+  "glassClarity": 1,
+  "dispersion": 0.003,
+  "ribbonWidth": 1,
+  "irregularity": 1,
+  "mouseStrength": 1,
+  "mouseRadius": 0.212,
+  "idleAmount": 1,
+  "idleSpeed": 1,
+  "introDuration": 1.65,
+  "scrollLength": 115,
+  "joinAt": 0.55
+}

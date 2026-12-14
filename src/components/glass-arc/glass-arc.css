@@ -1,0 +1,22 @@
+/* Scope every rule to this component. No global resets or body styles. */
+/* --ga-offset-top: height of a sticky/fixed site header above the hero. Set it on the
+   component or any ancestor. The renderer reads the stage's sticky top, so CSS and JS
+   always agree. --ga-travel is set by the renderer as a multiple of the stage height. */
+.ga-layout{--ga-stage-height:calc(100svh - var(--ga-offset-top,0px));--ga-travel:calc(var(--ga-stage-height) * 1.15);position:relative;isolation:isolate;}
+.ga-hero{position:relative;height:calc(var(--ga-stage-height) + var(--ga-travel));}
+.ga-stage{position:sticky;top:var(--ga-offset-top,0px);height:var(--ga-stage-height);overflow:hidden;background:linear-gradient(120deg,#edf7ff,#d5e1ed 60%,#e8e5eb);}
+.ga-canvas{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none;}
+/* Static fallback, only shown (and only loaded) when WebGL 2 is unavailable or lost. */
+.ga-fallback{position:absolute;inset:0;display:none;pointer-events:none;}
+.ga-stage[data-ga-mode=fallback] .ga-fallback{display:block;}
+.ga-title{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;text-align:center;padding:24px;opacity:var(--ga-title-opacity,1);transform:translateY(var(--ga-title-y,0px));pointer-events:none;}
+.ga-title>*{pointer-events:auto;}
+/* Typography comes from the host page; only legibility over the glass is added here. */
+.ga-title h1{text-shadow:0 1px 22px #f6fbffb0;}
+.ga-title p{text-shadow:0 1px 12px white;}
+.ga-cue{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);font:10px system-ui;letter-spacing:3px;text-transform:uppercase;white-space:nowrap;color:#375267;opacity:var(--ga-cue-opacity,1);text-decoration:none;}
+.ga-cue:focus-visible{outline:2px solid #375267;outline-offset:6px;border-radius:2px;}
+.ga-cover{position:relative;z-index:3;margin-top:calc(-1 * var(--ga-stage-height));min-height:var(--ga-stage-height);scroll-margin-top:var(--ga-offset-top,0px);background:#f5f8fb;border-radius:24px 24px 0 0;box-shadow:0 -12px 36px #2d425321;}
+.ga-controls{box-sizing:border-box;position:fixed;z-index:40;top:calc(var(--ga-offset-top,0px) + 10px);left:50%;transform:translateX(-50%);width:min(980px,calc(100% - 20px));max-height:54svh;overflow:auto;overscroll-behavior:contain;padding:10px 14px;background:#f8fbfff0;backdrop-filter:blur(16px);border:1px solid #fff;border-radius:12px;box-shadow:0 8px 32px #405b7033;color:#20384b;font:12px system-ui;}
+.ga-controls *{box-sizing:border-box;}.ga-controls summary{cursor:pointer;font-weight:650;}.ga-controls .ga-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;}.ga-controls button{font:inherit;cursor:pointer;color:#263e51;background:white;border:1px solid #c3d0dc;border-radius:5px;padding:5px 8px;}.ga-controls input{accent-color:#526e86;min-width:0;width:100%;}.ga-controls .ga-actions input{width:auto;flex:1;min-width:85px;}.ga-controls .ga-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:7px 16px;margin:8px 0;}.ga-controls .ga-param{display:grid;grid-template-columns:1fr auto;gap:2px 6px;}.ga-controls .ga-param input{grid-column:1/-1;margin:0;}.ga-controls output{font-variant-numeric:tabular-nums;color:#526a7c;}.ga-controls .ga-status{font-size:10px;color:#526a7c;margin-top:5px;}.ga-controls .ga-heading{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin:9px 0 0;}
+@media(prefers-reduced-motion:reduce){.ga-title{transform:none;opacity:1}.ga-cue{opacity:1}}
