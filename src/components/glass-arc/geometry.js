@@ -1,5 +1,5 @@
 import {coverageFromProgress} from './config.js';
-import {storyPoint,storyDrift} from './composition.js';
+import {storyPoint,storyDrift,storyOpening} from './composition.js';
 export const S=224,K=64;
 const TAU=Math.PI*2,DEG=Math.PI/180;
 export const INDICES=new Uint16Array(S*K*6);
@@ -162,7 +162,7 @@ export function geometry(layer,aspect,time,intro,p,ptr,cfg,out,coverage=coverage
  const L=centreline(aspect,time,intro,p,ptr,cfg,story),T=layer.core?SECTION.core:SECTION.blade,phase=layer.phase;
  const {unfold,depth}=separate(L,layer.sep,aspect,time,cfg,coverage);
  const safeUnfold=Math.max(unfold,(story?.weight??0)*.95);
- const arr=out??new Float32Array(LAYER_FLOATS),drift=storyDrift(story,LAYERS.indexOf(layer));
+ const index=LAYERS.indexOf(layer),arr=out??new Float32Array(LAYER_FLOATS),drift=storyDrift(story,index);
  const foldBase=layer.core?.018:.026,twistAmp=layer.core?.10:.17;
  for(let i=0;i<=S;i++){
   const t=L.t[i],w=L.w[i],tip=L.tip[i],nx=sep.nx[i],ny=sep.ny[i],ct=Math.cos(sep.twist[i]),st=Math.sin(sep.twist[i]);
@@ -172,6 +172,7 @@ export function geometry(layer,aspect,time,intro,p,ptr,cfg,out,coverage=coverage
   let fan=layer.offset*w*(.83+.23*Math.sin(t*TAU+phase*.7));
   width*=tip;thick*=tip;fan*=tip;
   const stack=layer.z*tip*depth;
+  const opening=storyOpening(story,t,index,cfg)*tip;
   const localTwist=twistAmp*Math.sin(t*TAU*2+phase),cl=Math.cos(localTwist),sl=Math.sin(localTwist);
   // Glass blade with broad faces, round polished rims and a non-planar folded cross section.
   const fold=foldBase*tip,cx=sep.x[i]+drift[0],cy=sep.y[i]+drift[1],cz=sep.z[i],kPos=sep.kPos[i],kNeg=sep.kNeg[i],row=i*(K+1);
@@ -180,7 +181,7 @@ export function geometry(layer,aspect,time,intro,p,ptr,cfg,out,coverage=coverage
    // sin(q*3.7 + a) expanded with the angle-addition identity: no trig per vertex.
    const v=thick*r+fold*(T.q57[j]*sinP+.44*(T.s37[j]*cosA1+T.c37[j]*sinA1)*T.half[j]);
    const lU=u*cl-v*sl+fan,lV=u*sl+v*cl+stack;
-   let offset=lU*ct-lV*st;const z=lU*st+lV*ct;
+   let offset=lU*ct-lV*st+opening;const z=lU*st+lV*ct;
    // A point offset by o along the normal of a curve with curvature k folds back when k*o > 1. While the
    // layer separates, compress offsets beyond FOLD_SOFT smoothly towards FOLD_MAX. Faded in with the
    // layer's progress, so the resting hero is exactly the original shape.

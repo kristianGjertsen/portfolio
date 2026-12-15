@@ -1,4 +1,4 @@
-// A common centreline reunites the glass after the hero peel.
+// A shared document-space path with local, recurring separation between glass layers.
 export const PAGE_STYLE='parallax';
 const sceneUnit=x=>Math.max(0,Math.min(1,x));
 const sceneEase=x=>{x=sceneUnit(x);return x*x*(3-2*x);};
@@ -48,7 +48,7 @@ export function sampleTrack(track,d){
  return track[track.length-1];
 }
 export function makeStory(p,chapter,scroll,track,hover=0,pointer=null,style=PAGE_STYLE){
- return {weight:storyBlend(p),chapter,scroll,track,hover,pointer,style};
+ return {weight:storyBlend(p),opening:sceneEase((p-.38)/.48),chapter,scroll,track,hover,pointer,style};
 }
 export function storyPoint(t,aspect,time,cfg,story){
  const narrow=sceneEase((aspect-.55)/.65);
@@ -74,4 +74,18 @@ export function storyDrift(story,index){
  if(!story||story.style!=='parallax'||!story.weight)return [0,0];
  const d=(index-2)*story.weight;
  return [d*.006*Math.sin(story.scroll*.85),d*.009*Math.cos(story.scroll*.75)];
+}
+
+// Local apertures are attached to the document, not a global spread of disconnected objects.
+// The irregular envelope opens into larger fans, then relaxes at staggered positions.
+export function storyOpening(story,t,index,cfg){
+ if(!story||story.style!=='parallax'||!story.opening)return 0;
+ const d=story.scroll+1.27-1.54*t;
+ const pulse=.5+.5*Math.sin(d*4.6-.8);
+ const ripple=.5+.5*Math.sin(d*7.3+index*.42+1.2);
+ const gap=.013+.058*pulse*pulse+.018*ripple;
+ const strength=cfg.separationStrength;
+ const side=index-2;
+ // Different layer phases create slight asymmetric peeling; the core remains on the path.
+ return story.opening*strength*side*gap*(1+.12*Math.sin(d*3.1+index*.8));
 }
