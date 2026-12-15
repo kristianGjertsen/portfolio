@@ -62,7 +62,23 @@
 @media(max-width:700px){.ga-chapter{min-height:auto;padding:64px 20px;}.ga-project-chapter{padding:0;}.ga-story-panel{width:100%;background:rgba(248,251,255,.94);}.ga-contact{min-height:65svh;}}
 @media(prefers-reduced-motion:reduce){.ga-continuous .ga-stage{position:relative;}.ga-continuous .ga-cover{margin-top:0;background:#f5f8fb;}.ga-chapter{min-height:auto;}}
 
-*{box-sizing:border-box}body{margin:0;background:#f5f8fb;color:#243847;font:14px system-ui}.demo-projects{max-width:1180px;margin:auto;padding:8vh 5vw 120px}.demo-projects h2{font:42px Georgia;margin:0 0 26px}.demo-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}.demo-card{min-height:180px;padding:30px;background:linear-gradient(150deg,#fff,#e5eef5);border:1px solid white;border-radius:12px;box-shadow:0 10px 30px #42586d15;font:25px Georgia}.demo-card small{display:block;margin-top:12px;font:13px system-ui;color:#577084}.ga-title h1{font:clamp(34px,5.2vw,94px) Georgia,serif;letter-spacing:-.045em;color:#17242e;margin:0}.ga-title p{font:clamp(15px,1.3vw,21px) Georgia,serif;margin:16px 0 0;color:#263c4c}</style></head><body><main class="ga-layout ga-continuous ga-parallax" id="root"><div class="ga-hero" id="hero"><div class="ga-stage" id="stage"><canvas id="canvas" class="ga-canvas" aria-hidden="true"></canvas><div class="ga-title"><h1>Kristian Gjertsen</h1><p>Informatikkstudent ved NTNU</p></div><a class="ga-cue" href="#selected-projects">SCROLL FOR Å UTFORSKE ↓</a></div><section class="ga-cover" id="selected-projects"><div class="demo-projects ga-chapter ga-project-chapter" data-ga-chapter><h2>Utvalgte prosjekter</h2><div class="demo-cards"><article class="demo-card">Full Circuit<small>Full-stack webutvikling</small></article><article class="demo-card">dotDAGENE<small>Web og interaktive opplevelser</small></article></div><p>Demoinnhold. Glasslagene skilles fra hverandre mens denne seksjonen kommer opp foran dem.</p></div><section data-ga-chapter class="ga-chapter ga-about"><div class="ga-story-panel"><h2>Om meg</h2><p>Informatikk ved NTNU</p></div></section><section data-ga-chapter class="ga-chapter ga-playground"><div class="ga-story-panel"><h2>Playground</h2><p>WebGL og GLSL</p></div></section><section data-ga-chapter class="ga-chapter ga-contact"><div class="ga-story-panel"><h2>Kontakt</h2></div></section></section></div></main><script>
+/* Open typography with selective glass surfaces. */
+.ga-continuous .ga-chapter{min-height:0;padding-block:clamp(52px,8vw,112px);}
+.ga-continuous .ga-project-chapter{padding:0;}
+.ga-continuous .ga-featured{position:relative;}
+.ga-continuous .ga-featured>div:first-child{width:fit-content;max-width:100%;padding:12px 18px 12px 0;text-shadow:0 1px 14px #f5f9ff,0 0 24px #f5f9ff;}
+.ga-continuous .ga-featured>div:nth-child(2){margin-top:1.75rem;}
+.ga-continuous .ga-featured button[aria-haspopup=dialog]{background:rgba(250,252,255,.96);transition:transform .2s ease,box-shadow .2s ease;}
+.ga-continuous .ga-featured button[aria-haspopup=dialog]:hover{transform:translateY(-3px);box-shadow:0 14px 34px #2b435326;}
+.ga-story-copy{width:min(100%,37rem);color:#172b3c;text-shadow:0 1px 12px #f7fbff,0 0 26px #f7fbff;}
+.ga-detail-panel{padding:clamp(20px,3vw,32px);background:rgba(248,251,255,.94);border:1px solid white;border-radius:16px;box-shadow:0 12px 36px #243f5314;text-shadow:none;}
+.ga-continuous .ga-story-panel{background:rgba(248,251,255,.93);width:min(100%,37rem);}
+.ga-continuous .ga-contact{min-height:clamp(300px,58svh,560px);}
+.ga-continuous .ga-contact .ga-story-copy{width:min(100%,40rem);padding:24px;}
+@media(max-width:760px){.ga-continuous .ga-chapter{padding:42px 20px;}.ga-continuous .ga-project-chapter{padding:0;}.ga-story-copy{width:100%;}.ga-continuous .ga-featured>div:first-child{background:rgba(248,251,255,.88);border-radius:12px;padding:12px;}.ga-continuous .ga-contact{min-height:250px;}}
+@media(prefers-reduced-motion:reduce){.ga-continuous .ga-featured button[aria-haspopup=dialog]{transition:none;}.ga-continuous .ga-featured button[aria-haspopup=dialog]:hover{transform:none;}}
+
+*{box-sizing:border-box}body{margin:0;background:#f5f8fb;color:#243847;font:14px system-ui}.demo-projects{max-width:1180px;margin:auto;padding:8vh 5vw 120px}.demo-projects h2{font:42px Georgia;margin:0 0 26px}.demo-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}.demo-card{min-height:180px;padding:30px;background:linear-gradient(150deg,#fff,#e5eef5);border:1px solid white;border-radius:12px;box-shadow:0 10px 30px #42586d15;font:25px Georgia}.demo-card small{display:block;margin-top:12px;font:13px system-ui;color:#577084}.ga-title h1{font:clamp(34px,5.2vw,94px) Georgia,serif;letter-spacing:-.045em;color:#17242e;margin:0}.ga-title p{font:clamp(15px,1.3vw,21px) Georgia,serif;margin:16px 0 0;color:#263c4c}</style></head><body><main class="ga-layout ga-continuous ga-parallax" id="root"><div class="ga-hero" id="hero"><div class="ga-stage" id="stage"><canvas id="canvas" class="ga-canvas" aria-hidden="true"></canvas><div class="ga-title"><h1>Kristian Gjertsen</h1><p>Informatikkstudent ved NTNU</p></div><a class="ga-cue" href="#selected-projects">SCROLL FOR Å UTFORSKE ↓</a></div><section class="ga-cover" id="selected-projects"><div class="demo-projects ga-chapter ga-project-chapter" data-ga-chapter><h2>Utvalgte prosjekter</h2><div class="demo-cards"><article class="demo-card">Full Circuit<small>Full-stack webutvikling</small></article><article class="demo-card">dotDAGENE<small>Web og interaktive opplevelser</small></article></div><p>Demoinnhold. Glasslagene skilles fra hverandre mens denne seksjonen kommer opp foran dem.</p></div><section data-ga-chapter class="ga-chapter ga-about"><div class="ga-story-copy"><h2>Om meg</h2><p>Informatikk ved NTNU</p></div></section><section data-ga-chapter class="ga-chapter ga-playground"><div class="ga-story-panel"><h2>Playground</h2><p>WebGL og GLSL</p></div></section><section data-ga-chapter class="ga-chapter ga-contact"><div class="ga-story-copy"><h2>Kontakt</h2></div></section></section></div></main><script>
 /** All lengths are viewport heights or normalized stage coordinates, never device pixels. */
 const DEFAULT_CONFIG=Object.freeze({
   blueStrength:1.18,goldStrength:1.20,punch:1.12,chromeStrength:1.0,gloss:1.08,glassClarity:1.0,dispersion:0.003,
@@ -178,8 +194,9 @@ function separationProgress(p,cfg){
  return clamp((p-start)/(end-start));
 }
 /** The shared ribbon centreline: the hero curve plus idle motion and the pointer, which fades out while the layers separate. */
-function curve(t,aspect,time,ptr,cfg,mouse=1){
+function curve(t,aspect,time,ptr,cfg,mouse=1,story=null){
  const o=original(t,aspect,time,cfg);let [x,y,z]=o;
+ if(story?.weight){const q=storyPoint(t,aspect,time,cfg,story);x=mix(x,q.x,story.weight);y=mix(y,q.y,story.weight);z=mix(z,q.z,story.weight);}
  if(ptr&&ptr.force){const dx=ptr.x-x,dy=ptr.y-y,f=Math.exp(-(dx*dx+dy*dy)/(cfg.mouseRadius*cfg.mouseRadius))*ptr.force*cfg.mouseStrength*mouse;x+=dx*f*.48;y+=dy*f*.48;z+=.018*f;}
  return [x,y,z];
 }
@@ -198,17 +215,18 @@ const SECTION={core:sectionTable(true),blade:sectionTable(false)};
 
 // Centreline data shared by all five layers of one frame (it does not depend on the layer).
 const line={key:[],t:new Float64Array(S+1),x:new Float64Array(S+1),y:new Float64Array(S+1),z:new Float64Array(S+1),nx:new Float64Array(S+1),ny:new Float64Array(S+1),w:new Float64Array(S+1),tip:new Float64Array(S+1),twist:new Float64Array(S+1),g:0};
-function centreline(aspect,time,intro,p,ptr,cfg){
- const key=[aspect,time,intro,p,ptr?ptr.x:0,ptr?ptr.y:0,ptr?ptr.force:0,cfg];
+function centreline(aspect,time,intro,p,ptr,cfg,story){
+ const key=[aspect,time,intro,p,ptr?ptr.x:0,ptr?ptr.y:0,ptr?ptr.force:0,cfg,story];
  if(key.every((v,i)=>v===line.key[i]))return line;
  line.key=key;
  const g=separationProgress(p,cfg),mouse=mix(1,cfg.separationMouse,ease(g)),lim=Math.max(.00001,intro);line.g=g;
  for(let i=0;i<=S;i++){
-  const t=i/S*lim,c=curve(t,aspect,time,ptr,cfg,mouse);
-  const a=curve(Math.max(0,t-.0008),aspect,time,ptr,cfg,mouse),b=curve(Math.min(1,t+.0008),aspect,time,ptr,cfg,mouse);
+  const t=i/S*lim,c=curve(t,aspect,time,ptr,cfg,mouse,story);
+  const a=curve(Math.max(0,t-.0008),aspect,time,ptr,cfg,mouse,story),b=curve(Math.min(1,t+.0008),aspect,time,ptr,cfg,mouse,story);
   const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.sqrt(dx*dx+dy*dy)||1;
   line.t[i]=t;line.x[i]=c[0];line.y[i]=c[1];line.z[i]=c[2];line.nx[i]=-dy/len;line.ny[i]=dx/len;
   line.w[i]=(.070+.056*Math.pow(Math.sin(Math.PI*t),.88)+.025*Math.sin(t*TAU*1.2+.55)+.011*Math.sin(t*TAU*2.3+1.2))*cfg.ribbonWidth;
+  if(story?.weight)line.w[i]*=mix(1,storyPoint(t,aspect,time,cfg,story).width,story.weight);
   // Smoothly rounded leading tip while the intro draws the ribbon, tapered ends afterwards.
   line.tip[i]=Math.max(.0008,intro<.99999?Math.sqrt(clamp((lim-t)/.042)):Math.max(.012,Math.sqrt(clamp(Math.min(t,1-t)/.055))));
   line.twist[i]=.53*Math.sin(t*TAU*1.25-.5)+.32*Math.sin(t*TAU*2.1+.8)+.09*Math.sin(t*TAU+time*.5)*cfg.idleAmount;
@@ -282,10 +300,11 @@ function separate(L,s,aspect,time,cfg,coverage){
  * the renderer reuses its buffers so no garbage is produced per frame.
  * `coverage` is how much of the stage the incoming section covers (0–1); by default it is derived from p.
  */
-function geometry(layer,aspect,time,intro,p,ptr,cfg,out,coverage=coverageFromProgress(p,cfg)){
- const L=centreline(aspect,time,intro,p,ptr,cfg),T=layer.core?SECTION.core:SECTION.blade,phase=layer.phase;
+function geometry(layer,aspect,time,intro,p,ptr,cfg,out,coverage=coverageFromProgress(p,cfg),story=null){
+ const L=centreline(aspect,time,intro,p,ptr,cfg,story),T=layer.core?SECTION.core:SECTION.blade,phase=layer.phase;
  const {unfold,depth}=separate(L,layer.sep,aspect,time,cfg,coverage);
- const arr=out??new Float32Array(LAYER_FLOATS);
+ const safeUnfold=Math.max(unfold,(story?.weight??0)*.95);
+ const arr=out??new Float32Array(LAYER_FLOATS),drift=storyDrift(story,LAYERS.indexOf(layer));
  const foldBase=layer.core?.018:.026,twistAmp=layer.core?.10:.17;
  for(let i=0;i<=S;i++){
   const t=L.t[i],w=L.w[i],tip=L.tip[i],nx=sep.nx[i],ny=sep.ny[i],ct=Math.cos(sep.twist[i]),st=Math.sin(sep.twist[i]);
@@ -297,7 +316,7 @@ function geometry(layer,aspect,time,intro,p,ptr,cfg,out,coverage=coverageFromPro
   const stack=layer.z*tip*depth;
   const localTwist=twistAmp*Math.sin(t*TAU*2+phase),cl=Math.cos(localTwist),sl=Math.sin(localTwist);
   // Glass blade with broad faces, round polished rims and a non-planar folded cross section.
-  const fold=foldBase*tip,cx=sep.x[i],cy=sep.y[i],cz=sep.z[i],kPos=sep.kPos[i],kNeg=sep.kNeg[i],row=i*(K+1);
+  const fold=foldBase*tip,cx=sep.x[i]+drift[0],cy=sep.y[i]+drift[1],cz=sep.z[i],kPos=sep.kPos[i],kNeg=sep.kNeg[i],row=i*(K+1);
   for(let j=0;j<=K;j++){
    const q=T.q[j],r=T.r[j],u=width*q;
    // sin(q*3.7 + a) expanded with the angle-addition identity: no trig per vertex.
@@ -308,7 +327,7 @@ function geometry(layer,aspect,time,intro,p,ptr,cfg,out,coverage=coverageFromPro
    // layer separates, compress offsets beyond FOLD_SOFT smoothly towards FOLD_MAX. Faded in with the
    // layer's progress, so the resting hero is exactly the original shape.
    const k=offset>0?kPos:kNeg,bendIn=k*offset;
-   if(unfold>0&&bendIn>FOLD_SOFT)offset+=unfold*((FOLD_SOFT+(FOLD_MAX-FOLD_SOFT)*Math.tanh((bendIn-FOLD_SOFT)/(FOLD_MAX-FOLD_SOFT)))/k-offset);
+   if(safeUnfold>0&&bendIn>FOLD_SOFT)offset+=safeUnfold*((FOLD_SOFT+(FOLD_MAX-FOLD_SOFT)*Math.tanh((bendIn-FOLD_SOFT)/(FOLD_MAX-FOLD_SOFT)))/k-offset);
    const at=(row+j)*6;arr[at]=cx+nx*offset;arr[at+1]=cy+ny*offset;arr[at+2]=cz+z;
   }
  }
@@ -324,50 +343,82 @@ function geometry(layer,aspect,time,intro,p,ptr,cfg,out,coverage=coverageFromPro
  return {vertices:arr,indices:INDICES};
 }
 
-// Section targets: x relative to aspect, y in stage heights, angle, uniform scale.
+// A common centreline reunites the glass after the hero peel.
 const PAGE_STYLE='parallax';
 const sceneUnit=x=>Math.max(0,Math.min(1,x));
 const sceneEase=x=>{x=sceneUnit(x);return x*x*(3-2*x);};
 const sceneMix=(a,b,t)=>a+(b-a)*t;
-const sceneFrames={
- parallax:[
- [[-.49,.29,-.53,.71],[-.45,.04,-.85,.68],[.43,-.30,-.45,.67],[.49,.18,-.58,.62],[.43,.38,-.26,.55]],
- [[-.37,.30,.12,.77],[-.40,.04,-.66,.82],[-.43,-.23,-.58,.67],[.47,.30,-.44,.55],[.48,-.34,.40,.52]],
- [[-.48,.34,-.45,.58],[-.46,-.30,.25,.60],[.39,.12,-.65,.80],[.43,-.24,-.30,.65],[.47,.36,-.45,.60]],
- [[-.43,-.30,.12,.70],[-.48,.24,-.35,.63],[.15,-.43,.05,.88],[.46,.33,-.28,.60],[.45,-.33,-.16,.72]]],
- lens:[
- [[-.46,.37,.14,.83],[-.43,.21,-.48,.70],[-.43,-.33,.32,.78],[.45,.26,-.55,.82],[.44,-.24,-.14,.70]],
- [[.46,.35,-.32,.73],[.43,.18,-.66,.79],[.35,-.12,-.46,.83],[.47,-.34,.35,.74],[-.47,.37,.22,.62]],
- [[-.36,.16,-.62,.83],[-.40,-.25,-.24,.74],[.42,.22,-.45,.83],[.46,-.14,.12,.69],[.34,.39,.35,.63]],
- [[-.46,.25,.18,.65],[-.38,-.34,.25,.68],[.18,-.43,.02,.88],[.43,.27,-.42,.66],[.48,-.26,-.12,.63]]]
-};
-function chapterAt(tops,stickyTop){
+const sceneBezier=(a,b,c,d,t)=>{const q=1-t;return q*q*q*a+3*q*q*t*b+3*q*t*t*c+t*t*t*d;};
+const lensFrames=[
+ {x:[-.64,-.46,.64,.62],y:[-.68,-.38,.42,.70],width:.83},
+ {x:[.65,.13,.22,.62],y:[-.70,-.24,.22,.70],width:1.19},
+ {x:[-.64,-.05,-.15,-.65],y:[-.70,-.28,.26,.70],width:1.02},
+ {x:[-.68,-.48,.38,.68],y:[-.64,-.40,.30,.67],width:1.15}
+];
+function storySeparation(p){
+ const peak=.43,end=.83;
+ if(p<=peak-.10)return p;
+ if(p<peak){const u=(p-(peak-.10))/.10;return peak-.10+.10*(u+u*u-u*u*u);}
+ return peak*(1-sceneEase((p-peak)/(end-peak)));
+}
+function storyBlend(p){return sceneEase((p-.59)/.41);}
+function chapterAt(tops,position){
  if(!tops.length)return 0;
  for(let i=0;i<tops.length-1;i++){
-  if(stickyTop>=tops[i+1])continue;
-  return i+sceneUnit((stickyTop-tops[i])/Math.max(1,tops[i+1]-tops[i]));
+  if(position>=tops[i+1])continue;
+  return i+sceneUnit((position-tops[i])/Math.max(1e-6,tops[i+1]-tops[i]));
  }
  return tops.length-1;
 }
-function pagePose(index,p,chapter,aspect,style=PAGE_STYLE){
- const set=sceneFrames[style],c=Math.max(0,Math.min(set.length-1,chapter)),i=Math.floor(c),j=Math.min(set.length-1,i+1);
- const delay=style==='parallax'?index*.035:0;
- const local=sceneEase((c-i-delay)/(1-delay)),a=set[i][index],b=set[j][index],stagger=style==='parallax'?index*.035:(4-index)*.025;
- return {weight:sceneEase((p-.16-stagger)/(.84-stagger)),x:sceneMix(a[0],b[0],local)*aspect,y:sceneMix(a[1],b[1],local),rotation:sceneMix(a[2],b[2],local),scale:sceneMix(a[3],b[3],local)};
+function makeTrack(bounds){
+ if(!bounds.length)return [{d:0,x:.42,w:1},{d:1,x:-.42,w:1}];
+ const knots=[],centers=[.41,-.40,.40,-.41],widths=[.84,1.20,.90,1.14];
+ for(let i=0;i<bounds.length;i++){
+  const [a,b]=bounds[i],len=Math.max(.01,b-a),x=centers[i%4],w=widths[i%4];
+  if(!i)knots.push({d:a-.55,x:.48,w:1},{d:a,x:.46,w:.96});
+  knots.push({d:a+len*.35,x,w},{d:a+len*.68,x:x*.92,w:w*.96});
+  const next=i+1<bounds.length?centers[(i+1)%4]:x;
+  knots.push({d:b,x:(x+next)*.5,w:(w+widths[(i+1)%4])*.5});
+ }
+ const last=knots[knots.length-1];knots.push({d:last.d+.75,x:-.55,w:1.05});
+ return knots;
 }
-// Uniform scale and rotation preserve surface normals and avoid introducing new folds.
-function composeLayer(v,index,p,chapter,aspect,time,pointer,hover,style=PAGE_STYLE){
- const pose=pagePose(index,p,chapter,aspect,style),w=pose.weight;
- if(!w)return v;
- let lx=Infinity,hx=-Infinity,ly=Infinity,hy=-Infinity;
- for(let k=0;k<v.length;k+=6){lx=Math.min(lx,v[k]);hx=Math.max(hx,v[k]);ly=Math.min(ly,v[k+1]);hy=Math.max(hy,v[k+1]);}
- const cx=(lx+hx)/2,cy=(ly+hy)/2,parallax=style==='parallax'?.045*Math.sin(chapter*2.1+index*.85):0;
- const pull=style==='parallax'&&pointer?sceneUnit(hover)*.32:0;
- const dx=pointer?Math.max(-.28,Math.min(.28,pointer.x-pose.x))*pull:0,dy=pointer?Math.max(-.28,Math.min(.28,pointer.y-pose.y))*pull:0;
- const tx=sceneMix(cx,pose.x+dx,w),ty=sceneMix(cy,pose.y+parallax+.012*Math.sin(time*.45+index*1.6)+dy,w);
- const angle=pose.rotation*w,co=Math.cos(angle),si=Math.sin(angle),scale=sceneMix(1,pose.scale,w);
- for(let k=0;k<v.length;k+=6){const x=(v[k]-cx)*scale,y=(v[k+1]-cy)*scale,nx=v[k+3],ny=v[k+4];v[k]=tx+x*co-y*si;v[k+1]=ty+x*si+y*co;v[k+2]*=scale;v[k+3]=nx*co-ny*si;v[k+4]=nx*si+ny*co;}
- return v;
+function sampleTrack(track,d){
+ if(d<=track[0].d)return track[0];
+ for(let i=1;i<track.length;i++){
+  const a=track[i-1],b=track[i];if(d>b.d)continue;
+  const f=sceneEase((d-a.d)/Math.max(1e-6,b.d-a.d));
+  return {x:sceneMix(a.x,b.x,f),w:sceneMix(a.w,b.w,f)};
+ }
+ return track[track.length-1];
+}
+function makeStory(p,chapter,scroll,track,hover=0,pointer=null,style=PAGE_STYLE){
+ return {weight:storyBlend(p),chapter,scroll,track,hover,pointer,style};
+}
+function storyPoint(t,aspect,time,cfg,story){
+ const narrow=sceneEase((aspect-.55)/.65);
+ let x,y,width;
+ if(story.style==='parallax'){
+  y=-.77+1.54*t;
+  const sample=sampleTrack(story.track,story.scroll+.5-y);
+  x=sceneMix(.44,sample.x,narrow)*aspect;width=sample.w;
+ }else{
+  const ch=Math.max(0,Math.min(3,story.chapter)),i=Math.floor(ch),j=Math.min(3,i+1),f=sceneEase(ch-i),a=lensFrames[i],b=lensFrames[j];
+  x=sceneMix(.44,sceneMix(sceneBezier(...a.x,t),sceneBezier(...b.x,t),f),narrow)*aspect;
+  y=sceneMix(sceneBezier(...a.y,t),sceneBezier(...b.y,t),f);width=sceneMix(a.width,b.width,f);
+ }
+ const idle=cfg.idleAmount;
+ x+=.012*Math.sin(t*6-time*.42)*idle;y+=.006*Math.sin(t*8+time*.5)*idle;
+ if(story.style==='parallax'&&story.pointer&&story.hover){
+  const dx=story.pointer.x-x,dy=story.pointer.y-y,f=Math.exp(-(dx*dx+dy*dy)/.30)*story.hover*.085;
+  x+=dx*f;y+=dy*f;
+ }
+ return {x,y,z:.024*Math.sin(t*Math.PI*2+time*.28)*idle,width:width*sceneMix(.72,1,narrow)};
+}
+function storyDrift(story,index){
+ if(!story||story.style!=='parallax'||!story.weight)return [0,0];
+ const d=(index-2)*story.weight;
+ return [d*.006*Math.sin(story.scroll*.85),d*.009*Math.cos(story.scroll*.75)];
 }
 
 const fullVS=`#version 300 es
@@ -645,7 +696,7 @@ function mountGlassArc({canvas,stage,hero,config:initialConfig,holdIntro=false,o
  const cover=hero.querySelector(':scope > .ga-cover')??hero.parentElement?.querySelector(':scope > .ga-cover')??null;
  const continuous=cover?.parentElement===hero;
  const chapters=continuous?Array.from(cover.querySelectorAll('[data-ga-chapter]')):[];
- let chapter=0,lastChapter=-1,hover=0,hoverTarget=0;
+ let chapter=0,lastChapter=-1,hover=0,hoverTarget=0,worldScroll=0,lastWorldScroll=-1,track=null,trackKey='';
  // The stage may stick below a site header (CSS --ga-offset-top). Progress starts when the stage sticks.
  const readStickyTop=()=>{stickyTop=parseFloat(getComputedStyle(stage).top)||0;};readStickyTop();
  const setMode=mode=>{stage.dataset.gaMode=mode;};
@@ -850,10 +901,9 @@ function mountGlassArc({canvas,stage,hero,config:initialConfig,holdIntro=false,o
  draw=(intro,p,coverage)=>{
   resize();const aspect=W/H;let [src,dst,back]=scene;setBackFilter(back);bind(src);fullscreen(programs.bg,null);
   if(intro>.0001){
-   for(let i=0;i<LAYERS.length;i++){
-    geometry(LAYERS[i],aspect,clock,intro,continuous?Math.min(p,.62):p,pointer,config,meshes[i].vertices,coverage);
-    if(continuous)composeLayer(meshes[i].vertices,i,p,chapter,aspect,clock*config.idleAmount,pointer,hover);
-   }
+   const story=continuous?makeStory(p,chapter,worldScroll,track,hover,pointer):null;
+   const separation=continuous?storySeparation(p):p;
+   for(let i=0;i<LAYERS.length;i++)geometry(LAYERS[i],aspect,clock,intro,separation,pointer,config,meshes[i].vertices,coverage,story);
    measureBoxes(aspect);full.x1=W;full.y1=H;
    const slot=vertexRing[ringSlot];ringSlot=(ringSlot+1)%VERTEX_RING;
    gl.bindBuffer(gl.ARRAY_BUFFER,slot.vbo);gl.bufferSubData(gl.ARRAY_BUFFER,0,vertexData);
@@ -901,7 +951,13 @@ function mountGlassArc({canvas,stage,hero,config:initialConfig,holdIntro=false,o
   if(document.hidden){drewLastFrame=false;return;}
   const rect=hero.getBoundingClientRect(),h=stage.offsetHeight;if(!h)return;
   if(rect.bottom<=0||rect.top>=window.innerHeight){drewLastFrame=false;return;}
-  chapter=continuous?chapterAt(chapters.map(el=>el.getBoundingClientRect().top),stickyTop):0;
+  if(continuous){
+   worldScroll=Math.max(0,(stickyTop-rect.top)/h);
+   const bounds=chapters.map(el=>{const r=el.getBoundingClientRect();return [(r.top-rect.top)/h,(r.bottom-rect.top)/h];});
+   const key=bounds.map(b=>b.map(v=>v.toFixed(4)).join(':')).join('|');
+   if(key!==trackKey||!track){track=makeTrack(bounds);trackKey=key;dirty=true;}
+   chapter=chapterAt(bounds.map(b=>(b[0]+b[1])*.5),worldScroll+.5);
+  }
   const coverTop=cover?cover.getBoundingClientRect().top:NaN;
   const metrics=scrollMetrics(h,config),p=clamp01((stickyTop-rect.top)/metrics.travel);
   if(Math.abs(p-lastProgress)>.0001||dirty){onProgress(p,metrics);lastProgress=p;}
@@ -914,18 +970,18 @@ function mountGlassArc({canvas,stage,hero,config:initialConfig,holdIntro=false,o
   // Hidden hero links must not stay focusable. The raw scroll position counts too, so focus never lags behind.
   setInert(title,titleOpacity<.04||p>=.48||shown>=.48);setInert(cue,!still&&(p>=.20||shown>=.20));
   writeVar('--ga-title-opacity',titleOpacity.toFixed(3));writeVar('--ga-title-y',`${still?0:(-shown*38).toFixed(2)}px`);writeVar('--ga-cue-opacity',(still?1:intro*(1-renderEase(shown/.20))).toFixed(3));
-  if(document.hidden||rect.bottom<=0||rect.top>=window.innerHeight||(!continuous&&p>=1&&shown>=1)){drewLastFrame=false;return;}
+  if(document.hidden||rect.bottom<=0||rect.top>=window.innerHeight||(still&&continuous&&p>=1)||(!continuous&&p>=1&&shown>=1)){drewLastFrame=false;return;}
   if(!still){if(playing)clock+=dt*config.idleSpeed;if(!introHeld)elapsed+=dt;}
   for(const axis of ['x','y'])pointer[axis]+=(target[axis]-pointer[axis])*(1-Math.exp(-dt*10));pointer.force+=(target.force-pointer.force)*(1-Math.exp(-dt*7));if(still)pointer.force=0;
   hover+=(hoverTarget-hover)*(1-Math.exp(-dt*8));if(still)hover=0;
   const animating=!still&&(intro<1||(playing&&config.idleSpeed>0&&config.idleAmount>0)||pointer.force>.001||target.force>0||Math.abs(hover-hoverTarget)>.001);
   let drew=false;
-  if(draw&&((animating&&(!introHeld||intro>0))||dirty||shown!==lastDrawProgress||chapter!==lastChapter)){
+  if(draw&&((animating&&(!introHeld||intro>0))||dirty||shown!==lastDrawProgress||chapter!==lastChapter||worldScroll!==lastWorldScroll)){
    // How much of the stage the section below covers at the rendered progress. Measured from the real
    // layout (the cover's distance from the hero's top), so the glass follows the actual section.
    const coverOffset=cover?coverTop-rect.top:metrics.travel;
    const coverage=still?0:clamp01((h+shown*metrics.travel-coverOffset)/h);
-   try{draw(intro,still?0:shown,coverage);lastDrawProgress=shown;lastChapter=chapter;drew=true;}
+   try{draw(intro,still?0:shown,coverage);lastDrawProgress=shown;lastChapter=chapter;lastWorldScroll=worldScroll;drew=true;}
    catch(e){draw=null;hasGL=false;canvas.style.visibility='hidden';setMode('fallback');release();onStatus('Statisk fallback: '+(e.message||e));}
   }
   // Only consecutive drawn frames say anything about rendering cost.

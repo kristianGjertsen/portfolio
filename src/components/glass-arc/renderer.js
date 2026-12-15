@@ -1,7 +1,7 @@
 import {geometry,LAYERS,INDICES,LAYER_FLOATS} from './geometry.js';
 import {fullVS,meshVS,depthFS,backFS,backgroundFS,finalFS,frontFS,copyFS,resampleFS,fxaaFS} from './shaders.js';
 import {normalizeConfig,scrollMetrics,clamp01} from './config.js';
-import {PAGE_STYLE,chapterAt,composeLayer} from './composition.js';
+import {PAGE_STYLE,chapterAt,makeTrack,makeStory,storySeparation} from './composition.js';
 const renderEase=x=>{x=clamp01(x);return x*x*(3-2*x)};
 
 /** Upper bound for internal render pixels (about 4K), e.g. with supersampling on a large Retina screen. */
@@ -39,7 +39,7 @@ export function mountGlassArc({canvas,stage,hero,config:initialConfig,holdIntro=
  const cover=hero.querySelector(':scope > .ga-cover')??hero.parentElement?.querySelector(':scope > .ga-cover')??null;
  const continuous=cover?.parentElement===hero;
  const chapters=continuous?Array.from(cover.querySelectorAll('[data-ga-chapter]')):[];
- let chapter=0,lastChapter=-1,hover=0,hoverTarget=0;
+ let chapter=0,lastChapter=-1,hover=0,hoverTarget=0,worldScroll=0,lastWorldScroll=-1,track=null,trackKey='';
  // The stage may stick below a site header (CSS --ga-offset-top). Progress starts when the stage sticks.
  const readStickyTop=()=>{stickyTop=parseFloat(getComputedStyle(stage).top)||0;};readStickyTop();
  const setMode=mode=>{stage.dataset.gaMode=mode;};
@@ -244,10 +244,9 @@ export function mountGlassArc({canvas,stage,hero,config:initialConfig,holdIntro=
  draw=(intro,p,coverage)=>{
   resize();const aspect=W/H;let [src,dst,back]=scene;setBackFilter(back);bind(src);fullscreen(programs.bg,null);
   if(intro>.0001){
-   for(let i=0;i<LAYERS.length;i++){
-    geometry(LAYERS[i],aspect,clock,intro,continuous?Math.min(p,.62):p,pointer,config,meshes[i].vertices,coverage);
-    if(continuous)composeLayer(meshes[i].vertices,i,p,chapter,aspect,clock*config.idleAmount,pointer,hover);
-   }
+   const story=continuous?makeStory(p,chapter,worldScroll,track,hover,pointer):null;
+   const separation=continuous?storySeparation(p):p;
+   for(let i=0;i<LAYERS.length;i++)geometry(LAYERS[i],aspect,clock,intro,separation,pointer,config,meshes[i].vertices,coverage,story);
    measureBoxes(aspect);full.x1=W;full.y1=H;
    const slot=vertexRing[ringSlot];ringSlot=(ringSlot+1)%VERTEX_RING;
    gl.bindBuffer(gl.ARRAY_BUFFER,slot.vbo);gl.bufferSubData(gl.ARRAY_BUFFER,0,vertexData);
@@ -295,7 +294,13 @@ export function mountGlassArc({canvas,stage,hero,config:initialConfig,holdIntro=
   if(document.hidden){drewLastFrame=false;return;}
   const rect=hero.getBoundingClientRect(),h=stage.offsetHeight;if(!h)return;
   if(rect.bottom<=0||rect.top>=window.innerHeight){drewLastFrame=false;return;}
-  chapter=continuous?chapterAt(chapters.map(el=>el.getBoundingClientRect().top),stickyTop):0;
+  if(continuous){
+   worldScroll=Math.max(0,(stickyTop-rect.top)/h);
+   const bounds=chapters.map(el=>{const r=el.getBoundingClientRect();return [(r.top-rect.top)/h,(r.bottom-rect.top)/h];});
+   const key=bounds.map(b=>b.map(v=>v.toFixed(4)).join(':')).join('|');
+   if(key!==trackKey||!track){track=makeTrack(bounds);trackKey=key;dirty=true;}
+   chapter=chapterAt(bounds.map(b=>(b[0]+b[1])*.5),worldScroll+.5);
+  }
   const coverTop=cover?cover.getBoundingClientRect().top:NaN;
   const metrics=scrollMetrics(h,config),p=clamp01((stickyTop-rect.top)/metrics.travel);
   if(Math.abs(p-lastProgress)>.0001||dirty){onProgress(p,metrics);lastProgress=p;}
@@ -308,18 +313,18 @@ export function mountGlassArc({canvas,stage,hero,config:initialConfig,holdIntro=
   // Hidden hero links must not stay focusable. The raw scroll position counts too, so focus never lags behind.
   setInert(title,titleOpacity<.04||p>=.48||shown>=.48);setInert(cue,!still&&(p>=.20||shown>=.20));
   writeVar('--ga-title-opacity',titleOpacity.toFixed(3));writeVar('--ga-title-y',`${still?0:(-shown*38).toFixed(2)}px`);writeVar('--ga-cue-opacity',(still?1:intro*(1-renderEase(shown/.20))).toFixed(3));
-  if(document.hidden||rect.bottom<=0||rect.top>=window.innerHeight||(!continuous&&p>=1&&shown>=1)){drewLastFrame=false;return;}
+  if(document.hidden||rect.bottom<=0||rect.top>=window.innerHeight||(still&&continuous&&p>=1)||(!continuous&&p>=1&&shown>=1)){drewLastFrame=false;return;}
   if(!still){if(playing)clock+=dt*config.idleSpeed;if(!introHeld)elapsed+=dt;}
   for(const axis of ['x','y'])pointer[axis]+=(target[axis]-pointer[axis])*(1-Math.exp(-dt*10));pointer.force+=(target.force-pointer.force)*(1-Math.exp(-dt*7));if(still)pointer.force=0;
   hover+=(hoverTarget-hover)*(1-Math.exp(-dt*8));if(still)hover=0;
   const animating=!still&&(intro<1||(playing&&config.idleSpeed>0&&config.idleAmount>0)||pointer.force>.001||target.force>0||Math.abs(hover-hoverTarget)>.001);
   let drew=false;
-  if(draw&&((animating&&(!introHeld||intro>0))||dirty||shown!==lastDrawProgress||chapter!==lastChapter)){
+  if(draw&&((animating&&(!introHeld||intro>0))||dirty||shown!==lastDrawProgress||chapter!==lastChapter||worldScroll!==lastWorldScroll)){
    // How much of the stage the section below covers at the rendered progress. Measured from the real
    // layout (the cover's distance from the hero's top), so the glass follows the actual section.
    const coverOffset=cover?coverTop-rect.top:metrics.travel;
    const coverage=still?0:clamp01((h+shown*metrics.travel-coverOffset)/h);
-   try{draw(intro,still?0:shown,coverage);lastDrawProgress=shown;lastChapter=chapter;drew=true;}
+   try{draw(intro,still?0:shown,coverage);lastDrawProgress=shown;lastChapter=chapter;lastWorldScroll=worldScroll;drew=true;}
    catch(e){draw=null;hasGL=false;canvas.style.visibility='hidden';setMode('fallback');release();onStatus('Statisk fallback: '+(e.message||e));}
   }
   // Only consecutive drawn frames say anything about rendering cost.

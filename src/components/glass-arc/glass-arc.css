@@ -61,3 +61,19 @@
 .ga-continuous .ga-stage[data-ga-mode=fallback]+.ga-cover{background:rgba(245,248,251,.93);}
 @media(max-width:700px){.ga-chapter{min-height:auto;padding:64px 20px;}.ga-project-chapter{padding:0;}.ga-story-panel{width:100%;background:rgba(248,251,255,.94);}.ga-contact{min-height:65svh;}}
 @media(prefers-reduced-motion:reduce){.ga-continuous .ga-stage{position:relative;}.ga-continuous .ga-cover{margin-top:0;background:#f5f8fb;}.ga-chapter{min-height:auto;}}
+
+/* Open typography with selective glass surfaces. */
+.ga-continuous .ga-chapter{min-height:0;padding-block:clamp(52px,8vw,112px);}
+.ga-continuous .ga-project-chapter{padding:0;}
+.ga-continuous .ga-featured{position:relative;}
+.ga-continuous .ga-featured>div:first-child{width:fit-content;max-width:100%;padding:12px 18px 12px 0;text-shadow:0 1px 14px #f5f9ff,0 0 24px #f5f9ff;}
+.ga-continuous .ga-featured>div:nth-child(2){margin-top:1.75rem;}
+.ga-continuous .ga-featured button[aria-haspopup=dialog]{background:rgba(250,252,255,.96);transition:transform .2s ease,box-shadow .2s ease;}
+.ga-continuous .ga-featured button[aria-haspopup=dialog]:hover{transform:translateY(-3px);box-shadow:0 14px 34px #2b435326;}
+.ga-story-copy{width:min(100%,37rem);color:#172b3c;text-shadow:0 1px 12px #f7fbff,0 0 26px #f7fbff;}
+.ga-detail-panel{padding:clamp(20px,3vw,32px);background:rgba(248,251,255,.94);border:1px solid white;border-radius:16px;box-shadow:0 12px 36px #243f5314;text-shadow:none;}
+.ga-continuous .ga-story-panel{background:rgba(248,251,255,.93);width:min(100%,37rem);}
+.ga-continuous .ga-contact{min-height:clamp(300px,58svh,560px);}
+.ga-continuous .ga-contact .ga-story-copy{width:min(100%,40rem);padding:24px;}
+@media(max-width:760px){.ga-continuous .ga-chapter{padding:42px 20px;}.ga-continuous .ga-project-chapter{padding:0;}.ga-story-copy{width:100%;}.ga-continuous .ga-featured>div:first-child{background:rgba(248,251,255,.88);border-radius:12px;padding:12px;}.ga-continuous .ga-contact{min-height:250px;}}
+@media(prefers-reduced-motion:reduce){.ga-continuous .ga-featured button[aria-haspopup=dialog]{transition:none;}.ga-continuous .ga-featured button[aria-haspopup=dialog]:hover{transform:none;}}

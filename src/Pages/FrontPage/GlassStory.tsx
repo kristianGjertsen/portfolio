@@ -6,11 +6,11 @@ export default function GlassStory() {
     return (
         <>
             <section data-ga-chapter className="ga-chapter ga-about" aria-labelledby="ga-about-heading">
-                <div className="ga-story-panel">
+                <div className="ga-story-copy">
                     <p className="ga-eyebrow">02 / {t("story.about")}</p>
                     <h2 id="ga-about-heading" className="font-display text-4xl sm:text-5xl">{t("story.about")}</h2>
                     <p className="mt-4 text-ink/75">{t("lead", { ns: "about" })}</p>
-                    <div className="mt-6 grid gap-5">
+                    <div className="ga-detail-panel mt-6 grid gap-5">
                         {[0, 1, 2].map(index => (
                             <div key={index}>
                                 <h3 className="font-display text-xl">{t(`sections.${index}.title`, { ns: "about" })}</h3>
@@ -33,7 +33,7 @@ export default function GlassStory() {
                 </div>
             </section>
             <section data-ga-chapter className="ga-chapter ga-contact" aria-labelledby="ga-contact-heading">
-                <div className="ga-story-panel">
+                <div className="ga-story-copy">
                     <p className="ga-eyebrow">04 / {t("cta_contact")}</p>
                     <h2 id="ga-contact-heading" className="font-display text-4xl sm:text-5xl">{t("story.contact")}</h2>
                     <p className="mt-4 text-ink/75">{t("story.contactText")}</p>

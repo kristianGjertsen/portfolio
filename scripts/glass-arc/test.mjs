@@ -53,20 +53,35 @@ assert.ok(pull(1)<pull(0)*.5,`pointer ${pull(1)} vs ${pull(0)}`);
 assert.equal(separationProgress(c.separationStart,c),0);assert.equal(separationProgress(c.separationEnd,c),1);
 console.log(`${tested} geometry checks passed; largest change per 0.2 % scroll ${maxStep.toFixed(4)} (normals ${maxTurn.toFixed(3)}); cover starts at ${Math.round(m.coverStartProgress*100)} % scroll.`);
 
-import {chapterAt,composeLayer,pagePose,PAGE_STYLE} from '../../src/components/glass-arc/composition.js';
-assert.equal(chapterAt([0,100,200,300],50),.5);
-assert.equal(chapterAt([0,100,200,300],300),3);
-let sceneChecks=0;
-for(const aspect of [.6,1.8,2.5])for(const chapter of [0,.99,1,1.5,2,3])for(const p of [0,.5,1])for(let i=0;i<LAYERS.length;i++){
- const base=geometry(LAYERS[i],aspect,.5,1,Math.min(p,.62),null,c,new Float32Array(LAYER_FLOATS)).vertices;
- const a=composeLayer(base.slice(),i,p,chapter,aspect,.5,null,0),b=composeLayer(base.slice(),i,p,chapter,aspect,.5,null,0);
- assert.ok(a.every(Number.isFinite));assert.ok(a.every((x,k)=>x===b[k]));if(p===0)assert.ok(a.every((x,k)=>x===base[k]));
- for(let k=3;k<a.length;k+=6)assert.ok(Math.hypot(a[k],a[k+1],a[k+2])<1.001);
- const pose=pagePose(i,p,chapter,aspect);assert.ok(pose.weight>=0&&pose.weight<=1&&pose.scale>0);sceneChecks++;
+import {chapterAt,makeTrack,sampleTrack,makeStory,storyPoint,storySeparation,storyBlend,PAGE_STYLE} from '../../src/components/glass-arc/composition.js';
+const track=makeTrack([[1.15,2.1],[2.1,3.2],[3.2,4],[4,4.8]]);
+assert.equal(storySeparation(0),0);assert.equal(storySeparation(.3),.3);assert.equal(storySeparation(1),0);
+assert.ok(storySeparation(.43)>.4);assert.equal(storyBlend(0),0);assert.equal(storyBlend(1),1);
+assert.equal(chapterAt([0,1,2,3],1.5),1.5);
+assert.ok(sampleTrack(track,2.6).w>sampleTrack(track,1.6).w);
+let storyChecks=0,maxStoryStep=0;
+function storyBuild(p,ch,scroll,aspect,ptr=null,hover=0){
+ const story=makeStory(p,ch,scroll,track,hover,ptr);
+ return LAYERS.map(l=>geometry(l,aspect,.5,1,storySeparation(p),ptr,c,new Float32Array(LAYER_FLOATS),coverageFromProgress(p,c),story).vertices);
 }
-for(let i=0;i<LAYERS.length;i++)for(const k of [1,2]){const a=pagePose(i,1,k-.0001,1.8),b=pagePose(i,1,k+.0001,1.8);assert.ok(Math.hypot(a.x-b.x,a.y-b.y)<.001);}
-const hoverBase=geometry(LAYERS[0],1.8,.5,1,.62,null,c).vertices;
-const noHover=composeLayer(hoverBase.slice(),0,1,0,1.8,.5,{x:0,y:0},0);
-const yesHover=composeLayer(hoverBase.slice(),0,1,0,1.8,.5,{x:0,y:0},1);
-assert.equal(noHover.every((x,k)=>x===yesHover[k]),PAGE_STYLE==='lens');
-console.log(sceneChecks+' persistent composition checks passed ('+PAGE_STYLE+')');
+for(const aspect of [.6,1,1.8,2.5]){
+ const rest=build(0,aspect);assert.equal(maxDiff(rest,storyBuild(0,0,0,aspect)),0);
+ assert.ok(spread(storyBuild(.43,0,.5,aspect))>spread(storyBuild(1,0,1.15,aspect))*1.15,'layers must reunite');
+ for(const p of [0,.25,.43,.53,.65,.8,.96,1]){
+  const ch=0,scroll=p*1.15,a=storyBuild(p,ch,scroll,aspect),b=storyBuild(Math.min(1,p+.001),ch,scroll+.00115,aspect);
+  for(const v of a){assert.ok(v.every(Number.isFinite));for(let k=2;k<v.length;k+=6)assert.ok(Math.abs(v[k])<.6);storyChecks++;}
+  const step=maxDiff(a,b,0,3);maxStoryStep=Math.max(maxStoryStep,step);assert.ok(step<.05,'story jump '+step+' p='+p+' aspect='+aspect);
+ }
+ for(const ch of [0,.5,1,1.5,2,2.5,3]){
+  const a=storyBuild(1,ch,1.15+ch,aspect),b=storyBuild(1,ch,1.15+ch,aspect);
+  assert.equal(maxDiff(a,b),0);
+  for(const v of a){assert.ok(v.every(Number.isFinite));for(let k=3;k<v.length;k+=6)assert.ok(Math.hypot(v[k],v[k+1],v[k+2])<1.001);storyChecks++;}
+ }
+}
+if(PAGE_STYLE==='parallax'){
+ const t=.5,delta=.1,st0=makeStory(1,0,2,track),st1=makeStory(1,0,2+delta,track),cfg={...c,idleAmount:0};
+ const a=storyPoint(t,1.8,0,cfg,st0),b=storyPoint(t+delta/1.54,1.8,0,cfg,st1);assert.ok(Math.abs(a.x-b.x)<1e-9);
+}else{
+ const a=storyPoint(.5,1.8,0,c,makeStory(1,.99999,2,track)),b=storyPoint(.5,1.8,0,c,makeStory(1,1.00001,2,track));assert.ok(Math.abs(a.x-b.x)<.001);
+}
+console.log(storyChecks+' cohesive arc checks passed ('+PAGE_STYLE+'); max position step '+maxStoryStep.toFixed(4));

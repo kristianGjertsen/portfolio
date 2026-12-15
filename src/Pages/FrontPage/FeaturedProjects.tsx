@@ -30,7 +30,7 @@ function FeaturedProjects() {
     const closeSelectedProject = useCallback(() => setSelectedProject(null), []);
 
     return (
-        <div className="mx-auto w-full max-w-6xl px-6 pb-24 pt-14 sm:pt-20">
+        <div className="ga-featured mx-auto w-full max-w-6xl px-6 pb-14 pt-14 sm:pt-20">
             <div className="flex flex-wrap items-end justify-between gap-6">
                 <div>
                     <p className="text-xs uppercase tracking-[0.4em] text-ink/55">
