@@ -3,6 +3,7 @@ import { DEFAULT_CONFIG, type GlassArcConfig } from './config.js';
 import { mountGlassArc, type GlassArcController } from './renderer.js';
 import { mountGlassControls } from './controls.js';
 import './glass-arc.css';
+import { PAGE_STYLE } from './composition.js';
 
 export interface GlassArcProps {
   /** Custom React content over the hero; keep the site's existing typography and actions. */
@@ -78,7 +79,7 @@ export function GlassArc({
   }, [debug]);
 
   return (
-    <div ref={root} className={`ga-layout ${className}`}>
+    <div ref={root} className={`ga-layout ga-continuous ga-${PAGE_STYLE} ${className}`}>
       <div ref={hero} className="ga-hero">
         <div ref={stage} className="ga-stage">
           {fallback && <div className="ga-fallback" aria-hidden="true">{fallback}</div>}
@@ -86,8 +87,8 @@ export function GlassArc({
           <div className="ga-title">{heroContent}</div>
           {scrollLabel && <a className="ga-cue" href={`#${sectionId}`}>{scrollLabel}</a>}
         </div>
+        <section className="ga-cover" id={sectionId}>{children}</section>
       </div>
-      <section className="ga-cover" id={sectionId}>{children}</section>
     </div>
   );
 }

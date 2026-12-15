@@ -44,7 +44,25 @@
 .ga-controls .ga-heading{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin:6px 0 0;color:#526a7c;}
 @media(prefers-reduced-motion:reduce){.ga-title{transform:none;opacity:1}.ga-cue{opacity:1}}
 
-*{box-sizing:border-box}body{margin:0;background:#f5f8fb;color:#243847;font:14px system-ui}.demo-projects{max-width:1180px;margin:auto;padding:8vh 5vw 120px}.demo-projects h2{font:42px Georgia;margin:0 0 26px}.demo-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}.demo-card{min-height:180px;padding:30px;background:linear-gradient(150deg,#fff,#e5eef5);border:1px solid white;border-radius:12px;box-shadow:0 10px 30px #42586d15;font:25px Georgia}.demo-card small{display:block;margin-top:12px;font:13px system-ui;color:#577084}.ga-title h1{font:clamp(34px,5.2vw,94px) Georgia,serif;letter-spacing:-.045em;color:#17242e;margin:0}.ga-title p{font:clamp(15px,1.3vw,21px) Georgia,serif;margin:16px 0 0;color:#263c4c}</style></head><body><main class="ga-layout" id="root"><div class="ga-hero" id="hero"><div class="ga-stage" id="stage"><canvas id="canvas" class="ga-canvas" aria-hidden="true"></canvas><div class="ga-title"><h1>Kristian Gjertsen</h1><p>Informatikkstudent ved NTNU</p></div><a class="ga-cue" href="#selected-projects">SCROLL FOR Å UTFORSKE ↓</a></div></div><section class="ga-cover" id="selected-projects"><div class="demo-projects"><h2>Utvalgte prosjekter</h2><div class="demo-cards"><article class="demo-card">Full Circuit<small>Full-stack webutvikling</small></article><article class="demo-card">dotDAGENE<small>Web og interaktive opplevelser</small></article></div><p>Demoinnhold. Glasslagene skilles fra hverandre mens denne seksjonen kommer opp foran dem.</p></div></section></main><script>
+/* Persistent glass: one sticky canvas behind normal document-flow content. */
+.ga-layout.ga-continuous .ga-hero{height:auto;min-height:var(--ga-stage-height);}
+.ga-continuous .ga-stage{z-index:0;}
+.ga-continuous .ga-cover{margin-top:calc(var(--ga-travel) - var(--ga-stage-height));background:transparent;box-shadow:none;border-radius:0;z-index:1;}
+.ga-chapter{position:relative;min-height:var(--ga-stage-height);display:flex;align-items:center;padding:clamp(32px,7vw,100px) max(6vw,calc((100% - 1152px)/2));}
+.ga-project-chapter{display:block;padding:0;}
+.ga-story-panel{width:min(100%,34rem);padding:clamp(22px,4vw,44px);background:rgba(248,251,255,.88);border:1px solid rgba(255,255,255,.92);border-radius:18px;box-shadow:0 18px 48px #243f5318;}
+.ga-eyebrow{font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;margin:0 0 1rem;color:#42596c;}
+.ga-parallax .ga-about{justify-content:flex-end;}
+.ga-parallax .ga-playground{justify-content:flex-start;}
+.ga-lens .ga-about{justify-content:flex-start;}
+.ga-lens .ga-playground{justify-content:flex-end;}
+.ga-contact{justify-content:center;text-align:center;}
+.ga-contact .ga-story-panel{width:min(100%,38rem);}
+.ga-continuous .ga-stage[data-ga-mode=fallback]+.ga-cover{background:rgba(245,248,251,.93);}
+@media(max-width:700px){.ga-chapter{min-height:auto;padding:64px 20px;}.ga-project-chapter{padding:0;}.ga-story-panel{width:100%;background:rgba(248,251,255,.94);}.ga-contact{min-height:65svh;}}
+@media(prefers-reduced-motion:reduce){.ga-continuous .ga-stage{position:relative;}.ga-continuous .ga-cover{margin-top:0;background:#f5f8fb;}.ga-chapter{min-height:auto;}}
+
+*{box-sizing:border-box}body{margin:0;background:#f5f8fb;color:#243847;font:14px system-ui}.demo-projects{max-width:1180px;margin:auto;padding:8vh 5vw 120px}.demo-projects h2{font:42px Georgia;margin:0 0 26px}.demo-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}.demo-card{min-height:180px;padding:30px;background:linear-gradient(150deg,#fff,#e5eef5);border:1px solid white;border-radius:12px;box-shadow:0 10px 30px #42586d15;font:25px Georgia}.demo-card small{display:block;margin-top:12px;font:13px system-ui;color:#577084}.ga-title h1{font:clamp(34px,5.2vw,94px) Georgia,serif;letter-spacing:-.045em;color:#17242e;margin:0}.ga-title p{font:clamp(15px,1.3vw,21px) Georgia,serif;margin:16px 0 0;color:#263c4c}</style></head><body><main class="ga-layout ga-continuous ga-parallax" id="root"><div class="ga-hero" id="hero"><div class="ga-stage" id="stage"><canvas id="canvas" class="ga-canvas" aria-hidden="true"></canvas><div class="ga-title"><h1>Kristian Gjertsen</h1><p>Informatikkstudent ved NTNU</p></div><a class="ga-cue" href="#selected-projects">SCROLL FOR Å UTFORSKE ↓</a></div><section class="ga-cover" id="selected-projects"><div class="demo-projects ga-chapter ga-project-chapter" data-ga-chapter><h2>Utvalgte prosjekter</h2><div class="demo-cards"><article class="demo-card">Full Circuit<small>Full-stack webutvikling</small></article><article class="demo-card">dotDAGENE<small>Web og interaktive opplevelser</small></article></div><p>Demoinnhold. Glasslagene skilles fra hverandre mens denne seksjonen kommer opp foran dem.</p></div><section data-ga-chapter class="ga-chapter ga-about"><div class="ga-story-panel"><h2>Om meg</h2><p>Informatikk ved NTNU</p></div></section><section data-ga-chapter class="ga-chapter ga-playground"><div class="ga-story-panel"><h2>Playground</h2><p>WebGL og GLSL</p></div></section><section data-ga-chapter class="ga-chapter ga-contact"><div class="ga-story-panel"><h2>Kontakt</h2></div></section></section></div></main><script>
 /** All lengths are viewport heights or normalized stage coordinates, never device pixels. */
 const DEFAULT_CONFIG=Object.freeze({
   blueStrength:1.18,goldStrength:1.20,punch:1.12,chromeStrength:1.0,gloss:1.08,glassClarity:1.0,dispersion:0.003,
@@ -304,6 +322,52 @@ function geometry(layer,aspect,time,intro,p,ptr,cfg,out,coverage=coverageFromPro
   }
  }
  return {vertices:arr,indices:INDICES};
+}
+
+// Section targets: x relative to aspect, y in stage heights, angle, uniform scale.
+const PAGE_STYLE='parallax';
+const sceneUnit=x=>Math.max(0,Math.min(1,x));
+const sceneEase=x=>{x=sceneUnit(x);return x*x*(3-2*x);};
+const sceneMix=(a,b,t)=>a+(b-a)*t;
+const sceneFrames={
+ parallax:[
+ [[-.49,.29,-.53,.71],[-.45,.04,-.85,.68],[.43,-.30,-.45,.67],[.49,.18,-.58,.62],[.43,.38,-.26,.55]],
+ [[-.37,.30,.12,.77],[-.40,.04,-.66,.82],[-.43,-.23,-.58,.67],[.47,.30,-.44,.55],[.48,-.34,.40,.52]],
+ [[-.48,.34,-.45,.58],[-.46,-.30,.25,.60],[.39,.12,-.65,.80],[.43,-.24,-.30,.65],[.47,.36,-.45,.60]],
+ [[-.43,-.30,.12,.70],[-.48,.24,-.35,.63],[.15,-.43,.05,.88],[.46,.33,-.28,.60],[.45,-.33,-.16,.72]]],
+ lens:[
+ [[-.46,.37,.14,.83],[-.43,.21,-.48,.70],[-.43,-.33,.32,.78],[.45,.26,-.55,.82],[.44,-.24,-.14,.70]],
+ [[.46,.35,-.32,.73],[.43,.18,-.66,.79],[.35,-.12,-.46,.83],[.47,-.34,.35,.74],[-.47,.37,.22,.62]],
+ [[-.36,.16,-.62,.83],[-.40,-.25,-.24,.74],[.42,.22,-.45,.83],[.46,-.14,.12,.69],[.34,.39,.35,.63]],
+ [[-.46,.25,.18,.65],[-.38,-.34,.25,.68],[.18,-.43,.02,.88],[.43,.27,-.42,.66],[.48,-.26,-.12,.63]]]
+};
+function chapterAt(tops,stickyTop){
+ if(!tops.length)return 0;
+ for(let i=0;i<tops.length-1;i++){
+  if(stickyTop>=tops[i+1])continue;
+  return i+sceneUnit((stickyTop-tops[i])/Math.max(1,tops[i+1]-tops[i]));
+ }
+ return tops.length-1;
+}
+function pagePose(index,p,chapter,aspect,style=PAGE_STYLE){
+ const set=sceneFrames[style],c=Math.max(0,Math.min(set.length-1,chapter)),i=Math.floor(c),j=Math.min(set.length-1,i+1);
+ const delay=style==='parallax'?index*.035:0;
+ const local=sceneEase((c-i-delay)/(1-delay)),a=set[i][index],b=set[j][index],stagger=style==='parallax'?index*.035:(4-index)*.025;
+ return {weight:sceneEase((p-.16-stagger)/(.84-stagger)),x:sceneMix(a[0],b[0],local)*aspect,y:sceneMix(a[1],b[1],local),rotation:sceneMix(a[2],b[2],local),scale:sceneMix(a[3],b[3],local)};
+}
+// Uniform scale and rotation preserve surface normals and avoid introducing new folds.
+function composeLayer(v,index,p,chapter,aspect,time,pointer,hover,style=PAGE_STYLE){
+ const pose=pagePose(index,p,chapter,aspect,style),w=pose.weight;
+ if(!w)return v;
+ let lx=Infinity,hx=-Infinity,ly=Infinity,hy=-Infinity;
+ for(let k=0;k<v.length;k+=6){lx=Math.min(lx,v[k]);hx=Math.max(hx,v[k]);ly=Math.min(ly,v[k+1]);hy=Math.max(hy,v[k+1]);}
+ const cx=(lx+hx)/2,cy=(ly+hy)/2,parallax=style==='parallax'?.045*Math.sin(chapter*2.1+index*.85):0;
+ const pull=style==='parallax'&&pointer?sceneUnit(hover)*.32:0;
+ const dx=pointer?Math.max(-.28,Math.min(.28,pointer.x-pose.x))*pull:0,dy=pointer?Math.max(-.28,Math.min(.28,pointer.y-pose.y))*pull:0;
+ const tx=sceneMix(cx,pose.x+dx,w),ty=sceneMix(cy,pose.y+parallax+.012*Math.sin(time*.45+index*1.6)+dy,w);
+ const angle=pose.rotation*w,co=Math.cos(angle),si=Math.sin(angle),scale=sceneMix(1,pose.scale,w);
+ for(let k=0;k<v.length;k+=6){const x=(v[k]-cx)*scale,y=(v[k+1]-cy)*scale,nx=v[k+3],ny=v[k+4];v[k]=tx+x*co-y*si;v[k+1]=ty+x*si+y*co;v[k+2]*=scale;v[k+3]=nx*co-ny*si;v[k+4]=nx*si+ny*co;}
+ return v;
 }
 
 const fullVS=`#version 300 es
@@ -578,7 +642,10 @@ function mountGlassArc({canvas,stage,hero,config:initialConfig,holdIntro=false,o
  let draw=null,release=()=>{},hasGL=false,describe=()=>'';
  const title=stage.querySelector('.ga-title'),cue=stage.querySelector('.ga-cue');
  // The section that scrolls up over the stage. The separation is synchronised with where it really is.
- const cover=hero.parentElement?.querySelector(':scope > .ga-cover')??null;
+ const cover=hero.querySelector(':scope > .ga-cover')??hero.parentElement?.querySelector(':scope > .ga-cover')??null;
+ const continuous=cover?.parentElement===hero;
+ const chapters=continuous?Array.from(cover.querySelectorAll('[data-ga-chapter]')):[];
+ let chapter=0,lastChapter=-1,hover=0,hoverTarget=0;
  // The stage may stick below a site header (CSS --ga-offset-top). Progress starts when the stage sticks.
  const readStickyTop=()=>{stickyTop=parseFloat(getComputedStyle(stage).top)||0;};readStickyTop();
  const setMode=mode=>{stage.dataset.gaMode=mode;};
@@ -594,9 +661,10 @@ function mountGlassArc({canvas,stage,hero,config:initialConfig,holdIntro=false,o
   hero.style.setProperty('--ga-travel',`calc(var(--ga-stage-height) * ${config.scrollLength/100})`);dirty=true;
  }
  setConfig(config);
- function onPointer(e){if(e.pointerType==='touch'||e.target.closest?.('[data-ga-controls]')){target.force=0;return;}const r=stage.getBoundingClientRect();target.x=(e.clientX-r.left-r.width*.5)/r.height;target.y=(r.height*.5-(e.clientY-r.top))/r.height;if(!target.force){pointer.x=target.x;pointer.y=target.y;}target.force=1;dirty=true;}
- const stopPointer=()=>{target.force=0;dirty=true;};
- stage.addEventListener('pointermove',onPointer,opts);stage.addEventListener('pointerleave',stopPointer,opts);window.addEventListener('blur',stopPointer,opts);
+ function onPointer(e){if(e.pointerType==='touch'||e.target.closest?.('[data-ga-controls]')){target.force=0;hoverTarget=0;return;}const r=stage.getBoundingClientRect();target.x=(e.clientX-r.left-r.width*.5)/r.height;target.y=(r.height*.5-(e.clientY-r.top))/r.height;if(!target.force){pointer.x=target.x;pointer.y=target.y;}target.force=1;hoverTarget=PAGE_STYLE==='parallax'&&Boolean(e.target.closest?.('.ga-project-chapter button[aria-haspopup="dialog"]'))?1:0;dirty=true;}
+ const stopPointer=()=>{target.force=0;hoverTarget=0;dirty=true;};
+ const pointerArea=continuous?hero:stage;
+ pointerArea.addEventListener('pointermove',onPointer,opts);pointerArea.addEventListener('pointerleave',stopPointer,opts);window.addEventListener('blur',stopPointer,opts);
  reduced.addEventListener('change',()=>{dirty=true;},opts);
  const observer=new ResizeObserver(()=>{readStickyTop();dirty=true;});observer.observe(stage);
 
@@ -782,20 +850,24 @@ function mountGlassArc({canvas,stage,hero,config:initialConfig,holdIntro=false,o
  draw=(intro,p,coverage)=>{
   resize();const aspect=W/H;let [src,dst,back]=scene;setBackFilter(back);bind(src);fullscreen(programs.bg,null);
   if(intro>.0001){
-   for(let i=0;i<LAYERS.length;i++)geometry(LAYERS[i],aspect,clock,intro,p,pointer,config,meshes[i].vertices,coverage);
+   for(let i=0;i<LAYERS.length;i++){
+    geometry(LAYERS[i],aspect,clock,intro,continuous?Math.min(p,.62):p,pointer,config,meshes[i].vertices,coverage);
+    if(continuous)composeLayer(meshes[i].vertices,i,p,chapter,aspect,clock*config.idleAmount,pointer,hover);
+   }
    measureBoxes(aspect);full.x1=W;full.y1=H;
    const slot=vertexRing[ringSlot];ringSlot=(ringSlot+1)%VERTEX_RING;
    gl.bindBuffer(gl.ARRAY_BUFFER,slot.vbo);gl.bufferSubData(gl.ARRAY_BUFFER,0,vertexData);
-   const f=programs.front;gl.enable(gl.SCISSOR_TEST);
+   const f=programs.front;gl.enable(gl.SCISSOR_TEST);let previousBox=full;
    for(let i=0;i<LAYERS.length;i++){
     const layer=LAYERS[i],vao=slot.vaos[i],box=boxes[i];
+    if(box.x1<=box.x0||box.y1<=box.y0)continue;
     // Back faces. Outside the previous layer's box the target is already empty, so clearing the
     // union of both boxes leaves the whole texture exactly as a full clear would.
     bind(back);const clearBox=union(backDirty,box);scissor(clearBox);gl.clearColor(0,0,0,0);gl.clearDepth(1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     scissor(box);drawMesh(programs.back,aspect,gl.FRONT,vao);backDirty=box;
     // dst holds the scene from before the previous layer; it only differs from src inside that layer's box.
     // The first layer copies everything (dst still holds last frame).
-    blit(src.f,dst.f,i===0?full:boxes[i-1]);
+    blit(src.f,dst.f,previousBox);
     // With MSAA the layer is drawn into the multisampled buffer (pre-filled with the scene inside the box)
     // and resolved into dst afterwards: edges get coverage-based anti-aliasing, the interior is shaded once.
     if(msaa){bind(msaa);scissor(box);fullscreen(programs.copy,src);}else{bind(dst);scissor(box);}
@@ -806,7 +878,7 @@ function mountGlassArc({canvas,stage,hero,config:initialConfig,holdIntro=false,o
     for(const key of ['blueStrength','goldStrength','punch','chromeStrength','gloss','glassClarity','dispersion','specularAA','backFilter'])vf(f,key,config[key]);
     drawMesh(f,aspect,gl.BACK,vao,gl.EQUAL);
     if(msaa)blit(msaa.f,dst.f,box);
-    [src,dst]=[dst,src];
+    [src,dst]=[dst,src];previousBox=box;
    }
    gl.disable(gl.SCISSOR_TEST);
   }
@@ -826,7 +898,10 @@ function mountGlassArc({canvas,stage,hero,config:initialConfig,holdIntro=false,o
   if(disposed)return;raf=requestAnimationFrame(frame);
   const frameMs=now-prev,dt=Math.min(.05,Math.max(0,frameMs/1000));prev=now;
   // Read layout before any style writes below, so the reads never force a synchronous layout.
+  if(document.hidden){drewLastFrame=false;return;}
   const rect=hero.getBoundingClientRect(),h=stage.offsetHeight;if(!h)return;
+  if(rect.bottom<=0||rect.top>=window.innerHeight){drewLastFrame=false;return;}
+  chapter=continuous?chapterAt(chapters.map(el=>el.getBoundingClientRect().top),stickyTop):0;
   const coverTop=cover?cover.getBoundingClientRect().top:NaN;
   const metrics=scrollMetrics(h,config),p=clamp01((stickyTop-rect.top)/metrics.travel);
   if(Math.abs(p-lastProgress)>.0001||dirty){onProgress(p,metrics);lastProgress=p;}
@@ -839,17 +914,18 @@ function mountGlassArc({canvas,stage,hero,config:initialConfig,holdIntro=false,o
   // Hidden hero links must not stay focusable. The raw scroll position counts too, so focus never lags behind.
   setInert(title,titleOpacity<.04||p>=.48||shown>=.48);setInert(cue,!still&&(p>=.20||shown>=.20));
   writeVar('--ga-title-opacity',titleOpacity.toFixed(3));writeVar('--ga-title-y',`${still?0:(-shown*38).toFixed(2)}px`);writeVar('--ga-cue-opacity',(still?1:intro*(1-renderEase(shown/.20))).toFixed(3));
-  if(document.hidden||rect.bottom<=0||rect.top>=window.innerHeight||(p>=1&&shown>=1)){drewLastFrame=false;return;}
+  if(document.hidden||rect.bottom<=0||rect.top>=window.innerHeight||(!continuous&&p>=1&&shown>=1)){drewLastFrame=false;return;}
   if(!still){if(playing)clock+=dt*config.idleSpeed;if(!introHeld)elapsed+=dt;}
   for(const axis of ['x','y'])pointer[axis]+=(target[axis]-pointer[axis])*(1-Math.exp(-dt*10));pointer.force+=(target.force-pointer.force)*(1-Math.exp(-dt*7));if(still)pointer.force=0;
-  const animating=!still&&(intro<1||(playing&&config.idleSpeed>0&&config.idleAmount>0)||pointer.force>.001||target.force>0);
+  hover+=(hoverTarget-hover)*(1-Math.exp(-dt*8));if(still)hover=0;
+  const animating=!still&&(intro<1||(playing&&config.idleSpeed>0&&config.idleAmount>0)||pointer.force>.001||target.force>0||Math.abs(hover-hoverTarget)>.001);
   let drew=false;
-  if(draw&&(animating||dirty||shown!==lastDrawProgress)){
+  if(draw&&((animating&&(!introHeld||intro>0))||dirty||shown!==lastDrawProgress||chapter!==lastChapter)){
    // How much of the stage the section below covers at the rendered progress. Measured from the real
    // layout (the cover's distance from the hero's top), so the glass follows the actual section.
    const coverOffset=cover?coverTop-rect.top:metrics.travel;
    const coverage=still?0:clamp01((h+shown*metrics.travel-coverOffset)/h);
-   try{draw(intro,still?0:shown,coverage);lastDrawProgress=shown;drew=true;}
+   try{draw(intro,still?0:shown,coverage);lastDrawProgress=shown;lastChapter=chapter;drew=true;}
    catch(e){draw=null;hasGL=false;canvas.style.visibility='hidden';setMode('fallback');release();onStatus('Statisk fallback: '+(e.message||e));}
   }
   // Only consecutive drawn frames say anything about rendering cost.

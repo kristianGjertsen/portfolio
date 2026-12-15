@@ -31,5 +31,13 @@
     ],
     "launching": "Starter...",
     "skip": "Hopp over intro"
+  },
+  "story": {
+    "about": "Om meg",
+    "playground": "Fra idé til eksperiment",
+    "experiment": "Glassbåndet på denne siden er et eksperiment med dynamisk 3D-geometri, lysbrytning og scrollstyrte animasjoner. Her møtes design og programmering.",
+    "interact": "Utforsk hvordan glasslagene beveger seg i ulikt tempo.",
+    "contact": "Ta gjerne kontakt.",
+    "contactText": "Interessert i et prosjekt, samarbeid eller en prat?"
   }
 }
