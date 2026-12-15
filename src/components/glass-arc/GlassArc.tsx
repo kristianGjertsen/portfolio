@@ -65,6 +65,7 @@ export function GlassArc({
       holdIntro: !startIntroRef.current,
       onProgress: panel?.setProgress,
       onStatus: panel?.setStatus,
+      onStats: panel?.setStats,
     });
     controller.current = instance;
     panel?.connect(instance);
