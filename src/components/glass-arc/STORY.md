@@ -1,3 +1,3 @@
-# Lens — calm unified arc
+# Lens — flowing unified arc
 
-The original hero shape remains the dominant composition throughout the story. Only gentle shared displacement, curvature and width changes follow scroll. The layers never separate; the optical pointer effect is substantially reduced. The complete page scroll coordinate is damped, and section layout measurements are removed from the frame loop. Existing glass material, AA and intro are retained.
+The original mesh is preserved. A shared scroll-driven transformation changes the scale, sweep and bow of the complete glass ribbon. The vertical bow is an invertible shear and normals are updated analytically. All layers follow exactly the same transformation, with no separation. Pointer refraction remains. Existing antialiasing and material are unchanged.

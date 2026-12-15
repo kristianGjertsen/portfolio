@@ -194,9 +194,8 @@ function separationProgress(p,cfg){
  return clamp((p-start)/(end-start));
 }
 /** The shared ribbon centreline: the hero curve plus idle motion and the pointer, which fades out while the layers separate. */
-function curve(t,aspect,time,ptr,cfg,mouse=1,story=null){
+function curve(t,aspect,time,ptr,cfg,mouse=1){
  const o=original(t,aspect,time,cfg);let [x,y,z]=o;
- if(story?.weight){const [dx,dy]=storyOffset(t,aspect,story);x+=dx;y+=dy;}
  if(ptr&&ptr.force){const dx=ptr.x-x,dy=ptr.y-y,f=Math.exp(-(dx*dx+dy*dy)/(cfg.mouseRadius*cfg.mouseRadius))*ptr.force*cfg.mouseStrength*mouse;x+=dx*f*.48;y+=dy*f*.48;z+=.018*f;}
  return [x,y,z];
 }
@@ -215,18 +214,17 @@ const SECTION={core:sectionTable(true),blade:sectionTable(false)};
 
 // Centreline data shared by all five layers of one frame (it does not depend on the layer).
 const line={key:[],t:new Float64Array(S+1),x:new Float64Array(S+1),y:new Float64Array(S+1),z:new Float64Array(S+1),nx:new Float64Array(S+1),ny:new Float64Array(S+1),w:new Float64Array(S+1),tip:new Float64Array(S+1),twist:new Float64Array(S+1),g:0};
-function centreline(aspect,time,intro,p,ptr,cfg,story){
- const key=[aspect,time,intro,p,ptr?ptr.x:0,ptr?ptr.y:0,ptr?ptr.force:0,cfg,story];
+function centreline(aspect,time,intro,p,ptr,cfg){
+ const key=[aspect,time,intro,p,ptr?ptr.x:0,ptr?ptr.y:0,ptr?ptr.force:0,cfg];
  if(key.every((v,i)=>v===line.key[i]))return line;
  line.key=key;
- const g=separationProgress(p,cfg),mouse=mix(1,cfg.separationMouse,Math.max(ease(g),story?.weight??0)),lim=Math.max(.00001,intro);line.g=g;
+ const g=separationProgress(p,cfg),mouse=mix(1,cfg.separationMouse,ease(g)),lim=Math.max(.00001,intro);line.g=g;
  for(let i=0;i<=S;i++){
-  const t=i/S*lim,c=curve(t,aspect,time,ptr,cfg,mouse,story);
-  const a=curve(Math.max(0,t-.0008),aspect,time,ptr,cfg,mouse,story),b=curve(Math.min(1,t+.0008),aspect,time,ptr,cfg,mouse,story);
+  const t=i/S*lim,c=curve(t,aspect,time,ptr,cfg,mouse);
+  const a=curve(Math.max(0,t-.0008),aspect,time,ptr,cfg,mouse),b=curve(Math.min(1,t+.0008),aspect,time,ptr,cfg,mouse);
   const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.sqrt(dx*dx+dy*dy)||1;
   line.t[i]=t;line.x[i]=c[0];line.y[i]=c[1];line.z[i]=c[2];line.nx[i]=-dy/len;line.ny[i]=dx/len;
   line.w[i]=(.070+.056*Math.pow(Math.sin(Math.PI*t),.88)+.025*Math.sin(t*TAU*1.2+.55)+.011*Math.sin(t*TAU*2.3+1.2))*cfg.ribbonWidth;
-  if(story?.weight)line.w[i]*=story.width;
   // Smoothly rounded leading tip while the intro draws the ribbon, tapered ends afterwards.
   line.tip[i]=Math.max(.0008,intro<.99999?Math.sqrt(clamp((lim-t)/.042)):Math.max(.012,Math.sqrt(clamp(Math.min(t,1-t)/.055))));
   line.twist[i]=.53*Math.sin(t*TAU*1.25-.5)+.32*Math.sin(t*TAU*2.1+.8)+.09*Math.sin(t*TAU+time*.5)*cfg.idleAmount;
@@ -300,11 +298,10 @@ function separate(L,s,aspect,time,cfg,coverage){
  * the renderer reuses its buffers so no garbage is produced per frame.
  * `coverage` is how much of the stage the incoming section covers (0–1); by default it is derived from p.
  */
-function geometry(layer,aspect,time,intro,p,ptr,cfg,out,coverage=coverageFromProgress(p,cfg),story=null){
- const L=centreline(aspect,time,intro,p,ptr,cfg,story),T=layer.core?SECTION.core:SECTION.blade,phase=layer.phase;
+function geometry(layer,aspect,time,intro,p,ptr,cfg,out,coverage=coverageFromProgress(p,cfg)){
+ const L=centreline(aspect,time,intro,p,ptr,cfg),T=layer.core?SECTION.core:SECTION.blade,phase=layer.phase;
  const {unfold,depth}=separate(L,layer.sep,aspect,time,cfg,coverage);
- const safeUnfold=Math.max(unfold,Math.min(1,(story?.weight??0)*2));
- const index=LAYERS.indexOf(layer),arr=out??new Float32Array(LAYER_FLOATS);
+ const arr=out??new Float32Array(LAYER_FLOATS);
  const foldBase=layer.core?.018:.026,twistAmp=layer.core?.10:.17;
  for(let i=0;i<=S;i++){
   const t=L.t[i],w=L.w[i],tip=L.tip[i],nx=sep.nx[i],ny=sep.ny[i],ct=Math.cos(sep.twist[i]),st=Math.sin(sep.twist[i]);
@@ -314,7 +311,6 @@ function geometry(layer,aspect,time,intro,p,ptr,cfg,out,coverage=coverageFromPro
   let fan=layer.offset*w*(.83+.23*Math.sin(t*TAU+phase*.7));
   width*=tip;thick*=tip;fan*=tip;
   const stack=layer.z*tip*depth;
-  const opening=storyOpening(story,t,index,cfg)*tip;
   const localTwist=twistAmp*Math.sin(t*TAU*2+phase),cl=Math.cos(localTwist),sl=Math.sin(localTwist);
   // Glass blade with broad faces, round polished rims and a non-planar folded cross section.
   const fold=foldBase*tip,cx=sep.x[i],cy=sep.y[i],cz=sep.z[i],kPos=sep.kPos[i],kNeg=sep.kNeg[i],row=i*(K+1);
@@ -323,12 +319,12 @@ function geometry(layer,aspect,time,intro,p,ptr,cfg,out,coverage=coverageFromPro
    // sin(q*3.7 + a) expanded with the angle-addition identity: no trig per vertex.
    const v=thick*r+fold*(T.q57[j]*sinP+.44*(T.s37[j]*cosA1+T.c37[j]*sinA1)*T.half[j]);
    const lU=u*cl-v*sl+fan,lV=u*sl+v*cl+stack;
-   let offset=lU*ct-lV*st+opening;const z=lU*st+lV*ct;
+   let offset=lU*ct-lV*st;const z=lU*st+lV*ct;
    // A point offset by o along the normal of a curve with curvature k folds back when k*o > 1. While the
    // layer separates, compress offsets beyond FOLD_SOFT smoothly towards FOLD_MAX. Faded in with the
    // layer's progress, so the resting hero is exactly the original shape.
    const k=offset>0?kPos:kNeg,bendIn=k*offset;
-   if(safeUnfold>0&&bendIn>FOLD_SOFT)offset+=safeUnfold*((FOLD_SOFT+(FOLD_MAX-FOLD_SOFT)*Math.tanh((bendIn-FOLD_SOFT)/(FOLD_MAX-FOLD_SOFT)))/k-offset);
+   if(unfold>0&&bendIn>FOLD_SOFT)offset+=unfold*((FOLD_SOFT+(FOLD_MAX-FOLD_SOFT)*Math.tanh((bendIn-FOLD_SOFT)/(FOLD_MAX-FOLD_SOFT)))/k-offset);
    const at=(row+j)*6;arr[at]=cx+nx*offset;arr[at+1]=cy+ny*offset;arr[at+2]=cz+z;
   }
  }
@@ -344,37 +340,71 @@ function geometry(layer,aspect,time,intro,p,ptr,cfg,out,coverage=coverageFromPro
  return {vertices:arr,indices:INDICES};
 }
 
-// Preserve the original arc topology. Only broad shared drift and local apertures.
+// Scroll poses applied to the original hero mesh, rather than mixing unrelated centrelines.
 const PAGE_STYLE='lens';
-const storyClamp=x=>Math.max(0,Math.min(1,x));
-const storyEase=x=>{x=storyClamp(x);return x*x*(3-2*x);};
-function storySeparation(){return 0;}
-function storyBlend(p){return storyEase((p-.08)/.70);}
-function makeStory(p,scroll,hover=0,pointer=null,style=PAGE_STYLE){
- const weight=storyBlend(p),phase=scroll*.90;
- const parallax=style==='parallax';
- return {weight,scroll,phase,hover,pointer,style,
-  x:weight*(parallax?.075:.009)*Math.sin(phase-.35),
-  y:weight*(parallax?.125:.024)*Math.sin(phase+.40),
-  bend:weight*(parallax?0.012:.007)*Math.sin(phase*.86+.6),
-  width:1+weight*(parallax?0.055:.045)*Math.sin(phase*1.1-.5)};
+const poseClamp=x=>Math.max(0,Math.min(1,x));
+const poseEase=x=>{x=poseClamp(x);return x*x*(3-2*x);};
+const poseMix=(a,b,t)=>a+(b-a)*t;
+// [scroll in stage heights, x (viewport fraction), y, rotation, scale, bow, per-layer gap, fan rotation].
+// Alternating open and relaxed poses. No independent destinations for the five blades.
+const parallaxPoses=[
+ [0,0,0,0,1,0,0,0],
+ [.52,-.025,.035,-.075,.98,0,.052,.037],
+ [1.15,.035,-.16,.12,.91,0,.036,-.017],
+ [1.8,.07,-.075,.06,1.10,0,.009,.012],
+ [2.55,-.045,.115,-.14,1.02,0,.056,-.035],
+ [3.30,-.055,-.10,.085,.90,0,.013,.016],
+ [4.15,.055,.075,-.095,1.12,0,.049,.032],
+ [5.05,.015,-.08,.07,1.02,0,.019,-.012],
+ [6,.04,.04,-.045,1.08,0,.041,.022]
+];
+// Lens stays unified. The arc changes its sweep, scale and bow rather than travelling across the viewport.
+const lensPoses=[
+ [0,0,0,0,1,0,0,0],
+ [0.62,0.015,-0.045,0.09,0.94,0.075,0,0],
+ [1.25,0.035,-0.12,0.13,0.88,-0.055,0,0],
+ [2.05,-0.025,0.055,-0.09,1.13,0.105,0,0],
+ [2.85,0.025,-0.075,0.11,0.94,-0.075,0,0],
+ [3.65,-0.035,0.065,-0.105,1.12,0.095,0,0],
+ [4.5,0.025,-0.045,0.065,0.96,-0.04,0,0],
+ [5.4,0,0.04,-0.06,1.1,0.075,0,0],
+ [6,0.015,0,0,1.03,0,0,0]
+];
+function makeStory(scroll,hover=0,pointer=null,style=PAGE_STYLE){
+ const frames=style==='parallax'?parallaxPoses:lensPoses;
+ const s=Math.max(0,scroll);
+ let i=1;while(i<frames.length-1&&s>frames[i][0])i++;
+ const a=frames[i-1],b=frames[i],e=poseEase((s-a[0])/(b[0]-a[0]));
+ const v=k=>poseMix(a[k],b[k],e);
+ const hoverX=style==='parallax'&&pointer?.force?.valueOf()?hover*.018*Math.tanh(pointer.x):0;
+ const hoverY=style==='parallax'&&pointer?.force?.valueOf()?hover*.018*Math.tanh(pointer.y):0;
+ const hoverWeight=poseEase(s/.6);
+ return {scroll:s,x:v(1)+hoverX*hoverWeight,y:v(2)+hoverY*hoverWeight,angle:v(3),scale:v(4),bow:v(5),gap:v(6),fan:v(7),style};
 }
-function storyOffset(t,aspect,story){
- const arch=Math.sin(Math.PI*t),mobile=.65+.35*storyEase((aspect-.55)/.9);
- let x=story.x*aspect*mobile,y=(story.y+story.bend*arch)*mobile;
- if(story.style==='parallax'&&story.pointer&&story.hover){
-  x+=story.weight*story.hover*.018*aspect*Math.tanh(story.pointer.x);
-  y+=story.weight*story.hover*.014*Math.tanh(story.pointer.y);
+// A layer is transformed as a whole. Rotation/scale preserve its surface; a gentle
+// invertible vertical shear changes the silhouette, with normals transformed by J^-T.
+// The bow is a cosine of x, not a new spline; no sharp knots or reversed parameterization.
+function transformStoryLayer(vertices,index,aspect,pose,cfg){
+ if(!pose||pose.scroll===0)return vertices;
+ const mobile=.70+.30*poseEase((aspect-.55)/.95),side=index-2;
+ const open=pose.style==='parallax'?Math.min(1.3,cfg.separationStrength):0;
+ const turn=pose.angle*mobile+side*pose.fan*open*mobile;
+ const cs=Math.cos(turn),sn=Math.sin(turn),scale=poseMix(1,pose.scale,mobile);
+ const dx=pose.x*aspect*mobile-side*pose.gap*open*.28*mobile;
+ const dy=pose.y*mobile+side*pose.gap*open*mobile;
+ const bend=pose.bow*mobile,frequency=Math.PI/Math.max(.75,aspect);
+ // Similarity in the image plane; leave depth scale intact so the glass retains optical thickness.
+ for(let k=0;k<vertices.length;k+=6){
+  const ox=vertices[k],oy=vertices[k+1],nx=vertices[k+3],ny=vertices[k+4],nz=vertices[k+5];
+  const x=scale*(cs*ox-sn*oy),y=scale*(sn*ox+cs*oy);
+  const slope=-bend*frequency*Math.sin(x*frequency);
+  vertices[k]=x+dx;vertices[k+1]=y+dy+bend*Math.cos(x*frequency);
+  const ry=(sn*nx+cs*ny)/scale;
+  const rx=(cs*nx-sn*ny)/scale-slope*ry;
+  const len=Math.sqrt(rx*rx+ry*ry+nz*nz)||1;
+  vertices[k+3]=rx/len;vertices[k+4]=ry/len;vertices[k+5]=nz/len;
  }
- return [x,y];
-}
-function storyOpening(story,t,index,cfg){
- if(!story||story.style!=='parallax'||!story.weight||index===2)return 0;
- const stagger=.10*cfg.layerDelay*(index<2?1-t:t);
- const amount=storyEase((story.weight-stagger)/Math.max(.15,1-stagger));
- const wave=.5+.5*Math.sin(story.scroll*1.45-t*2.35+index*.16);
- const gap=0.003+0.009*wave,arch=.40+.60*Math.sin(Math.PI*t)**2;
- return amount*Math.min(1.25,cfg.separationStrength)*(index-2)*gap*arch;
+ return vertices;
 }
 
 const fullVS=`#version 300 es
@@ -858,9 +888,15 @@ function mountGlassArc({canvas,stage,hero,config:initialConfig,holdIntro=false,o
  draw=(intro,p,coverage)=>{
   resize();const aspect=W/H;let [src,dst,back]=scene;setBackFilter(back);bind(src);fullscreen(programs.bg,null);
   if(intro>.0001){
-   const story=continuous?makeStory(p,worldScroll,hover,pointer):null;
-   const separation=continuous?storySeparation(p):p;
-   for(let i=0;i<LAYERS.length;i++)geometry(LAYERS[i],aspect,clock,intro,separation,pointer,config,meshes[i].vertices,coverage,story);
+   const story=continuous?makeStory(reduced.matches?0:Math.max(0,worldScroll),hover,pointer):null;
+   // Keep the original topology, including its intro and idle. No second mesh or curve reconstruction.
+   const influence=story?1-.72*renderEase(story.scroll/.8):1;
+   const meshPointer={x:pointer.x,y:pointer.y,force:pointer.force*influence};
+   for(let i=0;i<LAYERS.length;i++){
+    const vertices=meshes[i].vertices;
+    geometry(LAYERS[i],aspect,clock,intro,continuous?0:p,meshPointer,config,vertices,coverage);
+    if(story)transformStoryLayer(vertices,i,aspect,story,config);
+   }
    measureBoxes(aspect);full.x1=W;full.y1=H;
    const slot=vertexRing[ringSlot];ringSlot=(ringSlot+1)%VERTEX_RING;
    gl.bindBuffer(gl.ARRAY_BUFFER,slot.vbo);gl.bufferSubData(gl.ARRAY_BUFFER,0,vertexData);
@@ -881,7 +917,7 @@ function mountGlassArc({canvas,stage,hero,config:initialConfig,holdIntro=false,o
     gl.clear(gl.DEPTH_BUFFER_BIT);
     // Depth pre-pass: afterwards each pixel runs the expensive glass shader once, for the nearest surface only.
     gl.colorMask(false,false,false,false);drawMesh(programs.depth,aspect,gl.BACK,vao);gl.colorMask(true,true,true,true);
-    gl.useProgram(f);tex(f,'scene',src.t,0);tex(f,'back',back.t,1);tex(f,'backDepth',back.depthTex,2);v2(f,'resolution',W,H);vf(f,'ior',layer.core?1.49:1.46+.008*(i%4));vf(f,'thickness',layer.d);vf(f,'lightMode',0);vf(f,'layerId',i);vf(f,'materialMode',2);vf(f,'fade',1);v2(f,'lensPoint',pointer.x,pointer.y);vf(f,'lensStrength',continuous?renderEase((p-.22)/.65)*pointer.force*.055:0);
+    gl.useProgram(f);tex(f,'scene',src.t,0);tex(f,'back',back.t,1);tex(f,'backDepth',back.depthTex,2);v2(f,'resolution',W,H);vf(f,'ior',layer.core?1.49:1.46+.008*(i%4));vf(f,'thickness',layer.d);vf(f,'lightMode',0);vf(f,'layerId',i);vf(f,'materialMode',2);vf(f,'fade',1);v2(f,'lensPoint',pointer.x,pointer.y);vf(f,'lensStrength',continuous?renderEase((p-.22)/.65)*pointer.force*.10:0);
     for(const key of ['blueStrength','goldStrength','punch','chromeStrength','gloss','glassClarity','dispersion','specularAA','backFilter'])vf(f,key,config[key]);
     drawMesh(f,aspect,gl.BACK,vao,gl.EQUAL);
     if(msaa)blit(msaa.f,dst.f,box);

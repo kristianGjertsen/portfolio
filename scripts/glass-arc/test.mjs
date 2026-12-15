@@ -53,30 +53,35 @@ assert.ok(pull(1)<pull(0)*.5,`pointer ${pull(1)} vs ${pull(0)}`);
 assert.equal(separationProgress(c.separationStart,c),0);assert.equal(separationProgress(c.separationEnd,c),1);
 console.log(`${tested} geometry checks passed; largest change per 0.2 % scroll ${maxStep.toFixed(4)} (normals ${maxTurn.toFixed(3)}); cover starts at ${Math.round(m.coverStartProgress*100)} % scroll.`);
 
-import {makeStory,storySeparation,storyBlend,storyOpening,storyOffset,PAGE_STYLE} from '../../src/components/glass-arc/composition.js';
-function storyBuild(p,scroll,aspect,ptr=null,hover=0){
- const story=makeStory(p,scroll,hover,ptr);
- return LAYERS.map(l=>geometry(l,aspect,.5,1,storySeparation(p),ptr,c,new Float32Array(LAYER_FLOATS),0,story).vertices);
+import {makeStory,transformStoryLayer,PAGE_STYLE} from '../../src/components/glass-arc/composition.js';
+function storyBuild(scroll,aspect){
+ const pose=makeStory(scroll);
+ return LAYERS.map((l,i)=>transformStoryLayer(geometry(l,aspect,.5,1,0,null,c,new Float32Array(LAYER_FLOATS),0).vertices,i,aspect,pose,c));
 }
-let storyChecks=0,maxStoryStep=0,maxStoryNormal=0;
+let storyChecks=0,maxStoryStep=0,maxStoryNormal=0,maxFold=0;
 for(const aspect of [.6,1,1.6,1.8,2.5]){
- assert.equal(maxDiff(build(0,aspect),storyBuild(0,0,aspect)),0);
+ const rest=build(0,aspect);assert.equal(maxDiff(rest,storyBuild(0,aspect)),0);
  for(let k=0;k<=60;k++){
-  const scroll=k*.10,p=Math.min(1,scroll/1.15),a=storyBuild(p,scroll,aspect),b=storyBuild(Math.min(1,(scroll+.001)/1.15),scroll+.001,aspect);
+  const scroll=k*.1,a=storyBuild(scroll,aspect),b=storyBuild(scroll+.001,aspect);
   const step=maxDiff(a,b,0,3),turn=maxDiff(a,b,3,6);
   maxStoryStep=Math.max(maxStoryStep,step);maxStoryNormal=Math.max(maxStoryNormal,turn);
-  assert.ok(step<.004,'position jump '+step+' at '+scroll+' aspect '+aspect);
-  for(const v of a){assert.ok(v.every(Number.isFinite));for(let j=2;j<v.length;j+=6)assert.ok(Math.abs(v[j])<.6);if(aspect>=1.6)assert.equal(folds(v),0,'story fold at '+scroll+' aspect '+aspect);storyChecks++;}
-  if(aspect>=1.6)assert.ok(turn<.08,'normal jump '+turn);
+  assert.ok(step<.004,'position step '+step+' at '+scroll);
+  assert.ok(turn<.01,'normal step '+turn+' at '+scroll+' aspect '+aspect);
+  for(let i=0;i<a.length;i++){
+   const v=a[i];assert.ok(v.every(Number.isFinite));for(let j=2;j<v.length;j+=6)assert.ok(Math.abs(v[j])<.6);
+   if(aspect>=1.6){const n=folds(v);maxFold=Math.max(maxFold,n);assert.equal(n,0,'fold at '+scroll+' aspect '+aspect);}
+   storyChecks++;
+  }
  }
- const a=storyBuild(1,3,aspect);storyBuild(1,5,aspect);assert.equal(maxDiff(a,storyBuild(1,3,aspect)),0);
+ const a=storyBuild(2,aspect);storyBuild(4,aspect);assert.equal(maxDiff(a,storyBuild(2,aspect)),0);
+ assert.ok(maxDiff(rest,storyBuild(1.2,aspect),0,3)>.08,'meaningful movement');
 }
-
-for(let k=0;k<=100;k++){
- const scroll=k*.06,p=Math.min(1,scroll/1.15),story=makeStory(p,scroll);
- assert.equal(storySeparation(p),0);
- for(let j=0;j<5;j++)assert.equal(storyOpening(story,.5,j,c),0);
- assert.ok(Math.abs(story.x)<=.0091&&Math.abs(story.y)<=.0241&&Math.abs(story.bend)<=.0071);
- assert.ok(story.width>=.954&&story.width<=1.046);
+if(PAGE_STYLE==='parallax'){
+ const open=makeStory(.52),relax=makeStory(1.8),again=makeStory(2.55);
+ assert.ok(open.gap>relax.gap*4&&again.gap>relax.gap*4);
+ assert.ok(spread(storyBuild(.52,1.8))>spread(storyBuild(1.8,1.8))*1.15,'visible layer opening');
+}else{
+ for(let k=0;k<=60;k++){const pose=makeStory(k*.1);assert.equal(pose.gap,0);assert.equal(pose.fan,0);}
+ assert.ok(makeStory(2.05).scale>makeStory(1.25).scale*1.2);
 }
-console.log(storyChecks+' calm unified arc checks passed; max position step '+maxStoryStep.toFixed(5)+', normal step '+maxStoryNormal.toFixed(4));
+console.log(storyChecks+' transformed arc checks passed; max position step '+maxStoryStep.toFixed(5)+', normal step '+maxStoryNormal.toFixed(5)+', desktop folds '+maxFold);

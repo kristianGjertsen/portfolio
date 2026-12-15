@@ -1,7 +1,7 @@
 import {geometry,LAYERS,INDICES,LAYER_FLOATS} from './geometry.js';
 import {fullVS,meshVS,depthFS,backFS,backgroundFS,finalFS,frontFS,copyFS,resampleFS,fxaaFS} from './shaders.js';
 import {normalizeConfig,scrollMetrics,clamp01} from './config.js';
-import {PAGE_STYLE,makeStory,storySeparation} from './composition.js';
+import {PAGE_STYLE,makeStory,transformStoryLayer} from './composition.js';
 const renderEase=x=>{x=clamp01(x);return x*x*(3-2*x)};
 
 /** Upper bound for internal render pixels (about 4K), e.g. with supersampling on a large Retina screen. */
@@ -243,9 +243,15 @@ export function mountGlassArc({canvas,stage,hero,config:initialConfig,holdIntro=
  draw=(intro,p,coverage)=>{
   resize();const aspect=W/H;let [src,dst,back]=scene;setBackFilter(back);bind(src);fullscreen(programs.bg,null);
   if(intro>.0001){
-   const story=continuous?makeStory(p,worldScroll,hover,pointer):null;
-   const separation=continuous?storySeparation(p):p;
-   for(let i=0;i<LAYERS.length;i++)geometry(LAYERS[i],aspect,clock,intro,separation,pointer,config,meshes[i].vertices,coverage,story);
+   const story=continuous?makeStory(reduced.matches?0:Math.max(0,worldScroll),hover,pointer):null;
+   // Keep the original topology, including its intro and idle. No second mesh or curve reconstruction.
+   const influence=story?1-.72*renderEase(story.scroll/.8):1;
+   const meshPointer={x:pointer.x,y:pointer.y,force:pointer.force*influence};
+   for(let i=0;i<LAYERS.length;i++){
+    const vertices=meshes[i].vertices;
+    geometry(LAYERS[i],aspect,clock,intro,continuous?0:p,meshPointer,config,vertices,coverage);
+    if(story)transformStoryLayer(vertices,i,aspect,story,config);
+   }
    measureBoxes(aspect);full.x1=W;full.y1=H;
    const slot=vertexRing[ringSlot];ringSlot=(ringSlot+1)%VERTEX_RING;
    gl.bindBuffer(gl.ARRAY_BUFFER,slot.vbo);gl.bufferSubData(gl.ARRAY_BUFFER,0,vertexData);
@@ -266,7 +272,7 @@ export function mountGlassArc({canvas,stage,hero,config:initialConfig,holdIntro=
     gl.clear(gl.DEPTH_BUFFER_BIT);
     // Depth pre-pass: afterwards each pixel runs the expensive glass shader once, for the nearest surface only.
     gl.colorMask(false,false,false,false);drawMesh(programs.depth,aspect,gl.BACK,vao);gl.colorMask(true,true,true,true);
-    gl.useProgram(f);tex(f,'scene',src.t,0);tex(f,'back',back.t,1);tex(f,'backDepth',back.depthTex,2);v2(f,'resolution',W,H);vf(f,'ior',layer.core?1.49:1.46+.008*(i%4));vf(f,'thickness',layer.d);vf(f,'lightMode',0);vf(f,'layerId',i);vf(f,'materialMode',2);vf(f,'fade',1);v2(f,'lensPoint',pointer.x,pointer.y);vf(f,'lensStrength',continuous?renderEase((p-.22)/.65)*pointer.force*.055:0);
+    gl.useProgram(f);tex(f,'scene',src.t,0);tex(f,'back',back.t,1);tex(f,'backDepth',back.depthTex,2);v2(f,'resolution',W,H);vf(f,'ior',layer.core?1.49:1.46+.008*(i%4));vf(f,'thickness',layer.d);vf(f,'lightMode',0);vf(f,'layerId',i);vf(f,'materialMode',2);vf(f,'fade',1);v2(f,'lensPoint',pointer.x,pointer.y);vf(f,'lensStrength',continuous?renderEase((p-.22)/.65)*pointer.force*.10:0);
     for(const key of ['blueStrength','goldStrength','punch','chromeStrength','gloss','glassClarity','dispersion','specularAA','backFilter'])vf(f,key,config[key]);
     drawMesh(f,aspect,gl.BACK,vao,gl.EQUAL);
     if(msaa)blit(msaa.f,dst.f,box);
