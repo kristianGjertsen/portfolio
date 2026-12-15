@@ -1,5 +1,4 @@
 import {coverageFromProgress} from './config.js';
-import {storyOffset,storyOpening} from './composition.js';
 export const S=224,K=64;
 const TAU=Math.PI*2,DEG=Math.PI/180;
 export const INDICES=new Uint16Array(S*K*6);
@@ -52,9 +51,8 @@ export function separationProgress(p,cfg){
  return clamp((p-start)/(end-start));
 }
 /** The shared ribbon centreline: the hero curve plus idle motion and the pointer, which fades out while the layers separate. */
-export function curve(t,aspect,time,ptr,cfg,mouse=1,story=null){
+export function curve(t,aspect,time,ptr,cfg,mouse=1){
  const o=original(t,aspect,time,cfg);let [x,y,z]=o;
- if(story?.weight){const [dx,dy]=storyOffset(t,aspect,story);x+=dx;y+=dy;}
  if(ptr&&ptr.force){const dx=ptr.x-x,dy=ptr.y-y,f=Math.exp(-(dx*dx+dy*dy)/(cfg.mouseRadius*cfg.mouseRadius))*ptr.force*cfg.mouseStrength*mouse;x+=dx*f*.48;y+=dy*f*.48;z+=.018*f;}
  return [x,y,z];
 }
@@ -73,18 +71,17 @@ const SECTION={core:sectionTable(true),blade:sectionTable(false)};
 
 // Centreline data shared by all five layers of one frame (it does not depend on the layer).
 const line={key:[],t:new Float64Array(S+1),x:new Float64Array(S+1),y:new Float64Array(S+1),z:new Float64Array(S+1),nx:new Float64Array(S+1),ny:new Float64Array(S+1),w:new Float64Array(S+1),tip:new Float64Array(S+1),twist:new Float64Array(S+1),g:0};
-function centreline(aspect,time,intro,p,ptr,cfg,story){
- const key=[aspect,time,intro,p,ptr?ptr.x:0,ptr?ptr.y:0,ptr?ptr.force:0,cfg,story];
+function centreline(aspect,time,intro,p,ptr,cfg){
+ const key=[aspect,time,intro,p,ptr?ptr.x:0,ptr?ptr.y:0,ptr?ptr.force:0,cfg];
  if(key.every((v,i)=>v===line.key[i]))return line;
  line.key=key;
- const g=separationProgress(p,cfg),mouse=mix(1,cfg.separationMouse,Math.max(ease(g),story?.weight??0)),lim=Math.max(.00001,intro);line.g=g;
+ const g=separationProgress(p,cfg),mouse=mix(1,cfg.separationMouse,ease(g)),lim=Math.max(.00001,intro);line.g=g;
  for(let i=0;i<=S;i++){
-  const t=i/S*lim,c=curve(t,aspect,time,ptr,cfg,mouse,story);
-  const a=curve(Math.max(0,t-.0008),aspect,time,ptr,cfg,mouse,story),b=curve(Math.min(1,t+.0008),aspect,time,ptr,cfg,mouse,story);
+  const t=i/S*lim,c=curve(t,aspect,time,ptr,cfg,mouse);
+  const a=curve(Math.max(0,t-.0008),aspect,time,ptr,cfg,mouse),b=curve(Math.min(1,t+.0008),aspect,time,ptr,cfg,mouse);
   const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.sqrt(dx*dx+dy*dy)||1;
   line.t[i]=t;line.x[i]=c[0];line.y[i]=c[1];line.z[i]=c[2];line.nx[i]=-dy/len;line.ny[i]=dx/len;
   line.w[i]=(.070+.056*Math.pow(Math.sin(Math.PI*t),.88)+.025*Math.sin(t*TAU*1.2+.55)+.011*Math.sin(t*TAU*2.3+1.2))*cfg.ribbonWidth;
-  if(story?.weight)line.w[i]*=story.width;
   // Smoothly rounded leading tip while the intro draws the ribbon, tapered ends afterwards.
   line.tip[i]=Math.max(.0008,intro<.99999?Math.sqrt(clamp((lim-t)/.042)):Math.max(.012,Math.sqrt(clamp(Math.min(t,1-t)/.055))));
   line.twist[i]=.53*Math.sin(t*TAU*1.25-.5)+.32*Math.sin(t*TAU*2.1+.8)+.09*Math.sin(t*TAU+time*.5)*cfg.idleAmount;
@@ -158,11 +155,10 @@ function separate(L,s,aspect,time,cfg,coverage){
  * the renderer reuses its buffers so no garbage is produced per frame.
  * `coverage` is how much of the stage the incoming section covers (0–1); by default it is derived from p.
  */
-export function geometry(layer,aspect,time,intro,p,ptr,cfg,out,coverage=coverageFromProgress(p,cfg),story=null){
- const L=centreline(aspect,time,intro,p,ptr,cfg,story),T=layer.core?SECTION.core:SECTION.blade,phase=layer.phase;
+export function geometry(layer,aspect,time,intro,p,ptr,cfg,out,coverage=coverageFromProgress(p,cfg)){
+ const L=centreline(aspect,time,intro,p,ptr,cfg),T=layer.core?SECTION.core:SECTION.blade,phase=layer.phase;
  const {unfold,depth}=separate(L,layer.sep,aspect,time,cfg,coverage);
- const safeUnfold=Math.max(unfold,Math.min(1,(story?.weight??0)*2));
- const index=LAYERS.indexOf(layer),arr=out??new Float32Array(LAYER_FLOATS);
+ const arr=out??new Float32Array(LAYER_FLOATS);
  const foldBase=layer.core?.018:.026,twistAmp=layer.core?.10:.17;
  for(let i=0;i<=S;i++){
   const t=L.t[i],w=L.w[i],tip=L.tip[i],nx=sep.nx[i],ny=sep.ny[i],ct=Math.cos(sep.twist[i]),st=Math.sin(sep.twist[i]);
@@ -172,7 +168,6 @@ export function geometry(layer,aspect,time,intro,p,ptr,cfg,out,coverage=coverage
   let fan=layer.offset*w*(.83+.23*Math.sin(t*TAU+phase*.7));
   width*=tip;thick*=tip;fan*=tip;
   const stack=layer.z*tip*depth;
-  const opening=storyOpening(story,t,index,cfg)*tip;
   const localTwist=twistAmp*Math.sin(t*TAU*2+phase),cl=Math.cos(localTwist),sl=Math.sin(localTwist);
   // Glass blade with broad faces, round polished rims and a non-planar folded cross section.
   const fold=foldBase*tip,cx=sep.x[i],cy=sep.y[i],cz=sep.z[i],kPos=sep.kPos[i],kNeg=sep.kNeg[i],row=i*(K+1);
@@ -181,12 +176,12 @@ export function geometry(layer,aspect,time,intro,p,ptr,cfg,out,coverage=coverage
    // sin(q*3.7 + a) expanded with the angle-addition identity: no trig per vertex.
    const v=thick*r+fold*(T.q57[j]*sinP+.44*(T.s37[j]*cosA1+T.c37[j]*sinA1)*T.half[j]);
    const lU=u*cl-v*sl+fan,lV=u*sl+v*cl+stack;
-   let offset=lU*ct-lV*st+opening;const z=lU*st+lV*ct;
+   let offset=lU*ct-lV*st;const z=lU*st+lV*ct;
    // A point offset by o along the normal of a curve with curvature k folds back when k*o > 1. While the
    // layer separates, compress offsets beyond FOLD_SOFT smoothly towards FOLD_MAX. Faded in with the
    // layer's progress, so the resting hero is exactly the original shape.
    const k=offset>0?kPos:kNeg,bendIn=k*offset;
-   if(safeUnfold>0&&bendIn>FOLD_SOFT)offset+=safeUnfold*((FOLD_SOFT+(FOLD_MAX-FOLD_SOFT)*Math.tanh((bendIn-FOLD_SOFT)/(FOLD_MAX-FOLD_SOFT)))/k-offset);
+   if(unfold>0&&bendIn>FOLD_SOFT)offset+=unfold*((FOLD_SOFT+(FOLD_MAX-FOLD_SOFT)*Math.tanh((bendIn-FOLD_SOFT)/(FOLD_MAX-FOLD_SOFT)))/k-offset);
    const at=(row+j)*6;arr[at]=cx+nx*offset;arr[at+1]=cy+ny*offset;arr[at+2]=cz+z;
   }
  }
