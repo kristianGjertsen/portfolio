@@ -1,3 +1,3 @@
-# Parallax — breathing glass ribbon
+# Parallax — calm layered arc
 
-The hero peels apart as before. As the layers settle onto the continuous document-space arc, local staggered apertures take over. The layers repeatedly open and relax along the path rather than merging into a fixed bundle or flying away as independent objects. The core stays on the shared path. Existing hover, material, AA and rendering optimizations remain.
+Preserves the original hero curve instead of morphing into a perpendicular track. The shared ribbon drifts slowly with scroll and opens locally along a broad moving envelope. Full-page scroll is damped, section measurements removed from the frame loop. Material and original intro remain unchanged.

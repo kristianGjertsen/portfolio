@@ -53,47 +53,27 @@ assert.ok(pull(1)<pull(0)*.5,`pointer ${pull(1)} vs ${pull(0)}`);
 assert.equal(separationProgress(c.separationStart,c),0);assert.equal(separationProgress(c.separationEnd,c),1);
 console.log(`${tested} geometry checks passed; largest change per 0.2 % scroll ${maxStep.toFixed(4)} (normals ${maxTurn.toFixed(3)}); cover starts at ${Math.round(m.coverStartProgress*100)} % scroll.`);
 
-import {chapterAt,makeTrack,sampleTrack,makeStory,storyPoint,storySeparation,storyBlend,storyOpening,PAGE_STYLE} from '../../src/components/glass-arc/composition.js';
-const track=makeTrack([[1.15,2.1],[2.1,3.2],[3.2,4],[4,4.8]]);
-assert.equal(storySeparation(0),0);assert.equal(storySeparation(.3),.3);assert.equal(storySeparation(1),0);
-assert.ok(storySeparation(.43)>.4);assert.equal(storyBlend(0),0);assert.equal(storyBlend(1),1);
-assert.equal(chapterAt([0,1,2,3],1.5),1.5);
-assert.ok(sampleTrack(track,2.6).w>sampleTrack(track,1.6).w);
-let storyChecks=0,maxStoryStep=0;
-function storyBuild(p,ch,scroll,aspect,ptr=null,hover=0){
- const story=makeStory(p,ch,scroll,track,hover,ptr);
- return LAYERS.map(l=>geometry(l,aspect,.5,1,storySeparation(p),ptr,c,new Float32Array(LAYER_FLOATS),coverageFromProgress(p,c),story).vertices);
+import {makeStory,storySeparation,storyBlend,storyOpening,storyOffset,PAGE_STYLE} from '../../src/components/glass-arc/composition.js';
+function storyBuild(p,scroll,aspect,ptr=null,hover=0){
+ const story=makeStory(p,scroll,hover,ptr);
+ return LAYERS.map(l=>geometry(l,aspect,.5,1,storySeparation(p),ptr,c,new Float32Array(LAYER_FLOATS),0,story).vertices);
 }
-for(const aspect of [.6,1,1.8,2.5]){
- const rest=build(0,aspect);assert.equal(maxDiff(rest,storyBuild(0,0,0,aspect)),0);
- assert.ok(spread(storyBuild(.43,0,.5,aspect))>spread(rest)*1.05,'hero layers must peel');
- for(const p of [0,.25,.43,.53,.65,.8,.96,1]){
-  const ch=0,scroll=p*1.15,a=storyBuild(p,ch,scroll,aspect),b=storyBuild(Math.min(1,p+.001),ch,scroll+.00115,aspect);
-  for(const v of a){assert.ok(v.every(Number.isFinite));for(let k=2;k<v.length;k+=6)assert.ok(Math.abs(v[k])<.6);storyChecks++;}
-  const step=maxDiff(a,b,0,3);maxStoryStep=Math.max(maxStoryStep,step);assert.ok(step<.05,'story jump '+step+' p='+p+' aspect='+aspect);
+let storyChecks=0,maxStoryStep=0,maxStoryNormal=0;
+for(const aspect of [.6,1,1.6,1.8,2.5]){
+ assert.equal(maxDiff(build(0,aspect),storyBuild(0,0,aspect)),0);
+ for(let k=0;k<=60;k++){
+  const scroll=k*.10,p=Math.min(1,scroll/1.15),a=storyBuild(p,scroll,aspect),b=storyBuild(Math.min(1,(scroll+.001)/1.15),scroll+.001,aspect);
+  const step=maxDiff(a,b,0,3),turn=maxDiff(a,b,3,6);
+  maxStoryStep=Math.max(maxStoryStep,step);maxStoryNormal=Math.max(maxStoryNormal,turn);
+  assert.ok(step<.004,'position jump '+step+' at '+scroll+' aspect '+aspect);
+  for(const v of a){assert.ok(v.every(Number.isFinite));for(let j=2;j<v.length;j+=6)assert.ok(Math.abs(v[j])<.6);if(aspect>=1.6)assert.equal(folds(v),0,'story fold at '+scroll+' aspect '+aspect);storyChecks++;}
+  if(aspect>=1.6)assert.ok(turn<.08,'normal jump '+turn);
  }
- for(const ch of [0,.5,1,1.5,2,2.5,3]){
-  const a=storyBuild(1,ch,1.15+ch,aspect),b=storyBuild(1,ch,1.15+ch,aspect);
-  assert.equal(maxDiff(a,b),0);
-  for(const v of a){assert.ok(v.every(Number.isFinite));for(let k=3;k<v.length;k+=6)assert.ok(Math.hypot(v[k],v[k+1],v[k+2])<1.001);storyChecks++;}
- }
+ const a=storyBuild(1,3,aspect);storyBuild(1,5,aspect);assert.equal(maxDiff(a,storyBuild(1,3,aspect)),0);
 }
-if(PAGE_STYLE==='parallax'){
- const t=.5,delta=.1,st0=makeStory(1,0,2,track),st1=makeStory(1,0,2+delta,track),cfg={...c,idleAmount:0};
- const a=storyPoint(t,1.8,0,cfg,st0),b=storyPoint(t+delta/1.54,1.8,0,cfg,st1);assert.ok(Math.abs(a.x-b.x)<1e-9);
-}else{
- const a=storyPoint(.5,1.8,0,c,makeStory(1,.99999,2,track)),b=storyPoint(.5,1.8,0,c,makeStory(1,1.00001,2,track));assert.ok(Math.abs(a.x-b.x)<.001);
-}
-console.log(storyChecks+' cohesive arc checks passed ('+PAGE_STYLE+'); max position step '+maxStoryStep.toFixed(4));
-
-const openingStory=makeStory(1,1,2,track);
-const apertures=Array.from({length:101},(_,i)=>storyOpening(openingStory,i/100,4,c));
-assert.ok(Math.min(...apertures)>0);
-assert.ok(Math.max(...apertures)>Math.min(...apertures)*2);
-assert.equal(storyOpening(openingStory,.5,2,c),0);
-assert.equal(storyOpening(makeStory(0,0,0,track),.5,4,c),0);
-assert.equal(storyOpening(openingStory,.5,4,{...c,separationStrength:0}),0);
-const closed=storyBuild(1,1,2,1.8);
-const shut=LAYERS.map(l=>geometry(l,1.8,.5,1,0,null,{...c,separationStrength:0},new Float32Array(LAYER_FLOATS),1,openingStory).vertices);
-assert.ok(maxDiff(closed,shut,0,3)>.02);
-console.log('Recurring separation checks passed');
+const samples=Array.from({length:121},(_,i)=>storyOpening(makeStory(1,i*.05),.5,4,c));
+assert.ok(Math.min(...samples)>0&&Math.max(...samples)>Math.min(...samples)*2);
+assert.equal(storyOpening(makeStory(1,2),.5,2,c),0);
+assert.equal(storyOpening(makeStory(0,0),.5,4,c),0);
+assert.equal(storyOpening(makeStory(1,2),.5,4,{...c,separationStrength:0}),0);
+console.log(storyChecks+' calm arc checks passed; max position step '+maxStoryStep.toFixed(5)+', normal step '+maxStoryNormal.toFixed(4));

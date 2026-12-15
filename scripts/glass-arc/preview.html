@@ -196,7 +196,7 @@ function separationProgress(p,cfg){
 /** The shared ribbon centreline: the hero curve plus idle motion and the pointer, which fades out while the layers separate. */
 function curve(t,aspect,time,ptr,cfg,mouse=1,story=null){
  const o=original(t,aspect,time,cfg);let [x,y,z]=o;
- if(story?.weight){const q=storyPoint(t,aspect,time,cfg,story);x=mix(x,q.x,story.weight);y=mix(y,q.y,story.weight);z=mix(z,q.z,story.weight);}
+ if(story?.weight){const [dx,dy]=storyOffset(t,aspect,story);x+=dx;y+=dy;}
  if(ptr&&ptr.force){const dx=ptr.x-x,dy=ptr.y-y,f=Math.exp(-(dx*dx+dy*dy)/(cfg.mouseRadius*cfg.mouseRadius))*ptr.force*cfg.mouseStrength*mouse;x+=dx*f*.48;y+=dy*f*.48;z+=.018*f;}
  return [x,y,z];
 }
@@ -219,14 +219,14 @@ function centreline(aspect,time,intro,p,ptr,cfg,story){
  const key=[aspect,time,intro,p,ptr?ptr.x:0,ptr?ptr.y:0,ptr?ptr.force:0,cfg,story];
  if(key.every((v,i)=>v===line.key[i]))return line;
  line.key=key;
- const g=separationProgress(p,cfg),mouse=mix(1,cfg.separationMouse,ease(g)),lim=Math.max(.00001,intro);line.g=g;
+ const g=separationProgress(p,cfg),mouse=mix(1,cfg.separationMouse,Math.max(ease(g),story?.weight??0)),lim=Math.max(.00001,intro);line.g=g;
  for(let i=0;i<=S;i++){
   const t=i/S*lim,c=curve(t,aspect,time,ptr,cfg,mouse,story);
   const a=curve(Math.max(0,t-.0008),aspect,time,ptr,cfg,mouse,story),b=curve(Math.min(1,t+.0008),aspect,time,ptr,cfg,mouse,story);
   const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.sqrt(dx*dx+dy*dy)||1;
   line.t[i]=t;line.x[i]=c[0];line.y[i]=c[1];line.z[i]=c[2];line.nx[i]=-dy/len;line.ny[i]=dx/len;
   line.w[i]=(.070+.056*Math.pow(Math.sin(Math.PI*t),.88)+.025*Math.sin(t*TAU*1.2+.55)+.011*Math.sin(t*TAU*2.3+1.2))*cfg.ribbonWidth;
-  if(story?.weight)line.w[i]*=mix(1,storyPoint(t,aspect,time,cfg,story).width,story.weight);
+  if(story?.weight)line.w[i]*=story.width;
   // Smoothly rounded leading tip while the intro draws the ribbon, tapered ends afterwards.
   line.tip[i]=Math.max(.0008,intro<.99999?Math.sqrt(clamp((lim-t)/.042)):Math.max(.012,Math.sqrt(clamp(Math.min(t,1-t)/.055))));
   line.twist[i]=.53*Math.sin(t*TAU*1.25-.5)+.32*Math.sin(t*TAU*2.1+.8)+.09*Math.sin(t*TAU+time*.5)*cfg.idleAmount;
@@ -303,8 +303,8 @@ function separate(L,s,aspect,time,cfg,coverage){
 function geometry(layer,aspect,time,intro,p,ptr,cfg,out,coverage=coverageFromProgress(p,cfg),story=null){
  const L=centreline(aspect,time,intro,p,ptr,cfg,story),T=layer.core?SECTION.core:SECTION.blade,phase=layer.phase;
  const {unfold,depth}=separate(L,layer.sep,aspect,time,cfg,coverage);
- const safeUnfold=Math.max(unfold,(story?.weight??0)*.95);
- const index=LAYERS.indexOf(layer),arr=out??new Float32Array(LAYER_FLOATS),drift=storyDrift(story,index);
+ const safeUnfold=Math.max(unfold,Math.min(1,(story?.weight??0)*2));
+ const index=LAYERS.indexOf(layer),arr=out??new Float32Array(LAYER_FLOATS);
  const foldBase=layer.core?.018:.026,twistAmp=layer.core?.10:.17;
  for(let i=0;i<=S;i++){
   const t=L.t[i],w=L.w[i],tip=L.tip[i],nx=sep.nx[i],ny=sep.ny[i],ct=Math.cos(sep.twist[i]),st=Math.sin(sep.twist[i]);
@@ -317,7 +317,7 @@ function geometry(layer,aspect,time,intro,p,ptr,cfg,out,coverage=coverageFromPro
   const opening=storyOpening(story,t,index,cfg)*tip;
   const localTwist=twistAmp*Math.sin(t*TAU*2+phase),cl=Math.cos(localTwist),sl=Math.sin(localTwist);
   // Glass blade with broad faces, round polished rims and a non-planar folded cross section.
-  const fold=foldBase*tip,cx=sep.x[i]+drift[0],cy=sep.y[i]+drift[1],cz=sep.z[i],kPos=sep.kPos[i],kNeg=sep.kNeg[i],row=i*(K+1);
+  const fold=foldBase*tip,cx=sep.x[i],cy=sep.y[i],cz=sep.z[i],kPos=sep.kPos[i],kNeg=sep.kNeg[i],row=i*(K+1);
   for(let j=0;j<=K;j++){
    const q=T.q[j],r=T.r[j],u=width*q;
    // sin(q*3.7 + a) expanded with the angle-addition identity: no trig per vertex.
@@ -344,96 +344,37 @@ function geometry(layer,aspect,time,intro,p,ptr,cfg,out,coverage=coverageFromPro
  return {vertices:arr,indices:INDICES};
 }
 
-// A shared document-space path with local, recurring separation between glass layers.
+// Preserve the original arc topology. Only broad shared drift and local apertures.
 const PAGE_STYLE='parallax';
-const sceneUnit=x=>Math.max(0,Math.min(1,x));
-const sceneEase=x=>{x=sceneUnit(x);return x*x*(3-2*x);};
-const sceneMix=(a,b,t)=>a+(b-a)*t;
-const sceneBezier=(a,b,c,d,t)=>{const q=1-t;return q*q*q*a+3*q*q*t*b+3*q*t*t*c+t*t*t*d;};
-const lensFrames=[
- {x:[-.64,-.46,.64,.62],y:[-.68,-.38,.42,.70],width:.83},
- {x:[.65,.13,.22,.62],y:[-.70,-.24,.22,.70],width:1.19},
- {x:[-.64,-.05,-.15,-.65],y:[-.70,-.28,.26,.70],width:1.02},
- {x:[-.68,-.48,.38,.68],y:[-.64,-.40,.30,.67],width:1.15}
-];
-function storySeparation(p){
- const peak=.43,end=.83;
- if(p<=peak-.10)return p;
- if(p<peak){const u=(p-(peak-.10))/.10;return peak-.10+.10*(u+u*u-u*u*u);}
- return peak*(1-sceneEase((p-peak)/(end-peak)));
+const storyClamp=x=>Math.max(0,Math.min(1,x));
+const storyEase=x=>{x=storyClamp(x);return x*x*(3-2*x);};
+function storySeparation(){return 0;}
+function storyBlend(p){return storyEase((p-.08)/.70);}
+function makeStory(p,scroll,hover=0,pointer=null,style=PAGE_STYLE){
+ const weight=storyBlend(p),phase=scroll*.90;
+ const parallax=style==='parallax';
+ return {weight,scroll,phase,hover,pointer,style,
+  x:weight*(parallax?.075:.018)*Math.sin(phase-.35),
+  y:weight*(parallax?.125:.042)*Math.sin(phase+.40),
+  bend:weight*(parallax?0.012:.012)*Math.sin(phase*.86+.6),
+  width:1+weight*(parallax?0.055:.06)*Math.sin(phase*1.1-.5)};
 }
-function storyBlend(p){return sceneEase((p-.59)/.41);}
-function chapterAt(tops,position){
- if(!tops.length)return 0;
- for(let i=0;i<tops.length-1;i++){
-  if(position>=tops[i+1])continue;
-  return i+sceneUnit((position-tops[i])/Math.max(1e-6,tops[i+1]-tops[i]));
- }
- return tops.length-1;
-}
-function makeTrack(bounds){
- if(!bounds.length)return [{d:0,x:.42,w:1},{d:1,x:-.42,w:1}];
- const knots=[],centers=[.41,-.40,.40,-.41],widths=[.84,1.20,.90,1.14];
- for(let i=0;i<bounds.length;i++){
-  const [a,b]=bounds[i],len=Math.max(.01,b-a),x=centers[i%4],w=widths[i%4];
-  if(!i)knots.push({d:a-.55,x:.48,w:1},{d:a,x:.46,w:.96});
-  knots.push({d:a+len*.35,x,w},{d:a+len*.68,x:x*.92,w:w*.96});
-  const next=i+1<bounds.length?centers[(i+1)%4]:x;
-  knots.push({d:b,x:(x+next)*.5,w:(w+widths[(i+1)%4])*.5});
- }
- const last=knots[knots.length-1];knots.push({d:last.d+.75,x:-.55,w:1.05});
- return knots;
-}
-function sampleTrack(track,d){
- if(d<=track[0].d)return track[0];
- for(let i=1;i<track.length;i++){
-  const a=track[i-1],b=track[i];if(d>b.d)continue;
-  const f=sceneEase((d-a.d)/Math.max(1e-6,b.d-a.d));
-  return {x:sceneMix(a.x,b.x,f),w:sceneMix(a.w,b.w,f)};
- }
- return track[track.length-1];
-}
-function makeStory(p,chapter,scroll,track,hover=0,pointer=null,style=PAGE_STYLE){
- return {weight:storyBlend(p),opening:sceneEase((p-.38)/.48),chapter,scroll,track,hover,pointer,style};
-}
-function storyPoint(t,aspect,time,cfg,story){
- const narrow=sceneEase((aspect-.55)/.65);
- let x,y,width;
- if(story.style==='parallax'){
-  y=-.77+1.54*t;
-  const sample=sampleTrack(story.track,story.scroll+.5-y);
-  x=sceneMix(.44,sample.x,narrow)*aspect;width=sample.w;
- }else{
-  const ch=Math.max(0,Math.min(3,story.chapter)),i=Math.floor(ch),j=Math.min(3,i+1),f=sceneEase(ch-i),a=lensFrames[i],b=lensFrames[j];
-  x=sceneMix(.44,sceneMix(sceneBezier(...a.x,t),sceneBezier(...b.x,t),f),narrow)*aspect;
-  y=sceneMix(sceneBezier(...a.y,t),sceneBezier(...b.y,t),f);width=sceneMix(a.width,b.width,f);
- }
- const idle=cfg.idleAmount;
- x+=.012*Math.sin(t*6-time*.42)*idle;y+=.006*Math.sin(t*8+time*.5)*idle;
+function storyOffset(t,aspect,story){
+ const arch=Math.sin(Math.PI*t),mobile=.65+.35*storyEase((aspect-.55)/.9);
+ let x=story.x*aspect*mobile,y=(story.y+story.bend*arch)*mobile;
  if(story.style==='parallax'&&story.pointer&&story.hover){
-  const dx=story.pointer.x-x,dy=story.pointer.y-y,f=Math.exp(-(dx*dx+dy*dy)/.30)*story.hover*.085;
-  x+=dx*f;y+=dy*f;
+  x+=story.weight*story.hover*.018*aspect*Math.tanh(story.pointer.x);
+  y+=story.weight*story.hover*.014*Math.tanh(story.pointer.y);
  }
- return {x,y,z:.024*Math.sin(t*Math.PI*2+time*.28)*idle,width:width*sceneMix(.72,1,narrow)};
+ return [x,y];
 }
-function storyDrift(story,index){
- if(!story||story.style!=='parallax'||!story.weight)return [0,0];
- const d=(index-2)*story.weight;
- return [d*.006*Math.sin(story.scroll*.85),d*.009*Math.cos(story.scroll*.75)];
-}
-
-// Local apertures are attached to the document, not a global spread of disconnected objects.
-// The irregular envelope opens into larger fans, then relaxes at staggered positions.
 function storyOpening(story,t,index,cfg){
- if(!story||story.style!=='parallax'||!story.opening)return 0;
- const d=story.scroll+1.27-1.54*t;
- const pulse=.5+.5*Math.sin(d*4.6-.8);
- const ripple=.5+.5*Math.sin(d*7.3+index*.42+1.2);
- const gap=.013+.058*pulse*pulse+.018*ripple;
- const strength=cfg.separationStrength;
- const side=index-2;
- // Different layer phases create slight asymmetric peeling; the core remains on the path.
- return story.opening*strength*side*gap*(1+.12*Math.sin(d*3.1+index*.8));
+ if(!story||story.style!=='parallax'||!story.weight||index===2)return 0;
+ const stagger=.10*cfg.layerDelay*(index<2?1-t:t);
+ const amount=storyEase((story.weight-stagger)/Math.max(.15,1-stagger));
+ const wave=.5+.5*Math.sin(story.scroll*1.45-t*2.35+index*.16);
+ const gap=0.003+0.009*wave,arch=.40+.60*Math.sin(Math.PI*t)**2;
+ return amount*Math.min(1.25,cfg.separationStrength)*(index-2)*gap*arch;
 }
 
 const fullVS=`#version 300 es
@@ -710,8 +651,7 @@ function mountGlassArc({canvas,stage,hero,config:initialConfig,holdIntro=false,o
  // The section that scrolls up over the stage. The separation is synchronised with where it really is.
  const cover=hero.querySelector(':scope > .ga-cover')??hero.parentElement?.querySelector(':scope > .ga-cover')??null;
  const continuous=cover?.parentElement===hero;
- const chapters=continuous?Array.from(cover.querySelectorAll('[data-ga-chapter]')):[];
- let chapter=0,lastChapter=-1,hover=0,hoverTarget=0,worldScroll=0,lastWorldScroll=-1,track=null,trackKey='';
+ let hover=0,hoverTarget=0,worldScroll=-1,lastWorldScroll=-1;
  // The stage may stick below a site header (CSS --ga-offset-top). Progress starts when the stage sticks.
  const readStickyTop=()=>{stickyTop=parseFloat(getComputedStyle(stage).top)||0;};readStickyTop();
  const setMode=mode=>{stage.dataset.gaMode=mode;};
@@ -916,7 +856,7 @@ function mountGlassArc({canvas,stage,hero,config:initialConfig,holdIntro=false,o
  draw=(intro,p,coverage)=>{
   resize();const aspect=W/H;let [src,dst,back]=scene;setBackFilter(back);bind(src);fullscreen(programs.bg,null);
   if(intro>.0001){
-   const story=continuous?makeStory(p,chapter,worldScroll,track,hover,pointer):null;
+   const story=continuous?makeStory(p,worldScroll,hover,pointer):null;
    const separation=continuous?storySeparation(p):p;
    for(let i=0;i<LAYERS.length;i++)geometry(LAYERS[i],aspect,clock,intro,separation,pointer,config,meshes[i].vertices,coverage,story);
    measureBoxes(aspect);full.x1=W;full.y1=H;
@@ -967,11 +907,10 @@ function mountGlassArc({canvas,stage,hero,config:initialConfig,holdIntro=false,o
   const rect=hero.getBoundingClientRect(),h=stage.offsetHeight;if(!h)return;
   if(rect.bottom<=0||rect.top>=window.innerHeight){drewLastFrame=false;return;}
   if(continuous){
-   worldScroll=Math.max(0,(stickyTop-rect.top)/h);
-   const bounds=chapters.map(el=>{const r=el.getBoundingClientRect();return [(r.top-rect.top)/h,(r.bottom-rect.top)/h];});
-   const key=bounds.map(b=>b.map(v=>v.toFixed(4)).join(':')).join('|');
-   if(key!==trackKey||!track){track=makeTrack(bounds);trackKey=key;dirty=true;}
-   chapter=chapterAt(bounds.map(b=>(b[0]+b[1])*.5),worldScroll+.5);
+   const raw=Math.max(0,(stickyTop-rect.top)/h);
+   const rate=config.scrollSmoothing>0?Math.min(9,config.scrollSmoothing):0;
+   if(worldScroll<0||reduced.matches||!rate)worldScroll=raw;
+   else{worldScroll+=(raw-worldScroll)*(1-Math.exp(-Math.min(.10,frameMs/1000)*rate));if(Math.abs(raw-worldScroll)<.00015)worldScroll=raw;}
   }
   const coverTop=cover?cover.getBoundingClientRect().top:NaN;
   const metrics=scrollMetrics(h,config),p=clamp01((stickyTop-rect.top)/metrics.travel);
@@ -991,12 +930,12 @@ function mountGlassArc({canvas,stage,hero,config:initialConfig,holdIntro=false,o
   hover+=(hoverTarget-hover)*(1-Math.exp(-dt*8));if(still)hover=0;
   const animating=!still&&(intro<1||(playing&&config.idleSpeed>0&&config.idleAmount>0)||pointer.force>.001||target.force>0||Math.abs(hover-hoverTarget)>.001);
   let drew=false;
-  if(draw&&((animating&&(!introHeld||intro>0))||dirty||shown!==lastDrawProgress||chapter!==lastChapter||worldScroll!==lastWorldScroll)){
+  if(draw&&((animating&&(!introHeld||intro>0))||dirty||shown!==lastDrawProgress||worldScroll!==lastWorldScroll)){
    // How much of the stage the section below covers at the rendered progress. Measured from the real
    // layout (the cover's distance from the hero's top), so the glass follows the actual section.
    const coverOffset=cover?coverTop-rect.top:metrics.travel;
    const coverage=still?0:clamp01((h+shown*metrics.travel-coverOffset)/h);
-   try{draw(intro,still?0:shown,coverage);lastDrawProgress=shown;lastChapter=chapter;lastWorldScroll=worldScroll;drew=true;}
+   try{draw(intro,still?0:shown,coverage);lastDrawProgress=shown;lastWorldScroll=worldScroll;drew=true;}
    catch(e){draw=null;hasGL=false;canvas.style.visibility='hidden';setMode('fallback');release();onStatus('Statisk fallback: '+(e.message||e));}
   }
   // Only consecutive drawn frames say anything about rendering cost.
