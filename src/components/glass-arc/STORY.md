@@ -1,5 +1,3 @@
-# Cohesive glass story — lens
+# Lens — uninterrupted glass arc
 
-The original layers peel apart temporarily and reunite along one shared centreline. One shared cubic arc morphs between section poses; local pointer-driven refraction remains. Width increases and decreases between sections. Open typography is mixed with glass detail panels. Existing material and antialiasing are retained.
-
-Run `npm run test:glass-arc`, `npm run build` and `npm run glass-arc:preview`.
+The five laminated layers are never separated by scrolling. They share a centreline through the entire story, morphing between broad diagonal sweeps and larger side arcs. The existing lens refraction, mouse interaction, intro, material and antialiasing remain. Section widths vary in both directions. The legacy separation tests still cover the reusable geometry without a story; the Lens story has additional tests requiring zero separation at every scroll position.

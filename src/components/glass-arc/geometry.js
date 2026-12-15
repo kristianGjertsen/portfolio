@@ -159,7 +159,7 @@ function separate(L,s,aspect,time,cfg,coverage){
  * `coverage` is how much of the stage the incoming section covers (0–1); by default it is derived from p.
  */
 export function geometry(layer,aspect,time,intro,p,ptr,cfg,out,coverage=coverageFromProgress(p,cfg),story=null){
- const L=centreline(aspect,time,intro,p,ptr,cfg,story),T=layer.core?SECTION.core:SECTION.blade,phase=layer.phase;
+ const L=centreline(aspect,time,intro,story?.style==='lens'?0:p,ptr,cfg,story),T=layer.core?SECTION.core:SECTION.blade,phase=layer.phase;
  const {unfold,depth}=separate(L,layer.sep,aspect,time,cfg,coverage);
  const safeUnfold=Math.max(unfold,(story?.weight??0)*.95);
  const arr=out??new Float32Array(LAYER_FLOATS),drift=storyDrift(story,LAYERS.indexOf(layer));

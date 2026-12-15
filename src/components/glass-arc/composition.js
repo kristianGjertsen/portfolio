@@ -1,22 +1,21 @@
-// A common centreline reunites the glass after the hero peel.
+// Lens: a single layered arc with no separation at any scroll position.
 export const PAGE_STYLE='lens';
 const sceneUnit=x=>Math.max(0,Math.min(1,x));
 const sceneEase=x=>{x=sceneUnit(x);return x*x*(3-2*x);};
 const sceneMix=(a,b,t)=>a+(b-a)*t;
 const sceneBezier=(a,b,c,d,t)=>{const q=1-t;return q*q*q*a+3*q*q*t*b+3*q*t*t*c+t*t*t*d;};
 const lensFrames=[
- {x:[-.64,-.46,.64,.62],y:[-.68,-.38,.42,.70],width:.83},
- {x:[.65,.13,.22,.62],y:[-.70,-.24,.22,.70],width:1.19},
- {x:[-.64,-.05,-.15,-.65],y:[-.70,-.28,.26,.70],width:1.02},
- {x:[-.68,-.48,.38,.68],y:[-.64,-.40,.30,.67],width:1.15}
+ // Broad diagonal arcs rather than a vertical document-space path.
+ // Projects: sweep below the cards; about: larger arc on the right.
+ {x:[-.72,-.36,.40,.72],y:[-.65,-.49,-.24,.04],width:.87},
+ {x:[.05,.31,.51,.74],y:[-.68,-.24,.38,.73],width:1.23},
+ // Playground: a left-side diagonal; contact: broad upward sweep.
+ {x:[-.74,-.60,-.34,.09],y:[-.65,-.10,.44,.73],width:.97},
+ {x:[-.72,-.34,.37,.74],y:[-.59,-.38,.29,.67],width:1.19}
 ];
-export function storySeparation(p){
- const peak=.43,end=.83;
- if(p<=peak-.10)return p;
- if(p<peak){const u=(p-(peak-.10))/.10;return peak-.10+.10*(u+u*u-u*u*u);}
- return peak*(1-sceneEase((p-peak)/(end-peak)));
-}
-export function storyBlend(p){return sceneEase((p-.59)/.41);}
+// Never peel the layers: all geometry follows the same animated centreline.
+export function storySeparation(){return 0;}
+export function storyBlend(p){return sceneEase((p-.12)/.80);}
 export function chapterAt(tops,position){
  if(!tops.length)return 0;
  for(let i=0;i<tops.length-1;i++){
@@ -60,7 +59,7 @@ export function storyPoint(t,aspect,time,cfg,story){
  }else{
   const ch=Math.max(0,Math.min(3,story.chapter)),i=Math.floor(ch),j=Math.min(3,i+1),f=sceneEase(ch-i),a=lensFrames[i],b=lensFrames[j];
   x=sceneMix(.44,sceneMix(sceneBezier(...a.x,t),sceneBezier(...b.x,t),f),narrow)*aspect;
-  y=sceneMix(sceneBezier(...a.y,t),sceneBezier(...b.y,t),f);width=sceneMix(a.width,b.width,f);
+  y=sceneMix(-.77+1.54*t,sceneMix(sceneBezier(...a.y,t),sceneBezier(...b.y,t),f),narrow);width=sceneMix(a.width,b.width,f);
  }
  const idle=cfg.idleAmount;
  x+=.012*Math.sin(t*6-time*.42)*idle;y+=.006*Math.sin(t*8+time*.5)*idle;
