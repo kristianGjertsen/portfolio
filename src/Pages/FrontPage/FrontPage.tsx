@@ -5,6 +5,7 @@ import PageButton from "../../components/elements/PageButton";
 import Layout from "../../components/elements/Layout";
 import { GlassArc, type GlassArcConfig } from "../../components/glass-arc";
 import FeaturedProjects from "./FeaturedProjects";
+import GlassStory from "./GlassStory";
 import glassArcConfig from "./glassArcConfig.json";
 
 import bg_noIcon from "../../assets/back3_overlay_fill.png";
@@ -117,7 +118,8 @@ function FrontPage({ startIntro = true }: FrontPageProps) {
                         </div>
                     }
                 >
-                    <FeaturedProjects />
+                    <div data-ga-chapter className="ga-chapter ga-project-chapter"><FeaturedProjects /></div>
+                    <GlassStory />
                 </GlassArc>
             </div>
         </Layout>

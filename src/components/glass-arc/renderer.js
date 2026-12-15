@@ -1,6 +1,7 @@
 import {geometry,LAYERS,INDICES,LAYER_FLOATS} from './geometry.js';
 import {fullVS,meshVS,depthFS,backFS,backgroundFS,finalFS,frontFS,copyFS,resampleFS,fxaaFS} from './shaders.js';
 import {normalizeConfig,scrollMetrics,clamp01} from './config.js';
+import {PAGE_STYLE,chapterAt,composeLayer} from './composition.js';
 const renderEase=x=>{x=clamp01(x);return x*x*(3-2*x)};
 
 /** Upper bound for internal render pixels (about 4K), e.g. with supersampling on a large Retina screen. */
@@ -35,7 +36,10 @@ export function mountGlassArc({canvas,stage,hero,config:initialConfig,holdIntro=
  let draw=null,release=()=>{},hasGL=false,describe=()=>'';
  const title=stage.querySelector('.ga-title'),cue=stage.querySelector('.ga-cue');
  // The section that scrolls up over the stage. The separation is synchronised with where it really is.
- const cover=hero.parentElement?.querySelector(':scope > .ga-cover')??null;
+ const cover=hero.querySelector(':scope > .ga-cover')??hero.parentElement?.querySelector(':scope > .ga-cover')??null;
+ const continuous=cover?.parentElement===hero;
+ const chapters=continuous?Array.from(cover.querySelectorAll('[data-ga-chapter]')):[];
+ let chapter=0,lastChapter=-1,hover=0,hoverTarget=0;
  // The stage may stick below a site header (CSS --ga-offset-top). Progress starts when the stage sticks.
  const readStickyTop=()=>{stickyTop=parseFloat(getComputedStyle(stage).top)||0;};readStickyTop();
  const setMode=mode=>{stage.dataset.gaMode=mode;};
@@ -51,9 +55,10 @@ export function mountGlassArc({canvas,stage,hero,config:initialConfig,holdIntro=
   hero.style.setProperty('--ga-travel',`calc(var(--ga-stage-height) * ${config.scrollLength/100})`);dirty=true;
  }
  setConfig(config);
- function onPointer(e){if(e.pointerType==='touch'||e.target.closest?.('[data-ga-controls]')){target.force=0;return;}const r=stage.getBoundingClientRect();target.x=(e.clientX-r.left-r.width*.5)/r.height;target.y=(r.height*.5-(e.clientY-r.top))/r.height;if(!target.force){pointer.x=target.x;pointer.y=target.y;}target.force=1;dirty=true;}
- const stopPointer=()=>{target.force=0;dirty=true;};
- stage.addEventListener('pointermove',onPointer,opts);stage.addEventListener('pointerleave',stopPointer,opts);window.addEventListener('blur',stopPointer,opts);
+ function onPointer(e){if(e.pointerType==='touch'||e.target.closest?.('[data-ga-controls]')){target.force=0;hoverTarget=0;return;}const r=stage.getBoundingClientRect();target.x=(e.clientX-r.left-r.width*.5)/r.height;target.y=(r.height*.5-(e.clientY-r.top))/r.height;if(!target.force){pointer.x=target.x;pointer.y=target.y;}target.force=1;hoverTarget=PAGE_STYLE==='parallax'&&Boolean(e.target.closest?.('.ga-project-chapter button[aria-haspopup="dialog"]'))?1:0;dirty=true;}
+ const stopPointer=()=>{target.force=0;hoverTarget=0;dirty=true;};
+ const pointerArea=continuous?hero:stage;
+ pointerArea.addEventListener('pointermove',onPointer,opts);pointerArea.addEventListener('pointerleave',stopPointer,opts);window.addEventListener('blur',stopPointer,opts);
  reduced.addEventListener('change',()=>{dirty=true;},opts);
  const observer=new ResizeObserver(()=>{readStickyTop();dirty=true;});observer.observe(stage);
 
@@ -239,31 +244,35 @@ export function mountGlassArc({canvas,stage,hero,config:initialConfig,holdIntro=
  draw=(intro,p,coverage)=>{
   resize();const aspect=W/H;let [src,dst,back]=scene;setBackFilter(back);bind(src);fullscreen(programs.bg,null);
   if(intro>.0001){
-   for(let i=0;i<LAYERS.length;i++)geometry(LAYERS[i],aspect,clock,intro,p,pointer,config,meshes[i].vertices,coverage);
+   for(let i=0;i<LAYERS.length;i++){
+    geometry(LAYERS[i],aspect,clock,intro,continuous?Math.min(p,.62):p,pointer,config,meshes[i].vertices,coverage);
+    if(continuous)composeLayer(meshes[i].vertices,i,p,chapter,aspect,clock*config.idleAmount,pointer,hover);
+   }
    measureBoxes(aspect);full.x1=W;full.y1=H;
    const slot=vertexRing[ringSlot];ringSlot=(ringSlot+1)%VERTEX_RING;
    gl.bindBuffer(gl.ARRAY_BUFFER,slot.vbo);gl.bufferSubData(gl.ARRAY_BUFFER,0,vertexData);
-   const f=programs.front;gl.enable(gl.SCISSOR_TEST);
+   const f=programs.front;gl.enable(gl.SCISSOR_TEST);let previousBox=full;
    for(let i=0;i<LAYERS.length;i++){
     const layer=LAYERS[i],vao=slot.vaos[i],box=boxes[i];
+    if(box.x1<=box.x0||box.y1<=box.y0)continue;
     // Back faces. Outside the previous layer's box the target is already empty, so clearing the
     // union of both boxes leaves the whole texture exactly as a full clear would.
     bind(back);const clearBox=union(backDirty,box);scissor(clearBox);gl.clearColor(0,0,0,0);gl.clearDepth(1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     scissor(box);drawMesh(programs.back,aspect,gl.FRONT,vao);backDirty=box;
     // dst holds the scene from before the previous layer; it only differs from src inside that layer's box.
     // The first layer copies everything (dst still holds last frame).
-    blit(src.f,dst.f,i===0?full:boxes[i-1]);
+    blit(src.f,dst.f,previousBox);
     // With MSAA the layer is drawn into the multisampled buffer (pre-filled with the scene inside the box)
     // and resolved into dst afterwards: edges get coverage-based anti-aliasing, the interior is shaded once.
     if(msaa){bind(msaa);scissor(box);fullscreen(programs.copy,src);}else{bind(dst);scissor(box);}
     gl.clear(gl.DEPTH_BUFFER_BIT);
     // Depth pre-pass: afterwards each pixel runs the expensive glass shader once, for the nearest surface only.
     gl.colorMask(false,false,false,false);drawMesh(programs.depth,aspect,gl.BACK,vao);gl.colorMask(true,true,true,true);
-    gl.useProgram(f);tex(f,'scene',src.t,0);tex(f,'back',back.t,1);tex(f,'backDepth',back.depthTex,2);v2(f,'resolution',W,H);vf(f,'ior',layer.core?1.49:1.46+.008*(i%4));vf(f,'thickness',layer.d);vf(f,'lightMode',0);vf(f,'layerId',i);vf(f,'materialMode',2);vf(f,'fade',1);
+    gl.useProgram(f);tex(f,'scene',src.t,0);tex(f,'back',back.t,1);tex(f,'backDepth',back.depthTex,2);v2(f,'resolution',W,H);vf(f,'ior',layer.core?1.49:1.46+.008*(i%4));vf(f,'thickness',layer.d);vf(f,'lightMode',0);vf(f,'layerId',i);vf(f,'materialMode',2);vf(f,'fade',1);v2(f,'lensPoint',pointer.x,pointer.y);vf(f,'lensStrength',continuous?renderEase((p-.22)/.65)*pointer.force*.23:0);
     for(const key of ['blueStrength','goldStrength','punch','chromeStrength','gloss','glassClarity','dispersion','specularAA','backFilter'])vf(f,key,config[key]);
     drawMesh(f,aspect,gl.BACK,vao,gl.EQUAL);
     if(msaa)blit(msaa.f,dst.f,box);
-    [src,dst]=[dst,src];
+    [src,dst]=[dst,src];previousBox=box;
    }
    gl.disable(gl.SCISSOR_TEST);
   }
@@ -283,7 +292,10 @@ export function mountGlassArc({canvas,stage,hero,config:initialConfig,holdIntro=
   if(disposed)return;raf=requestAnimationFrame(frame);
   const frameMs=now-prev,dt=Math.min(.05,Math.max(0,frameMs/1000));prev=now;
   // Read layout before any style writes below, so the reads never force a synchronous layout.
+  if(document.hidden){drewLastFrame=false;return;}
   const rect=hero.getBoundingClientRect(),h=stage.offsetHeight;if(!h)return;
+  if(rect.bottom<=0||rect.top>=window.innerHeight){drewLastFrame=false;return;}
+  chapter=continuous?chapterAt(chapters.map(el=>el.getBoundingClientRect().top),stickyTop):0;
   const coverTop=cover?cover.getBoundingClientRect().top:NaN;
   const metrics=scrollMetrics(h,config),p=clamp01((stickyTop-rect.top)/metrics.travel);
   if(Math.abs(p-lastProgress)>.0001||dirty){onProgress(p,metrics);lastProgress=p;}
@@ -296,17 +308,18 @@ export function mountGlassArc({canvas,stage,hero,config:initialConfig,holdIntro=
   // Hidden hero links must not stay focusable. The raw scroll position counts too, so focus never lags behind.
   setInert(title,titleOpacity<.04||p>=.48||shown>=.48);setInert(cue,!still&&(p>=.20||shown>=.20));
   writeVar('--ga-title-opacity',titleOpacity.toFixed(3));writeVar('--ga-title-y',`${still?0:(-shown*38).toFixed(2)}px`);writeVar('--ga-cue-opacity',(still?1:intro*(1-renderEase(shown/.20))).toFixed(3));
-  if(document.hidden||rect.bottom<=0||rect.top>=window.innerHeight||(p>=1&&shown>=1)){drewLastFrame=false;return;}
+  if(document.hidden||rect.bottom<=0||rect.top>=window.innerHeight||(!continuous&&p>=1&&shown>=1)){drewLastFrame=false;return;}
   if(!still){if(playing)clock+=dt*config.idleSpeed;if(!introHeld)elapsed+=dt;}
   for(const axis of ['x','y'])pointer[axis]+=(target[axis]-pointer[axis])*(1-Math.exp(-dt*10));pointer.force+=(target.force-pointer.force)*(1-Math.exp(-dt*7));if(still)pointer.force=0;
-  const animating=!still&&(intro<1||(playing&&config.idleSpeed>0&&config.idleAmount>0)||pointer.force>.001||target.force>0);
+  hover+=(hoverTarget-hover)*(1-Math.exp(-dt*8));if(still)hover=0;
+  const animating=!still&&(intro<1||(playing&&config.idleSpeed>0&&config.idleAmount>0)||pointer.force>.001||target.force>0||Math.abs(hover-hoverTarget)>.001);
   let drew=false;
-  if(draw&&(animating||dirty||shown!==lastDrawProgress)){
+  if(draw&&((animating&&(!introHeld||intro>0))||dirty||shown!==lastDrawProgress||chapter!==lastChapter)){
    // How much of the stage the section below covers at the rendered progress. Measured from the real
    // layout (the cover's distance from the hero's top), so the glass follows the actual section.
    const coverOffset=cover?coverTop-rect.top:metrics.travel;
    const coverage=still?0:clamp01((h+shown*metrics.travel-coverOffset)/h);
-   try{draw(intro,still?0:shown,coverage);lastDrawProgress=shown;drew=true;}
+   try{draw(intro,still?0:shown,coverage);lastDrawProgress=shown;lastChapter=chapter;drew=true;}
    catch(e){draw=null;hasGL=false;canvas.style.visibility='hidden';setMode('fallback');release();onStatus('Statisk fallback: '+(e.message||e));}
   }
   // Only consecutive drawn frames say anything about rendering cost.

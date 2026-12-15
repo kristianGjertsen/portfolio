@@ -31,5 +31,13 @@
     ],
     "launching": "Launching...",
     "skip": "Skip intro"
+  },
+  "story": {
+    "about": "About me",
+    "playground": "From idea to experiment",
+    "experiment": "The glass ribbon on this page is an experiment in dynamic 3D geometry, refraction and scroll-driven animation. It brings design and programming together.",
+    "interact": "Move over the glass to see how its refraction changes.",
+    "contact": "Get in touch.",
+    "contactText": "Interested in a project, collaboration or a conversation?"
   }
 }

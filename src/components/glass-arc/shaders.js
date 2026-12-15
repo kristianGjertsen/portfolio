@@ -30,6 +30,7 @@ in vec3 P;in vec3 N;out vec4 frag;
 uniform sampler2D scene;uniform sampler2D back;uniform sampler2D backDepth;uniform vec2 resolution;uniform float aspect,ior,thickness,lightMode,layerId,fade,dispersion,materialMode;
 uniform float blueStrength,goldStrength,punch,chromeStrength,gloss,glassClarity;
 uniform float specularAA,backFilter;
+uniform vec2 lensPoint;uniform float lensStrength;
 // Angular size of a direction's change across one pixel (the larger of the two screen axes).
 // Must be called in uniform control flow.
 float footprint(vec3 v){return specularAA>0.?max(length(dFdx(v)),length(dFdy(v)))*specularAA:0.;}
@@ -139,6 +140,7 @@ vec3 traceGlass(float n,vec3 normal,vec3 incident,vec2 uv,float mode,out float t
 }
 void main(){
  vec2 uv=gl_FragCoord.xy/resolution;vec3 normal=normalize(N),I=vec3(0.,0.,-1.);if(normal.z<0.)normal=-normal;
+ if(lensStrength>0.){vec2 delta=P.xy-lensPoint;float influence=exp(-dot(delta,delta)/.075);normal=normalize(normal+vec3(delta*lensStrength*influence*5.,0.));}
  float mode=materialMode;
  float path,exitR;vec3 transmission=traceGlass(ior,normal,I,uv,mode,path,exitR);
  vec3 reflectDir=reflect(I,normal),innerDir=reflect(refract(I,normal,1./ior),vec3(0.,0.,1.));

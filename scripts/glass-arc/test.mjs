@@ -52,3 +52,21 @@ const ptr={x:0,y:0,force:1},pull=p=>maxDiff(build(p,1.8,c,ptr),build(p,1.8,c,nul
 assert.ok(pull(1)<pull(0)*.5,`pointer ${pull(1)} vs ${pull(0)}`);
 assert.equal(separationProgress(c.separationStart,c),0);assert.equal(separationProgress(c.separationEnd,c),1);
 console.log(`${tested} geometry checks passed; largest change per 0.2 % scroll ${maxStep.toFixed(4)} (normals ${maxTurn.toFixed(3)}); cover starts at ${Math.round(m.coverStartProgress*100)} % scroll.`);
+
+import {chapterAt,composeLayer,pagePose,PAGE_STYLE} from '../../src/components/glass-arc/composition.js';
+assert.equal(chapterAt([0,100,200,300],50),.5);
+assert.equal(chapterAt([0,100,200,300],300),3);
+let sceneChecks=0;
+for(const aspect of [.6,1.8,2.5])for(const chapter of [0,.99,1,1.5,2,3])for(const p of [0,.5,1])for(let i=0;i<LAYERS.length;i++){
+ const base=geometry(LAYERS[i],aspect,.5,1,Math.min(p,.62),null,c,new Float32Array(LAYER_FLOATS)).vertices;
+ const a=composeLayer(base.slice(),i,p,chapter,aspect,.5,null,0),b=composeLayer(base.slice(),i,p,chapter,aspect,.5,null,0);
+ assert.ok(a.every(Number.isFinite));assert.ok(a.every((x,k)=>x===b[k]));if(p===0)assert.ok(a.every((x,k)=>x===base[k]));
+ for(let k=3;k<a.length;k+=6)assert.ok(Math.hypot(a[k],a[k+1],a[k+2])<1.001);
+ const pose=pagePose(i,p,chapter,aspect);assert.ok(pose.weight>=0&&pose.weight<=1&&pose.scale>0);sceneChecks++;
+}
+for(let i=0;i<LAYERS.length;i++)for(const k of [1,2]){const a=pagePose(i,1,k-.0001,1.8),b=pagePose(i,1,k+.0001,1.8);assert.ok(Math.hypot(a.x-b.x,a.y-b.y)<.001);}
+const hoverBase=geometry(LAYERS[0],1.8,.5,1,.62,null,c).vertices;
+const noHover=composeLayer(hoverBase.slice(),0,1,0,1.8,.5,{x:0,y:0},0);
+const yesHover=composeLayer(hoverBase.slice(),0,1,0,1.8,.5,{x:0,y:0},1);
+assert.equal(noHover.every((x,k)=>x===yesHover[k]),PAGE_STYLE==='lens');
+console.log(sceneChecks+' persistent composition checks passed ('+PAGE_STYLE+')');
