@@ -2,7 +2,7 @@
 export const DEFAULT_CONFIG=Object.freeze({
   blueStrength:1.18,goldStrength:1.20,punch:1.12,chromeStrength:1.0,gloss:1.08,glassClarity:1.0,dispersion:0.003,
   ribbonWidth:1.0,irregularity:1.0,mouseStrength:1.0,mouseRadius:0.212,idleAmount:1.0,idleSpeed:1.0,introDuration:1.65,
-  scrollLength:115,joinAt:0.55
+  scrollLength:115,joinAt:0.55,scrollSmoothing:14,maxPixelRatio:1.5
 });
 export const CONTROLS=[
  {key:'blueStrength',label:'Blåtoner',min:0,max:2.5,step:.01,group:'Materiale'},
@@ -21,6 +21,8 @@ export const CONTROLS=[
  {key:'introDuration',label:'Intro (sek)',min:.4,max:3,step:.05,group:'Animasjon'},
  {key:'scrollLength',label:'Scroll (vh)',min:100,max:160,step:1,group:'Animasjon'},
  {key:'joinAt',label:'Endene møtes',min:.35,max:.80,step:.01,group:'Animasjon'},
+ {key:'scrollSmoothing',label:'Scroll-utjevning',min:0,max:30,step:1,group:'Ytelse'},
+ {key:'maxPixelRatio',label:'Maks DPR',min:.75,max:2,step:.05,group:'Ytelse'},
 ];
 export function normalizeConfig(input={}){
  const result={...DEFAULT_CONFIG};

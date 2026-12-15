@@ -9,7 +9,7 @@ En gjenbrukbar hero-komponent for React/TypeScript. Glassbåndet er dynamisk 3D-
 ## Slik er den integrert i porteføljen
 
 - Forsiden (`src/Pages/FrontPage/FrontPage.tsx`) bruker `GlassArc` med eksisterende tittel, beskrivelse og knapper som `heroContent`. `FeaturedProjects.tsx` (de tre nyeste prosjektene, med samme kort og modal som `/projects`) sendes inn som `children`.
-- Justerte verdier ligger i `src/Pages/FrontPage/glassArcConfig.json`. Debugpanelet vises bare i `npm run dev` (lukket som standard, klikk overskriften). Lim eksportert JSON inn i den filen.
+- Justerte verdier ligger i `src/Pages/FrontPage/glassArcConfig.json`. Debugpanelet vises bare i `npm run dev`, nederst til høyre. Det er åpent som standard og klappes sammen ved klikk på overskriften. Hver variabel har en ↺-knapp som setter den tilbake til standard. Lim eksportert JSON inn i den filen.
 - Headeren er sticky. FrontPage måler høyden (`[data-site-header]`) og setter `--ga-offset-top`, slik at stage sticker rett under headeren og stage-høyden blir `100svh - header`.
 - Introen (`IntroanimationPage`) sender `startIntro`; glassbåndet tegnes først når overlayet har fadet ut.
 - Uten WebGL 2 vises det gamle bakgrunnsbildet (`back3_overlay_fill.png` + `back3LineOnly.png`) via `fallback`-propen.
@@ -23,6 +23,19 @@ Utseende, geometri, shadere og timing er uendret. Endringer i motoren:
 - `controls.js`: valgfri `{open}` (React-komponenten starter panelet lukket).
 - `glass-arc.css`: `--ga-offset-top`, `.ga-fallback`, `scroll-margin-top` på cover, synlig fokus på scroll-lenken, og typografi for `h1`/`p` er flyttet ut av komponenten (den kom ellers i konflikt med sidens Tailwind-typografi; previewen har den fortsatt).
 - `GlassArc.tsx`: nye props `fallback` og `startIntro`. `index.ts` re-eksporterer `DEFAULT_CONFIG` fra `config.js` (react-refresh-regel).
+
+## Ytelse
+
+Optimalisert i porteføljen (desember 2026). Bildet er pikselidentisk med V6 ved samme oppløsning (sjekket med skjermbilder ved 30/55/80 % scroll).
+
+- `geometry.js`: senterlinjen beregnes én gang per frame og deles av alle fem lagene, tverrsnittstabeller er forhåndsberegnet, og det er ingen trigonometri per vertex. Lagene skrives inn i gjenbrukte buffere, så det oppstår ikke søppel per frame (GC-pauser). Ca. 12 → 2 ms per frame. Den numeriske avstanden til V6 er 0.
+- `renderer.js`: én vertex-opplasting per frame, `blitFramebuffer` i stedet for en kopi-shader, clear og kopi begrenset til hvert lags bounding box, et depth-pre-pass (glass-shaderen kjøres én gang per piksel) og canvas uten MSAA/dybde (det får bare ett fullskjermspass).
+- `shaders.js`: `env()` hoppes over i `sceneAt()` når vekten er 0.
+- **Scroll-utjevning** (`scrollSmoothing`, standard 14): morphen glir mot scrollposisjonen i stedet for å hoppe med hvert hjulsteg. Selve scrollingen og cover-seksjonen er urørt. 0 = av.
+- **Oppløsning** (`maxPixelRatio`, standard 1.5): glass-shaderen er det dyreste, og kostnaden følger antall piksler. Er snittet over 21 ms per frame, går renderen automatisk ned i trinn (85/72/60 %). Totalen er også begrenset til 4,5 MP.
+- Den største gjenværende kostnaden er `dispersion` (tre stråler per piksel, ca. 30 %). Sett den til 0 i panelet hvis maskinen sliter.
+
+Målt i headless Chrome med Apple M4/Metal, 1440×900 @2x, scroll: V6 ≈ 17 fps → nå ≈ 44 fps (med adaptiv oppløsning). Med fast 2x: 17 → 24 fps.
 
 ## Integrasjon i et annet React/Vite/TypeScript-prosjekt
 

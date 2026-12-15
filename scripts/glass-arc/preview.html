@@ -17,16 +17,35 @@
 .ga-cue{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);font:10px system-ui;letter-spacing:3px;text-transform:uppercase;white-space:nowrap;color:#375267;opacity:var(--ga-cue-opacity,1);text-decoration:none;}
 .ga-cue:focus-visible{outline:2px solid #375267;outline-offset:6px;border-radius:2px;}
 .ga-cover{position:relative;z-index:3;margin-top:calc(-1 * var(--ga-stage-height));min-height:var(--ga-stage-height);scroll-margin-top:var(--ga-offset-top,0px);background:#f5f8fb;border-radius:24px 24px 0 0;box-shadow:0 -12px 36px #2d425321;}
-.ga-controls{box-sizing:border-box;position:fixed;z-index:40;top:calc(var(--ga-offset-top,0px) + 10px);left:50%;transform:translateX(-50%);width:min(980px,calc(100% - 20px));max-height:54svh;overflow:auto;overscroll-behavior:contain;padding:10px 14px;background:#f8fbfff0;backdrop-filter:blur(16px);border:1px solid #fff;border-radius:12px;box-shadow:0 8px 32px #405b7033;color:#20384b;font:12px system-ui;}
-.ga-controls *{box-sizing:border-box;}.ga-controls summary{cursor:pointer;font-weight:650;}.ga-controls .ga-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;}.ga-controls button{font:inherit;cursor:pointer;color:#263e51;background:white;border:1px solid #c3d0dc;border-radius:5px;padding:5px 8px;}.ga-controls input{accent-color:#526e86;min-width:0;width:100%;}.ga-controls .ga-actions input{width:auto;flex:1;min-width:85px;}.ga-controls .ga-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:7px 16px;margin:8px 0;}.ga-controls .ga-param{display:grid;grid-template-columns:1fr auto;gap:2px 6px;}.ga-controls .ga-param input{grid-column:1/-1;margin:0;}.ga-controls output{font-variant-numeric:tabular-nums;color:#526a7c;}.ga-controls .ga-status{font-size:10px;color:#526a7c;margin-top:5px;}.ga-controls .ga-heading{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin:9px 0 0;}
+/* Development panel: compact, bottom right. Click the summary to collapse it. */
+.ga-controls{box-sizing:border-box;position:fixed;z-index:40;right:10px;bottom:10px;width:min(300px,calc(100% - 20px));max-height:min(72svh,calc(100svh - var(--ga-offset-top,0px) - 20px));overflow:auto;overscroll-behavior:contain;padding:5px 9px 7px;background:#f8fbfff0;backdrop-filter:blur(16px);border:1px solid #fff;border-radius:9px;box-shadow:0 6px 24px #405b7033;color:#20384b;font:10.5px/1.25 system-ui;}
+.ga-controls:not([open]){width:auto;padding-bottom:5px;}
+.ga-controls *{box-sizing:border-box;}
+.ga-controls summary{cursor:pointer;font-weight:650;font-size:11px;}
+.ga-controls .ga-actions{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:5px;}
+.ga-controls button{font:inherit;font-size:10px;cursor:pointer;color:#263e51;background:white;border:1px solid #c3d0dc;border-radius:4px;padding:2px 6px;}
+.ga-controls input{accent-color:#526e86;min-width:0;width:100%;height:12px;margin:0;}
+.ga-controls .ga-actions input{width:auto;flex:1;min-width:70px;}
+.ga-controls .ga-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 10px;margin:3px 0;}
+.ga-controls .ga-param{display:grid;grid-template-columns:minmax(0,auto) auto 1fr;align-items:center;gap:0 2px;}
+.ga-controls .ga-param output{justify-self:end;}
+.ga-controls .ga-param>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.ga-controls .ga-param input{grid-column:1/-1;}
+.ga-controls output{font-variant-numeric:tabular-nums;color:#526a7c;}
+/* Per-variable reset: a small x right after the name. Darker when the value differs from the default. */
+.ga-controls .ga-reset{width:13px;height:13px;padding:0;border:0;background:none;color:#7d91a2;font-size:12px;line-height:12px;border-radius:3px;}
+.ga-controls .ga-reset[data-changed=true]{color:#20384b;font-weight:700;}
+.ga-controls .ga-reset:hover{background:#dde7ef;color:#20384b;}
+.ga-controls .ga-status{font-size:9.5px;color:#526a7c;margin-top:3px;}
+.ga-controls .ga-heading{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin:6px 0 0;color:#526a7c;}
 @media(prefers-reduced-motion:reduce){.ga-title{transform:none;opacity:1}.ga-cue{opacity:1}}
 
-*{box-sizing:border-box}body{margin:0;background:#f5f8fb;color:#243847;font:14px system-ui}.demo-projects{max-width:1180px;margin:auto;padding:8vh 5vw 120px}.demo-projects h2{font:42px Georgia;margin:0 0 26px}.demo-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}.demo-card{min-height:180px;padding:30px;background:linear-gradient(150deg,#fff,#e5eef5);border:1px solid white;border-radius:12px;box-shadow:0 10px 30px #42586d15;font:25px Georgia}.demo-card small{display:block;margin-top:12px;font:13px system-ui;color:#577084}.ga-controls{max-height:48svh}.ga-title h1{font:clamp(34px,5.2vw,94px) Georgia,serif;letter-spacing:-.045em;color:#17242e;margin:0}.ga-title p{font:clamp(15px,1.3vw,21px) Georgia,serif;margin:16px 0 0;color:#263c4c}</style></head><body><main class="ga-layout" id="root"><div class="ga-hero" id="hero"><div class="ga-stage" id="stage"><canvas id="canvas" class="ga-canvas" aria-hidden="true"></canvas><div class="ga-title"><h1>Kristian Gjertsen</h1><p>Informatikkstudent ved NTNU</p></div><a class="ga-cue" href="#selected-projects">SCROLL FOR Å UTFORSKE ↓</a></div></div><section class="ga-cover" id="selected-projects"><div class="demo-projects"><h2>Utvalgte prosjekter</h2><div class="demo-cards"><article class="demo-card">Full Circuit<small>Full-stack webutvikling</small></article><article class="demo-card">dotDAGENE<small>Web og interaktive opplevelser</small></article></div><p>Demoinnhold. Glassformen lukkes mens denne seksjonen kommer opp foran den.</p></div></section></main><script>
+*{box-sizing:border-box}body{margin:0;background:#f5f8fb;color:#243847;font:14px system-ui}.demo-projects{max-width:1180px;margin:auto;padding:8vh 5vw 120px}.demo-projects h2{font:42px Georgia;margin:0 0 26px}.demo-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}.demo-card{min-height:180px;padding:30px;background:linear-gradient(150deg,#fff,#e5eef5);border:1px solid white;border-radius:12px;box-shadow:0 10px 30px #42586d15;font:25px Georgia}.demo-card small{display:block;margin-top:12px;font:13px system-ui;color:#577084}.ga-title h1{font:clamp(34px,5.2vw,94px) Georgia,serif;letter-spacing:-.045em;color:#17242e;margin:0}.ga-title p{font:clamp(15px,1.3vw,21px) Georgia,serif;margin:16px 0 0;color:#263c4c}</style></head><body><main class="ga-layout" id="root"><div class="ga-hero" id="hero"><div class="ga-stage" id="stage"><canvas id="canvas" class="ga-canvas" aria-hidden="true"></canvas><div class="ga-title"><h1>Kristian Gjertsen</h1><p>Informatikkstudent ved NTNU</p></div><a class="ga-cue" href="#selected-projects">SCROLL FOR Å UTFORSKE ↓</a></div></div><section class="ga-cover" id="selected-projects"><div class="demo-projects"><h2>Utvalgte prosjekter</h2><div class="demo-cards"><article class="demo-card">Full Circuit<small>Full-stack webutvikling</small></article><article class="demo-card">dotDAGENE<small>Web og interaktive opplevelser</small></article></div><p>Demoinnhold. Glassformen lukkes mens denne seksjonen kommer opp foran den.</p></div></section></main><script>
 /** All lengths are viewport heights or normalized stage coordinates, never device pixels. */
 const DEFAULT_CONFIG=Object.freeze({
   blueStrength:1.18,goldStrength:1.20,punch:1.12,chromeStrength:1.0,gloss:1.08,glassClarity:1.0,dispersion:0.003,
   ribbonWidth:1.0,irregularity:1.0,mouseStrength:1.0,mouseRadius:0.212,idleAmount:1.0,idleSpeed:1.0,introDuration:1.65,
-  scrollLength:115,joinAt:0.55
+  scrollLength:115,joinAt:0.55,scrollSmoothing:14,maxPixelRatio:1.5
 });
 const CONTROLS=[
  {key:'blueStrength',label:'Blåtoner',min:0,max:2.5,step:.01,group:'Materiale'},
@@ -45,6 +64,8 @@ const CONTROLS=[
  {key:'introDuration',label:'Intro (sek)',min:.4,max:3,step:.05,group:'Animasjon'},
  {key:'scrollLength',label:'Scroll (vh)',min:100,max:160,step:1,group:'Animasjon'},
  {key:'joinAt',label:'Endene møtes',min:.35,max:.80,step:.01,group:'Animasjon'},
+ {key:'scrollSmoothing',label:'Scroll-utjevning',min:0,max:30,step:1,group:'Ytelse'},
+ {key:'maxPixelRatio',label:'Maks DPR',min:.75,max:2,step:.05,group:'Ytelse'},
 ];
 function normalizeConfig(input={}){
  const result={...DEFAULT_CONFIG};
@@ -63,87 +84,135 @@ const TAU=Math.PI*2;
 const INDICES=new Uint16Array(S*K*6);
 for(let i=0,k=0;i<S;i++)for(let j=0;j<K;j++){const a=i*(K+1)+j,b=a+K+1;INDICES.set([a,a+1,b,a+1,b+1,b],k);k+=6;}
 const LAYERS=[{w:.78,d:.013,offset:-.42,z:-.150,phase:1.4},{w:.96,d:.017,offset:-.15,z:-.084,phase:.8},{w:1.08,d:.060,offset:.02,z:-.020,phase:.2,core:true},{w:.94,d:.015,offset:.20,z:.067,phase:3.0},{w:.68,d:.012,offset:.50,z:.130,phase:4.8}];
+/** Floats per layer mesh: (S+1)*(K+1) vertices, position + normal. */
+const LAYER_FLOATS=(S+1)*(K+1)*6;
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t,ease=x=>{x=clamp(x);return x*x*(3-2*x)};
 function bez(a,b,c,d,t){let q=1-t;return q*q*q*a+3*q*q*t*b+3*q*t*t*c+t*t*t*d;}
 const basePoints=[[-.15,.83],[.04,.88],[.19,.80],[.30,.59],[.42,.36],[.51,.045],[.64,.105],[.80,.179],[.93,.20],[1.15,-.10]];
+const BX=basePoints.map(p=>p[0]),BY=basePoints.map(p=>p[1]);
 
 function original(t,aspect,time,cfg){
  let seg=Math.min(2,Math.floor(t*3)),k=t*3-seg,j=seg*3;
- let x=(bez(...basePoints.slice(j,j+4).map(p=>p[0]),k)-.5)*aspect;
- let y=.5-bez(...basePoints.slice(j,j+4).map(p=>p[1]),k);
+ let x=(bez(BX[j],BX[j+1],BX[j+2],BX[j+3],k)-.5)*aspect;
+ let y=.5-bez(BY[j],BY[j+1],BY[j+2],BY[j+3],k);
  const motion=Math.sin(Math.PI*t);y+=.010*Math.sin(t*9-time*.8)*motion*cfg.idleAmount;x+=.006*Math.sin(t*7+time*.55)*motion*cfg.idleAmount;
  return [x,y,.030*Math.sin(t*TAU+time*.28)*cfg.idleAmount];
 }
-function curve(t,m,aspect,time,ptr,cfg){
- const o=original(t,aspect,time,cfg),start=original(0,aspect,time,cfg),end=original(1,aspect,time,cfg);
+/** Everything in curve() that does not depend on t. Computed once per frame, not per point. */
+function prepareCurve(m,aspect,time,cfg){
+ const start=original(0,aspect,time,cfg),end=original(1,aspect,time,cfg);
  const dx=end[0]-start[0],dy=end[1]-start[1],L0=Math.hypot(dx,dy),rot=Math.atan2(dy,dx)-.22*m;
- const cs=Math.cos(rot),sn=Math.sin(rot),cx=(start[0]+end[0])*.5,cy=(start[1]+end[1])*.5;
+ const k=TAU*m,radius=mix(L0/TAU,Math.min(.30,aspect*.29),ease(m)),length=radius*TAU;
+ return {m,aspect,time,start,end,k,length,cs:Math.cos(rot),sn:Math.sin(rot),
+  mcx:mix((start[0]+end[0])*.5,.025,m),mcy:mix((start[1]+end[1])*.5,.025,m),
+  bend:m<1e-6?0:length*(1-Math.cos(Math.PI*m))*.5/k,shape:ease(m/.8)*cfg.irregularity,residual:(1-m)*(1-m)};
+}
+function evalCurve(C,t,ptr,cfg){
+ const {m,start,end,k,length,shape}=C,o=original(t,C.aspect,C.time,cfg);
  const u=t-.5+m*(.025*Math.sin(TAU*t)+.008*Math.sin(2.*TAU*t));
- const a=TAU*m*u,k=TAU*m,radius=mix(L0/TAU,Math.min(.30,aspect*.29),ease(m)),length=radius*TAU;
+ const a=k*u;
  let X=m<1e-6?length*u:length*Math.sin(a)/k;
  let Y=m<1e-6?0:length*(1-Math.cos(a))/k;
- Y-=m<1e-6?0:length*(1-Math.cos(Math.PI*m))*.5/k;
- const shape=ease(m/.8)*cfg.irregularity,theta=TAU*t;
+ Y-=C.bend;
+ const theta=TAU*t;
  X+=shape*(.050*Math.cos(2*theta+.65)+.012*Math.sin(3*theta+.4));
  Y+=shape*(.057*Math.sin(2*theta+.4)+.018*Math.cos(3*theta-.5));
  X*=1+.10*shape;Y*=1-.13*shape;
- const residual=(1-m)*(1-m);
- let x=mix(cx,.025,m)+cs*X-sn*Y+residual*(o[0]-mix(start[0],end[0],t));
- let y=mix(cy,.025,m)+sn*X+cs*Y+residual*(o[1]-mix(start[1],end[1],t));
+ let x=C.mcx+C.cs*X-C.sn*Y+C.residual*(o[0]-mix(start[0],end[0],t));
+ let y=C.mcy+C.sn*X+C.cs*Y+C.residual*(o[1]-mix(start[1],end[1],t));
  let z=o[2]*(1-m)+shape*(.030*Math.sin(theta+.45)+.019*Math.sin(2*theta-.7));
  if(ptr&&ptr.force){let dx=ptr.x-x,dy=ptr.y-y,f=Math.exp(-(dx*dx+dy*dy)/(cfg.mouseRadius*cfg.mouseRadius))*ptr.force*(1-m)*cfg.mouseStrength;x+=dx*f*.48;y+=dy*f*.48;z+=.018*f;}
  return [x,y,z];
 }
-function geometry(layer,aspect,time,intro,p,ptr,cfg){
- const m=p>=cfg.joinAt?1:ease(p/cfg.joinAt),close=m===1&&intro>=.999999,scale=1,lim=Math.max(.00001,intro);
- const arr=new Float32Array((S+1)*(K+1)*6);
+function curve(t,m,aspect,time,ptr,cfg){return evalCurve(prepareCurve(m,aspect,time,cfg),t,ptr,cfg);}
+
+// Cross-section tables: depend only on j and on whether the layer is the core.
+function sectionTable(core){
+ const T={q:new Float64Array(K+1),r:new Float64Array(K+1),q57:new Float64Array(K+1),half:new Float64Array(K+1),s37:new Float64Array(K+1),c37:new Float64Array(K+1)};
+ for(let j=0;j<=K;j++){
+  const theta=TAU*j/K,co=Math.cos(theta),si=Math.sin(theta);
+  const q=Math.sign(co)*Math.pow(Math.abs(co),core?.88:.72),r=Math.sign(si)*Math.pow(Math.abs(si),core?.93:.76);
+  T.q[j]=q;T.r[j]=r;T.q57[j]=.57*(q*q-.30);T.half[j]=Math.sin(Math.PI*(q+1)*.5);T.s37[j]=Math.sin(q*3.7);T.c37[j]=Math.cos(q*3.7);
+ }
+ return T;
+}
+const SECTION={core:sectionTable(true),blade:sectionTable(false)};
+
+// Centreline data shared by all five layers of one frame (it does not depend on the layer).
+const line={key:[],t:new Float64Array(S+1),x:new Float64Array(S+1),y:new Float64Array(S+1),z:new Float64Array(S+1),nx:new Float64Array(S+1),ny:new Float64Array(S+1),w:new Float64Array(S+1),tip:new Float64Array(S+1),ct:new Float64Array(S+1),st:new Float64Array(S+1),m:0,close:false};
+function centreline(aspect,time,intro,p,ptr,cfg){
+ const key=[aspect,time,intro,p,ptr?ptr.x:0,ptr?ptr.y:0,ptr?ptr.force:0,cfg];
+ if(key.every((v,i)=>v===line.key[i]))return line;
+ line.key=key;
+ const m=p>=cfg.joinAt?1:ease(p/cfg.joinAt),close=m===1&&intro>=.999999,lim=Math.max(.00001,intro);
+ const C=prepareCurve(m,aspect,time,cfg);line.m=m;line.close=close;
  for(let i=0;i<=S;i++){
-  const t=i/S*lim,c=curve(t,m,aspect,time,ptr,cfg),a=curve(Math.max(0,t-.0008),m,aspect,time,ptr,cfg),b=curve(Math.min(1,t+.0008),m,aspect,time,ptr,cfg);
-  if(close&&(i===0||i===S)){a.splice(0,3,...curve(.9992,m,aspect,time,ptr,cfg));b.splice(0,3,...curve(.0008,m,aspect,time,ptr,cfg));}
-  let dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;
+  const t=i/S*lim,c=evalCurve(C,t,ptr,cfg);
+  // At a closed seam both ends use the same wrapped neighbours, so the normals match.
+  const seam=close&&(i===0||i===S);
+  const a=evalCurve(C,seam?.9992:Math.max(0,t-.0008),ptr,cfg),b=evalCurve(C,seam?.0008:Math.min(1,t+.0008),ptr,cfg);
+  const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.sqrt(dx*dx+dy*dy)||1;
+  line.t[i]=t;line.x[i]=c[0];line.y[i]=c[1];line.z[i]=c[2];line.nx[i]=-dy/len;line.ny[i]=dx/len;
   const w0=.070+.056*Math.pow(Math.sin(Math.PI*t),.88)+.025*Math.sin(t*TAU*1.2+.55)+.011*Math.sin(t*TAU*2.3+1.2);
-  const w=mix(w0,.061,m)*cfg.ribbonWidth,phase=layer.phase;
-  let width=w*layer.w*(1+.15*Math.sin(t*TAU+phase)+.08*Math.sin(t*TAU*2+phase*1.2));
-  let thick=layer.d*(1+.24*Math.cos(t*TAU+phase));
-  let fan=layer.offset*w*(.83+.23*Math.sin(t*TAU+phase*.7));
+  line.w[i]=mix(w0,.061,m)*cfg.ribbonWidth;
   // Smoothly rounded leading tip. Tapered exposed ends widen to a matching seam before joining.
   const openTaper=intro<.99999?Math.sqrt(clamp((lim-t)/.042)):mix(Math.max(.012,Math.sqrt(clamp(Math.min(t,1-t)/.055))),1,ease((m-.78)/.22));
-  const tip=Math.max(.0008,openTaper); width*=tip;thick*=tip;fan*=mix(tip,1,m);
-  const endFan=mix(tip,1,m);let stack=layer.z*endFan;
+  line.tip[i]=Math.max(.0008,openTaper);
   const mainTwist=(.53*Math.sin(t*TAU*1.25-.5)+.32*Math.sin(t*TAU*2.1+.8)+.09*Math.sin(t*TAU+time*.5)*cfg.idleAmount)*(1-m)+.22*Math.sin(t*TAU)*m;
-  const localTwist=(layer.core?.10:.17)*Math.sin(t*TAU*2+phase)*(.80+.20*(1-m));
-  const ct=Math.cos(mainTwist),st=Math.sin(mainTwist),cl=Math.cos(localTwist),sl=Math.sin(localTwist);
+  line.ct[i]=Math.cos(mainTwist);line.st[i]=Math.sin(mainTwist);
+ }
+ return line;
+}
+/**
+ * Mesh for one layer. Pass `out` (LAYER_FLOATS long) to write into an existing buffer;
+ * the renderer reuses its buffers so no garbage is produced per frame.
+ */
+function geometry(layer,aspect,time,intro,p,ptr,cfg,out){
+ const L=centreline(aspect,time,intro,p,ptr,cfg),{m,close}=L,T=layer.core?SECTION.core:SECTION.blade,phase=layer.phase;
+ const arr=out??new Float32Array(LAYER_FLOATS);
+ const foldBase=(layer.core?.018:.026)*(1-.55*m),twistAmp=(layer.core?.10:.17)*(.80+.20*(1-m));
+ for(let i=0;i<=S;i++){
+  const t=L.t[i],w=L.w[i],tip=L.tip[i],nx=L.nx[i],ny=L.ny[i],ct=L.ct[i],st=L.st[i];
+  const sinP=Math.sin(t*TAU+phase),cosP=Math.cos(t*TAU+phase),a1=t*TAU*1.5+phase,sinA1=Math.sin(a1),cosA1=Math.cos(a1);
+  let width=w*layer.w*(1+.15*sinP+.08*Math.sin(t*TAU*2+phase*1.2));
+  let thick=layer.d*(1+.24*Math.cos(t*TAU+phase));
+  let fan=layer.offset*w*(.83+.23*Math.sin(t*TAU+phase*.7));
+  width*=tip;thick*=tip;const endFan=mix(tip,1,m);fan*=endFan;
+  const stack=layer.z*endFan;
+  const localTwist=twistAmp*Math.sin(t*TAU*2+phase),cl=Math.cos(localTwist),sl=Math.sin(localTwist);
+  // Glass blade with broad faces, round polished rims and a non-planar folded cross section.
+  const fold=foldBase*tip,cx=L.x[i],cy=L.y[i],cz=L.z[i],row=i*(K+1);
   for(let j=0;j<=K;j++){
-   const theta=TAU*j/K,co=Math.cos(theta),si=Math.sin(theta);
-   // Glass blade with broad faces, round polished rims and a non-planar folded cross section.
-   let q=Math.sign(co)*Math.pow(Math.abs(co),layer.core?.88:.72),r=Math.sign(si)*Math.pow(Math.abs(si),layer.core?.93:.76);
-   let u=width*q,v=thick*r;
-   const fold=(layer.core?.018:.026)*(1-.55*m)*tip;
-   v+=fold*(.57*(q*q-.30)*Math.sin(t*TAU+phase)+.44*Math.sin(q*3.7+t*TAU*1.5+phase)*Math.sin(Math.PI*(q+1)*.5));
+   const q=T.q[j],r=T.r[j],u=width*q;
+   // sin(q*3.7 + a) expanded with the angle-addition identity: no trig per vertex.
+   let v=thick*r+fold*(T.q57[j]*sinP+.44*(T.s37[j]*cosA1+T.c37[j]*sinA1)*T.half[j]);
    // Periodic layer geometry at the weld: avoid non-periodic fold mismatch.
-   if(m>.0){const periodic=fold*(.57*(q*q-.30)*Math.sin(t*TAU+phase)+.44*Math.sin(q*3.7+t*TAU+phase)*Math.sin(Math.PI*(q+1)*.5));v=mix(v,thick*r+periodic,m);}
+   if(m>0){const periodic=fold*(T.q57[j]*sinP+.44*(T.s37[j]*cosP+T.c37[j]*sinP)*T.half[j]);v=mix(v,thick*r+periodic,m);}
    const lU=u*cl-v*sl+fan,lV=u*sl+v*cl+stack;
-   let offset=lU*ct-lV*st,z=lU*st+lV*ct;
-   const at=(i*(K+1)+j)*6;arr[at]=(c[0]+nx*offset)*scale;arr[at+1]=.035+(c[1]+ny*offset-.035)*scale;arr[at+2]=(c[2]+z)*scale;
+   const offset=lU*ct-lV*st,z=lU*st+lV*ct;
+   const at=(row+j)*6;arr[at]=cx+nx*offset;arr[at+1]=cy+ny*offset;arr[at+2]=cz+z;
   }
  }
  // Normals from true surface derivatives, including the folds and twist.
- for(let i=0;i<=S;i++)for(let j=0;j<=K;j++){
-  const im=i===0?(close?S-1:0):i-1,ip=i===S?(close?1:S):i+1,jm=(j+K-1)%K,jp=(j+1)%K,ia=(im*(K+1)+j)*6,ib=(ip*(K+1)+j)*6,ja=(i*(K+1)+jm)*6,jb=(i*(K+1)+jp)*6,at=(i*(K+1)+j)*6;
-  const ax=arr[ib]-arr[ia],ay=arr[ib+1]-arr[ia+1],az=arr[ib+2]-arr[ia+2],bx=arr[jb]-arr[ja],by=arr[jb+1]-arr[ja+1],bz=arr[jb+2]-arr[ja+2];
-  let x=by*az-bz*ay,y=bz*ax-bx*az,z=bx*ay-by*ax,l=Math.hypot(x,y,z)||1;arr[at+3]=x/l;arr[at+4]=y/l;arr[at+5]=z/l;
+ for(let i=0;i<=S;i++){
+  const im=i===0?(close?S-1:0):i-1,ip=i===S?(close?1:S):i+1;
+  for(let j=0;j<=K;j++){
+   const jm=(j+K-1)%K,jp=(j+1)%K,ia=(im*(K+1)+j)*6,ib=(ip*(K+1)+j)*6,ja=(i*(K+1)+jm)*6,jb=(i*(K+1)+jp)*6,at=(i*(K+1)+j)*6;
+   const ax=arr[ib]-arr[ia],ay=arr[ib+1]-arr[ia+1],az=arr[ib+2]-arr[ia+2],bx=arr[jb]-arr[ja],by=arr[jb+1]-arr[ja+1],bz=arr[jb+2]-arr[ja+2];
+   const x=by*az-bz*ay,y=bz*ax-bx*az,z=bx*ay-by*ax,l=Math.sqrt(x*x+y*y+z*z)||1;arr[at+3]=x/l;arr[at+4]=y/l;arr[at+5]=z/l;
+  }
  }
  return {vertices:arr,indices:INDICES};
 }
 function fitGeometry(meshes,aspect,p){
  const blend=ease((p-.008)/.12);if(blend===0)return meshes;
  let loX=Infinity,hiX=-Infinity,loY=Infinity,hiY=-Infinity;
- for(const g of meshes)for(let i=0;i<g.vertices.length;i+=6){const x=g.vertices[i],y=g.vertices[i+1];loX=Math.min(loX,x);hiX=Math.max(hiX,x);loY=Math.min(loY,y);hiY=Math.max(hiY,y);}
+ for(const g of meshes){const v=g.vertices;for(let i=0;i<v.length;i+=6){const x=v[i],y=v[i+1];if(x<loX)loX=x;if(x>hiX)hiX=x;if(y<loY)loY=y;if(y>hiY)hiY=y;}}
  const marginX=Math.min(.055,aspect*.065),marginY=.055,cx=(loX+hiX)/2,cy=(loY+hiY)/2;
  const scale=Math.min(1,(aspect-2*marginX)/Math.max(.001,hiX-loX),(1-2*marginY)/Math.max(.001,hiY-loY));
  const hw=(hiX-loX)*scale/2,hh=(hiY-loY)*scale/2;
  const nx=clamp(cx,-aspect/2+marginX+hw,aspect/2-marginX-hw),ny=clamp(cy,-.5+marginY+hh,.5-marginY-hh);
- for(const g of meshes)for(let i=0;i<g.vertices.length;i+=6){const v=g.vertices;v[i]=mix(v[i],nx+(v[i]-cx)*scale,blend);v[i+1]=mix(v[i+1],ny+(v[i+1]-cy)*scale,blend);v[i+2]*=mix(1,scale,blend);}
+ for(const g of meshes){const v=g.vertices;for(let i=0;i<v.length;i+=6){v[i]=mix(v[i],nx+(v[i]-cx)*scale,blend);v[i+1]=mix(v[i+1],ny+(v[i+1]-cy)*scale,blend);v[i+2]*=mix(1,scale,blend);}}
  return meshes;
 }
 
@@ -155,7 +224,12 @@ const meshVS=`#version 300 es
 precision highp float;
 layout(location=0)in vec3 position;layout(location=1)in vec3 normal;
 uniform float aspect;out vec3 P;out vec3 N;
+invariant gl_Position;
 void main(){P=position;N=normal;gl_Position=vec4(2.*position.x/aspect,2.*position.y,-position.z,1.);}`;
+const depthFS=`#version 300 es
+precision highp float;
+out vec4 frag;
+void main(){frag=vec4(0.);}`;
 const backFS=`#version 300 es
 precision highp float;
 in vec3 P;in vec3 N;out vec4 frag;
@@ -164,10 +238,6 @@ const backgroundFS=`#version 300 es
 precision highp float;
 in vec2 uv;out vec4 frag;
 void main(){vec3 a=vec3(1.85,2.08,2.32),b=vec3(1.34,1.64,1.95),c=vec3(1.86,1.77,1.91);vec3 col=mix(a,b,smoothstep(0.,1.,uv.x*.55+(1.-uv.y)*.45));col=mix(col,c,pow(uv.x,3.)*.65);frag=vec4(col,1.);}`;
-const copyFS=`#version 300 es
-precision highp float;
-in vec2 uv;out vec4 frag;uniform sampler2D scene;
-void main(){frag=texture(scene,uv);}`;
 const finalFS=`#version 300 es
 precision highp float;
 in vec2 uv;out vec4 frag;uniform sampler2D scene;
@@ -201,7 +271,7 @@ vec3 env(vec3 d){
 float fresnel(float cosine,float n1,float n2){float f=(n1-n2)/(n1+n2);f*=f;return f+(1.-f)*pow(1.-clamp(cosine,0.,1.),5.);} 
 vec2 toUV(vec3 p){return vec2(p.x/aspect+.5,p.y+.5);} 
 vec4 getBack(vec2 q){return texture(back,clamp(q,vec2(.001),vec2(.999)));} 
-vec3 sceneAt(vec2 q,vec3 direction){vec2 bounded=clamp(q,vec2(.001),vec2(.999));float off=max(abs(q.x-.5)-.5,abs(q.y-.5)-.5);return mix(texture(scene,bounded).rgb,env(direction)*.64,smoothstep(.0,.15,off));}
+vec3 sceneAt(vec2 q,vec3 direction){vec2 bounded=clamp(q,vec2(.001),vec2(.999));float off=max(abs(q.x-.5)-.5,abs(q.y-.5)-.5);vec3 inside=texture(scene,bounded).rgb;if(off<=0.)return inside;return mix(inside,env(direction)*.64,smoothstep(.0,.15,off));}
 vec3 materialAbsorption(float mode,float seed,float bandA,float bandB){
  if(mode<.5) return mix(vec3(2.0,.82,.16),vec3(.82,.25,.08),bandA*.55+.15*seed);
  if(mode<1.5) return mix(vec3(1.55,.52,.12),vec3(.58,.16,.06),bandB*.35+.55*seed);
@@ -297,9 +367,19 @@ void main(){
 }`;
 
 const renderEase=x=>{x=clamp01(x);return x*x*(3-2*x)};
+
+/** Upper bound for render-target pixels, so very large retina screens do not shade 10+ MP per pass. */
+const MAX_RENDER_PIXELS=4.5e6;
+/** Adaptive resolution steps, relative to config.maxPixelRatio. Steps down only after sustained slow frames. */
+const QUALITY_STEPS=[1,.85,.72,.6];
+/** Average frame interval (ms) that counts as too slow (below ~48 fps). */
+const SLOW_FRAME_MS=21;
+
 /** Browser-only renderer. No React state updates per animation frame. */
 function mountGlassArc({canvas,stage,hero,config:initialConfig,holdIntro=false,onProgress=()=>{},onStatus=()=>{}}){
  let config=normalizeConfig(initialConfig),disposed=false,introHeld=Boolean(holdIntro),stickyTop=0,raf=0,clock=0,elapsed=0,playing=true,prev=performance.now(),lastProgress=-1,dirty=true;
+ let shown=-1,lastDrawProgress=-1,drewLastFrame=false;
+ let quality=0;const perf={warmup:20,frames:0,sum:0}; // Adaptive resolution state, see trackFrame().
  const reduced=matchMedia('(prefers-reduced-motion: reduce)'),events=new AbortController(),opts={signal:events.signal};
  const pointer={x:-20,y:-20,force:0},target={...pointer};
  let draw=null,release=()=>{},hasGL=false;
@@ -307,75 +387,182 @@ function mountGlassArc({canvas,stage,hero,config:initialConfig,holdIntro=false,o
  // The stage may stick below a site header (CSS --ga-offset-top). Progress starts when the stage sticks.
  const readStickyTop=()=>{stickyTop=parseFloat(getComputedStyle(stage).top)||0;};readStickyTop();
  const setMode=mode=>{stage.dataset.gaMode=mode;};
+ // Only touch the DOM when a value changes: avoids a style recalculation every frame.
+ const written=new Map();
+ const writeVar=(name,value)=>{if(written.get(name)!==value){written.set(name,value);stage.style.setProperty(name,value);}};
+ const setInert=(el,value)=>{if(el&&el.inert!==value)el.inert=value;};
  function seek(progress){const top=hero.getBoundingClientRect().top+window.scrollY-stickyTop;window.scrollTo({top:top+scrollMetrics(stage.offsetHeight,config).travel*clamp01(progress),behavior:'instant'});}
- function setConfig(next){config=normalizeConfig(next);hero.style.setProperty('--ga-travel',`calc(var(--ga-stage-height) * ${config.scrollLength/100})`);dirty=true;}
+ // Travel in CSS must use the same stage height as scrollMetrics() in JS.
+ function setConfig(next){const before=config.maxPixelRatio;config=normalizeConfig(next);if(config.maxPixelRatio!==before){quality=0;perf.warmup=20;}hero.style.setProperty('--ga-travel',`calc(var(--ga-stage-height) * ${config.scrollLength/100})`);dirty=true;}
  setConfig(config);
  function onPointer(e){if(e.pointerType==='touch'||e.target.closest?.('[data-ga-controls]')){target.force=0;return;}const r=stage.getBoundingClientRect();target.x=(e.clientX-r.left-r.width*.5)/r.height;target.y=(r.height*.5-(e.clientY-r.top))/r.height;if(!target.force){pointer.x=target.x;pointer.y=target.y;}target.force=1;dirty=true;}
  const stopPointer=()=>{target.force=0;dirty=true;};
  stage.addEventListener('pointermove',onPointer,opts);stage.addEventListener('pointerleave',stopPointer,opts);window.addEventListener('blur',stopPointer,opts);
  reduced.addEventListener('change',()=>{dirty=true;},opts);
  const observer=new ResizeObserver(()=>{readStickyTop();dirty=true;});observer.observe(stage);
- try{const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,depth:true,preserveDrawingBuffer:false});
+
+ // Adaptive resolution: watch real frame intervals while drawing and step down if they stay slow.
+ function trackFrame(ms){
+  if(perf.warmup>0){perf.warmup--;return;}
+  if(ms>250)return; // Tab switch, debugger pause and similar.
+  perf.sum+=ms;perf.frames++;
+  if(perf.frames<30)return;
+  const avg=perf.sum/perf.frames;perf.sum=0;perf.frames=0;
+  if(avg>SLOW_FRAME_MS&&quality<QUALITY_STEPS.length-1){quality++;perf.warmup=15;dirty=true;}
+ }
+
+ try{
+ // The canvas only receives one full-screen tonemap pass, so it needs no MSAA or depth buffer.
+ // All meshes are drawn into the offscreen HDR targets, which have their own depth buffers.
+ const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:false});
  if(!gl)throw Error('WebGL 2 er ikke tilgjengelig.');
  if(!gl.getExtension('EXT_color_buffer_float'))throw Error('HDR-render targets er ikke tilgjengelige.');
+ const maxSize=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE),gl.getParameter(gl.MAX_RENDERBUFFER_SIZE));
  const resources={programs:[],buffers:[],vaos:[]};let targets=[],W=0,H=0;
  function removeTarget(a){gl.deleteFramebuffer(a.f);gl.deleteTexture(a.t);if(a.rb)gl.deleteRenderbuffer(a.rb);}
  release=()=>{for(const a of targets)removeTarget(a);targets=[];for(const p of resources.programs)gl.deleteProgram(p);for(const b of resources.buffers)gl.deleteBuffer(b);for(const v of resources.vaos)gl.deleteVertexArray(v);resources.programs=[];resources.buffers=[];resources.vaos=[];};
  function compile(type,source){const sh=gl.createShader(type);gl.shaderSource(sh,source);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS)){const message=gl.getShaderInfoLog(sh);gl.deleteShader(sh);throw Error(message);}return sh;}
  function program(v,f){const p=gl.createProgram();resources.programs.push(p);let vs,fs;try{vs=compile(gl.VERTEX_SHADER,v);fs=compile(gl.FRAGMENT_SHADER,f);gl.attachShader(p,vs);gl.attachShader(p,fs);gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));return p;}finally{if(vs)gl.deleteShader(vs);if(fs)gl.deleteShader(fs);}}
- const programs={bg:program(fullVS,backgroundFS),copy:program(fullVS,copyFS),final:program(fullVS,finalFS),back:program(meshVS,backFS),front:program(meshVS,frontFS)};
+ const programs={bg:program(fullVS,backgroundFS),final:program(fullVS,finalFS),depth:program(meshVS,depthFS),back:program(meshVS,backFS),front:program(meshVS,frontFS)};
  const locations=new Map();function loc(p,n){if(!locations.has(p))locations.set(p,new Map());const m=locations.get(p);if(!m.has(n))m.set(n,gl.getUniformLocation(p,n));return m.get(n);}
  const vf=(p,n,v)=>gl.uniform1f(loc(p,n),v),vi=(p,n,v)=>gl.uniform1i(loc(p,n),v),v2=(p,n,x,y)=>gl.uniform2f(loc(p,n),x,y);
  function tex(p,n,t,slot){gl.activeTexture(gl.TEXTURE0+slot);gl.bindTexture(gl.TEXTURE_2D,t);vi(p,n,slot);}
- const quad=gl.createVertexArray(),mesh=gl.createVertexArray(),vbo=gl.createBuffer(),ibo=gl.createBuffer();resources.vaos.push(quad,mesh);resources.buffers.push(vbo,ibo);
- gl.bindVertexArray(mesh);gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,24,12);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,INDICES,gl.STATIC_DRAW);gl.bindVertexArray(null);
+
+ // One vertex buffer for all layers, uploaded once per frame. Each layer has a VAO pointing at its slice.
+ // The CPU-side arrays are allocated once and reused, so drawing produces no garbage.
+ const vertexData=new Float32Array(LAYER_FLOATS*LAYERS.length);
+ const meshes=LAYERS.map((_,i)=>({vertices:vertexData.subarray(i*LAYER_FLOATS,(i+1)*LAYER_FLOATS),indices:INDICES}));
+ const quad=gl.createVertexArray(),vbo=gl.createBuffer(),ibo=gl.createBuffer();resources.vaos.push(quad);resources.buffers.push(vbo,ibo);
+ gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,vertexData.byteLength,gl.DYNAMIC_DRAW);
+ const layerVaos=LAYERS.map((_,i)=>{
+  const vao=gl.createVertexArray();resources.vaos.push(vao);const base=i*LAYER_FLOATS*4;
+  gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vbo);
+  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,24,base);
+  gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,24,base+12);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);if(i===0)gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,INDICES,gl.STATIC_DRAW);
+  return vao;
+ });
+ gl.bindVertexArray(null);
+
  function makeTarget(w,h,filter){const f=gl.createFramebuffer(),t=gl.createTexture(),rb=gl.createRenderbuffer();const a={f,t,rb};targets.push(a);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,w,h,0,gl.RGBA,gl.HALF_FLOAT,null);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,filter);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,filter);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);gl.bindRenderbuffer(gl.RENDERBUFFER,rb);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,rb);if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('HDR framebuffer er ikke komplett.');}
- function resize(){let w=Math.max(2,Math.round(canvas.clientWidth*(devicePixelRatio||1))),h=Math.max(2,Math.round(canvas.clientHeight*(devicePixelRatio||1)));const max=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE),gl.getParameter(gl.MAX_RENDERBUFFER_SIZE));if(w>max||h>max){const scale=max/Math.max(w,h);w=Math.max(2,Math.round(w*scale));h=Math.max(2,Math.round(h*scale));}if(w===W&&h===H)return;for(const a of targets)removeTarget(a);targets=[];W=canvas.width=w;H=canvas.height=h;makeTarget(w,h,gl.LINEAR);makeTarget(w,h,gl.LINEAR);makeTarget(w,h,gl.NEAREST);}
+ function resize(){
+  const cw=canvas.clientWidth,ch=canvas.clientHeight;
+  let ratio=Math.min(devicePixelRatio||1,config.maxPixelRatio)*QUALITY_STEPS[quality];
+  if(cw*ch*ratio*ratio>MAX_RENDER_PIXELS)ratio=Math.sqrt(MAX_RENDER_PIXELS/(cw*ch));
+  let w=Math.max(2,Math.round(cw*ratio)),h=Math.max(2,Math.round(ch*ratio));
+  if(w>maxSize||h>maxSize){const scale=maxSize/Math.max(w,h);w=Math.max(2,Math.round(w*scale));h=Math.max(2,Math.round(h*scale));}
+  if(w===W&&h===H)return;
+  for(const a of targets)removeTarget(a);targets=[];W=canvas.width=w;H=canvas.height=h;makeTarget(w,h,gl.LINEAR);makeTarget(w,h,gl.LINEAR);makeTarget(w,h,gl.NEAREST);
+  backDirty=null; // New textures start cleared.
+ }
  function bind(a){gl.bindFramebuffer(gl.FRAMEBUFFER,a?.f??null);gl.viewport(0,0,W,H);}
  function fullscreen(p,source){gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.useProgram(p);if(source)tex(p,'scene',source.t,0);gl.bindVertexArray(quad);gl.drawArrays(gl.TRIANGLES,0,3);}
- function drawMesh(p,aspect,face){gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LESS);gl.enable(gl.CULL_FACE);gl.cullFace(face);gl.useProgram(p);vf(p,'aspect',aspect);gl.bindVertexArray(mesh);gl.drawElements(gl.TRIANGLES,INDICES.length,gl.UNSIGNED_SHORT,0);}
- draw=(intro,p)=>{resize();const aspect=W/H;let [src,dst,back]=targets;bind(src);fullscreen(programs.bg,null);
- if(intro>.0001){const meshes=fitGeometry(LAYERS.map(layer=>geometry(layer,aspect,clock,intro,p,pointer,config)),aspect,p);
- for(let i=0;i<LAYERS.length;i++){const layer=LAYERS[i];gl.bindVertexArray(mesh);gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,meshes[i].vertices,gl.DYNAMIC_DRAW);
- bind(back);gl.clearColor(0,0,0,0);gl.clearDepth(1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);drawMesh(programs.back,aspect,gl.FRONT);
- bind(dst);fullscreen(programs.copy,src);gl.clear(gl.DEPTH_BUFFER_BIT);const f=programs.front;gl.useProgram(f);tex(f,'scene',src.t,0);tex(f,'back',back.t,1);v2(f,'resolution',W,H);vf(f,'ior',layer.core?1.49:1.46+.008*(i%4));vf(f,'thickness',layer.d);vf(f,'lightMode',0);vf(f,'layerId',i);vf(f,'materialMode',2);vf(f,'fade',1);for(const key of ['blueStrength','goldStrength','punch','chromeStrength','gloss','glassClarity','dispersion'])vf(f,key,config[key]);drawMesh(f,aspect,gl.BACK);[src,dst]=[dst,src];}}
- bind(null);fullscreen(programs.final,src);};
+ function drawMesh(p,aspect,face,vao,depthFunc=gl.LESS){gl.enable(gl.DEPTH_TEST);gl.depthFunc(depthFunc);gl.enable(gl.CULL_FACE);gl.cullFace(face);gl.useProgram(p);vf(p,'aspect',aspect);gl.bindVertexArray(vao);gl.drawElements(gl.TRIANGLES,INDICES.length,gl.UNSIGNED_SHORT,0);}
+ // Copy a region of the scene into the other ping-pong target. A framebuffer blit is cheaper than a shader pass.
+ function copyScene(from,to,r){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,from.f);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,to.f);scissor(r);gl.blitFramebuffer(r.x0,r.y0,r.x1,r.y1,r.x0,r.y0,r.x1,r.y1,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.bindFramebuffer(gl.READ_FRAMEBUFFER,null);} // Blits are clipped by the scissor test too.
+ // Pixel bounds of each layer. Per-layer clears and copies only touch these regions, which gives
+ // exactly the same image as full-screen passes (see the comments in draw()).
+ const boxes=LAYERS.map(()=>({x0:0,y0:0,x1:0,y1:0})),full={x0:0,y0:0,x1:0,y1:0};let backDirty=null;
+ function measureBoxes(aspect){
+  for(let i=0;i<LAYERS.length;i++){
+   const v=meshes[i].vertices,b=boxes[i];let lx=Infinity,hx=-Infinity,ly=Infinity,hy=-Infinity;
+   for(let k=0;k<v.length;k+=6){const x=v[k],y=v[k+1];if(x<lx)lx=x;if(x>hx)hx=x;if(y<ly)ly=y;if(y>hy)hy=y;}
+   b.x0=Math.max(0,Math.floor((lx/aspect+.5)*W)-2);b.x1=Math.min(W,Math.ceil((hx/aspect+.5)*W)+2);
+   b.y0=Math.max(0,Math.floor((ly+.5)*H)-2);b.y1=Math.min(H,Math.ceil((hy+.5)*H)+2);
+   if(b.x1<b.x0)b.x1=b.x0;if(b.y1<b.y0)b.y1=b.y0;
+  }
+ }
+ const union=(a,b)=>a?{x0:Math.min(a.x0,b.x0),y0:Math.min(a.y0,b.y0),x1:Math.max(a.x1,b.x1),y1:Math.max(a.y1,b.y1)}:b;
+ const scissor=r=>gl.scissor(r.x0,r.y0,r.x1-r.x0,r.y1-r.y0);
+ draw=(intro,p)=>{
+  resize();const aspect=W/H;let [src,dst,back]=targets;bind(src);fullscreen(programs.bg,null);
+  if(intro>.0001){
+   for(let i=0;i<LAYERS.length;i++)geometry(LAYERS[i],aspect,clock,intro,p,pointer,config,meshes[i].vertices);
+   fitGeometry(meshes,aspect,p);measureBoxes(aspect);full.x1=W;full.y1=H;
+   gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferSubData(gl.ARRAY_BUFFER,0,vertexData);
+   const f=programs.front;gl.enable(gl.SCISSOR_TEST);
+   for(let i=0;i<LAYERS.length;i++){
+    const layer=LAYERS[i],vao=layerVaos[i],box=boxes[i];
+    // Back faces. Outside the previous layer's box the target is already empty, so clearing the
+    // union of both boxes leaves the whole texture exactly as a full clear would.
+    bind(back);const clearBox=union(backDirty,box);scissor(clearBox);gl.clearColor(0,0,0,0);gl.clearDepth(1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    scissor(box);drawMesh(programs.back,aspect,gl.FRONT,vao);backDirty=box;
+    // dst holds the scene from before the previous layer; it only differs from src inside that layer's box.
+    // The first layer copies everything (dst still holds last frame).
+    copyScene(src,dst,i===0?full:boxes[i-1]);
+    bind(dst);scissor(box);gl.clear(gl.DEPTH_BUFFER_BIT);
+    // Depth pre-pass: afterwards each pixel runs the expensive glass shader once, for the nearest surface only.
+    gl.colorMask(false,false,false,false);drawMesh(programs.depth,aspect,gl.BACK,vao);gl.colorMask(true,true,true,true);
+    gl.useProgram(f);tex(f,'scene',src.t,0);tex(f,'back',back.t,1);v2(f,'resolution',W,H);vf(f,'ior',layer.core?1.49:1.46+.008*(i%4));vf(f,'thickness',layer.d);vf(f,'lightMode',0);vf(f,'layerId',i);vf(f,'materialMode',2);vf(f,'fade',1);
+    for(const key of ['blueStrength','goldStrength','punch','chromeStrength','gloss','glassClarity','dispersion'])vf(f,key,config[key]);
+    drawMesh(f,aspect,gl.BACK,vao,gl.EQUAL);[src,dst]=[dst,src];
+   }
+   gl.disable(gl.SCISSOR_TEST);
+  }
+  bind(null);fullscreen(programs.final,src);
+ };
  function contextLost(e){e.preventDefault();hasGL=false;draw=null;canvas.style.visibility='hidden';setMode('fallback');onStatus('WebGL-kontekst mistet. Last inn siden på nytt.');}
  canvas.addEventListener('webglcontextlost',contextLost,opts);hasGL=true;canvas.style.visibility='visible';setMode('webgl');onStatus('WebGL 2 · HDR Hybrid');
  }catch(e){release();draw=null;canvas.style.visibility='hidden';setMode('fallback');onStatus('Statisk fallback: '+(e.message||e));}
- function frame(now){if(disposed)return;raf=requestAnimationFrame(frame);const dt=Math.min(.05,Math.max(0,(now-prev)/1000));prev=now;const rect=hero.getBoundingClientRect(),h=stage.offsetHeight;if(!h)return;
- const metrics=scrollMetrics(h,config),p=clamp01((stickyTop-rect.top)/metrics.travel);if(Math.abs(p-lastProgress)>.0001||dirty){onProgress(p,metrics);lastProgress=p;}
- const still=reduced.matches;const intro=still||!hasGL?1:Math.max(renderEase(elapsed/config.introDuration),renderEase(p/.13));
- const titleOpacity=still?1:clamp01((intro-.25)/.75)*(1-renderEase(p/.48));
- if(title)title.inert=titleOpacity<.04||p>=.48; if(cue)cue.inert=!still&&p>=.20;
- stage.style.setProperty('--ga-title-opacity',String(titleOpacity));stage.style.setProperty('--ga-title-y',`${still?0:-p*38}px`);stage.style.setProperty('--ga-cue-opacity',String(still?1:intro*(1-renderEase(p/.20))));
- if(document.hidden||rect.bottom<=0||rect.top>=window.innerHeight||p>=1){return;}
- if(!still){if(playing)clock+=dt*config.idleSpeed;if(!introHeld)elapsed+=dt;}
- for(const axis of ['x','y'])pointer[axis]+=(target[axis]-pointer[axis])*(1-Math.exp(-dt*10));pointer.force+=(target.force-pointer.force)*(1-Math.exp(-dt*7));if(still)pointer.force=0;
- const animating=!still&&(intro<1||(playing&&config.idleSpeed>0&&config.idleAmount>0)||pointer.force>.001||target.force>0);
- if(draw&&(animating||dirty||p!==lastDrawProgress)){try{draw(intro,still?0:p);lastDrawProgress=p;}catch(e){draw=null;hasGL=false;canvas.style.visibility='hidden';setMode('fallback');release();onStatus('Statisk fallback: '+(e.message||e));}}
- dirty=false;
+
+ function frame(now){
+  if(disposed)return;raf=requestAnimationFrame(frame);
+  const frameMs=now-prev,dt=Math.min(.05,Math.max(0,frameMs/1000));prev=now;
+  const rect=hero.getBoundingClientRect(),h=stage.offsetHeight;if(!h)return;
+  const metrics=scrollMetrics(h,config),p=clamp01((stickyTop-rect.top)/metrics.travel);
+  if(Math.abs(p-lastProgress)>.0001||dirty){onProgress(p,metrics);lastProgress=p;}
+  const still=reduced.matches;
+  // The morph eases towards the scroll position instead of jumping with each wheel step.
+  // Native scrolling and the cover section are untouched; only the rendered shape is smoothed.
+  if(shown<0||still||!hasGL||config.scrollSmoothing<=0)shown=p;else{shown+=(p-shown)*(1-Math.exp(-Math.min(.25,frameMs/1000)*config.scrollSmoothing));if(Math.abs(p-shown)<.0002)shown=p;}
+  const intro=still||!hasGL?1:Math.max(renderEase(elapsed/config.introDuration),renderEase(shown/.13));
+  const titleOpacity=still?1:clamp01((intro-.25)/.75)*(1-renderEase(shown/.48));
+  // Hidden hero links must not stay focusable. The raw scroll position counts too, so focus never lags behind.
+  setInert(title,titleOpacity<.04||p>=.48||shown>=.48);setInert(cue,!still&&(p>=.20||shown>=.20));
+  writeVar('--ga-title-opacity',titleOpacity.toFixed(3));writeVar('--ga-title-y',`${still?0:(-shown*38).toFixed(2)}px`);writeVar('--ga-cue-opacity',(still?1:intro*(1-renderEase(shown/.20))).toFixed(3));
+  if(document.hidden||rect.bottom<=0||rect.top>=window.innerHeight||(p>=1&&shown>=1)){drewLastFrame=false;return;}
+  if(!still){if(playing)clock+=dt*config.idleSpeed;if(!introHeld)elapsed+=dt;}
+  for(const axis of ['x','y'])pointer[axis]+=(target[axis]-pointer[axis])*(1-Math.exp(-dt*10));pointer.force+=(target.force-pointer.force)*(1-Math.exp(-dt*7));if(still)pointer.force=0;
+  const animating=!still&&(intro<1||(playing&&config.idleSpeed>0&&config.idleAmount>0)||pointer.force>.001||target.force>0);
+  let drew=false;
+  if(draw&&(animating||dirty||shown!==lastDrawProgress)){
+   try{draw(intro,still?0:shown);lastDrawProgress=shown;drew=true;}
+   catch(e){draw=null;hasGL=false;canvas.style.visibility='hidden';setMode('fallback');release();onStatus('Statisk fallback: '+(e.message||e));}
+  }
+  // Only consecutive drawn frames say anything about rendering cost.
+  if(drew&&drewLastFrame)trackFrame(frameMs);
+  drewLastFrame=drew;dirty=false;
  }
- let lastDrawProgress=-1;raf=requestAnimationFrame(frame);
+ raf=requestAnimationFrame(frame);
  return {setConfig,seek,replay(){introHeld=false;elapsed=0;clock=0;dirty=true;seek(0);},startIntro(){if(!introHeld)return;introHeld=false;elapsed=0;dirty=true;},setPlaying(value){playing=Boolean(value);dirty=true;},dispose(){if(disposed)return;disposed=true;cancelAnimationFrame(raf);events.abort();observer.disconnect();release();}};
 }
 
+const formatValue=(key,value)=>key==='joinAt'?Math.round(value*100)+'%':String(Number(value.toFixed(3)));
 /** Optional development-only panel. Returns hooks for the renderer and cleanup. */
 function mountGlassControls(host,stage,initialConfig={},{open=true}={}){
  let config=normalizeConfig(initialConfig),engine=null,playing=true,progress=0;
  const panel=document.createElement('details');panel.className='ga-controls';panel.dataset.gaControls='';panel.open=open;
- panel.innerHTML='<summary>Glass Arc · material- og animasjonskontroll</summary><div class="ga-actions"><button type="button" data-action="replay">Spill intro</button><button type="button" data-action="pause">Frys idle</button><button type="button" data-action="reset">Reset</button><button type="button" data-action="copy">Kopier JSON</button><button type="button" data-action="download">Last ned JSON</button></div><div class="ga-actions"><label for="ga-preview-progress">Scroll / morph</label><input id="ga-preview-progress" data-progress type="range" min="0" max="100" step="1" value="0"><output data-progress-out>0%</output></div><div data-metrics class="ga-status"></div><div data-groups></div><div data-status class="ga-status" role="status"></div>';
+ panel.innerHTML='<summary>Glass Arc</summary><div class="ga-actions"><button type="button" data-action="replay" title="Spill introen på nytt">Intro</button><button type="button" data-action="pause" title="Frys idle-bevegelsen">Frys</button><button type="button" data-action="reset">Reset alle</button><button type="button" data-action="copy" title="Kopier JSON">Kopier</button><button type="button" data-action="download" title="Last ned JSON">Last ned</button></div><div class="ga-actions"><label for="ga-preview-progress">Scroll</label><input id="ga-preview-progress" data-progress type="range" min="0" max="100" step="1" value="0"><output data-progress-out>0%</output></div><div data-metrics class="ga-status"></div><div data-groups></div><div data-status class="ga-status" role="status"></div>';
  // Unique slider ID even when more than one instance is mounted.
  const seek=panel.querySelector('[data-progress]');seek.id='ga-progress-'+Math.random().toString(36).slice(2);panel.querySelector('label').htmlFor=seek.id;
  const rows=new Map();for(const group of [...new Set(CONTROLS.map(c=>c.group))]){const heading=document.createElement('div');heading.className='ga-heading';heading.textContent=group;const grid=document.createElement('div');grid.className='ga-grid';panel.querySelector('[data-groups]').append(heading,grid);
- for(const spec of CONTROLS.filter(c=>c.group===group)){const label=document.createElement('label');label.className='ga-param';const name=document.createElement('span');name.textContent=spec.label;const val=document.createElement('output');const input=document.createElement('input');input.type='range';input.min=spec.min;input.max=spec.max;input.step=spec.step;input.setAttribute('aria-label',spec.label);label.append(name,val,input);grid.append(label);rows.set(spec.key,{input,val});input.addEventListener('input',()=>{config={...config,[spec.key]:Number(input.value)};sync();engine?.setConfig(config);});}}
+ for(const spec of CONTROLS.filter(c=>c.group===group)){
+  // A div, not a label: a label would forward clicks on the name to the reset button.
+  const row=document.createElement('div');row.className='ga-param';const name=document.createElement('span');name.textContent=spec.label;name.title=spec.label;const val=document.createElement('output');
+  const reset=document.createElement('button');reset.type='button';reset.className='ga-reset';reset.textContent='×';
+  reset.title=reset.ariaLabel=`Tilbakestill ${spec.label} til ${formatValue(spec.key,DEFAULT_CONFIG[spec.key])}`;
+  reset.addEventListener('click',()=>{config={...config,[spec.key]:DEFAULT_CONFIG[spec.key]};sync();engine?.setConfig(config);});
+  const input=document.createElement('input');input.type='range';input.min=spec.min;input.max=spec.max;input.step=spec.step;input.setAttribute('aria-label',spec.label);
+  row.append(name,reset,val,input);grid.append(row);rows.set(spec.key,{input,val,reset});
+  input.addEventListener('input',()=>{config={...config,[spec.key]:Number(input.value)};sync();engine?.setConfig(config);});
+ }}
  const status=panel.querySelector('[data-status]');const say=text=>{status.textContent=text;};
- function sync(){for(const [key,{input,val}] of rows){input.value=config[key];val.value=key==='joinAt'?Math.round(config[key]*100)+'%':String(Number(config[key].toFixed(3)));}setProgress(progress,scrollMetrics(stage.offsetHeight,config));}
- function setProgress(p,m){progress=p;seek.value=Math.round(p*100);panel.querySelector('[data-progress-out]').value=seek.value+'%';panel.querySelector('[data-metrics]').textContent=`Cover starter etter ${Math.round(m.coverStart/stage.offsetHeight*100)||0} vh · dekker ${Math.round(m.coverageAtJoin*100)} % ved unify`;}
+ function sync(){for(const [key,{input,val,reset}] of rows){input.value=config[key];val.value=formatValue(key,config[key]);reset.dataset.changed=String(config[key]!==DEFAULT_CONFIG[key]);}setProgress(progress,scrollMetrics(stage.offsetHeight,config));}
+ function setProgress(p,m){progress=p;seek.value=Math.round(p*100);panel.querySelector('[data-progress-out]').value=seek.value+'%';panel.querySelector('[data-metrics]').textContent=`Cover fra ${Math.round(m.coverStart/stage.offsetHeight*100)||0} vh · dekker ${Math.round(m.coverageAtJoin*100)} % når endene møtes`;}
  function setConfig(next){config=normalizeConfig(next);sync();engine?.setConfig(config);}
  seek.oninput=()=>engine?.seek(Number(seek.value)/100);
  panel.querySelector('[data-action=replay]').onclick=()=>engine?.replay();
- panel.querySelector('[data-action=pause]').onclick=e=>{playing=!playing;engine?.setPlaying(playing);e.currentTarget.textContent=playing?'Frys idle':'Fortsett idle';};
+ panel.querySelector('[data-action=pause]').onclick=e=>{playing=!playing;engine?.setPlaying(playing);e.currentTarget.textContent=playing?'Frys':'Fortsett';};
  panel.querySelector('[data-action=reset]').onclick=()=>setConfig(DEFAULT_CONFIG);
  const json=()=>JSON.stringify(config,null,2);
  panel.querySelector('[data-action=copy]').onclick=async()=>{try{await navigator.clipboard.writeText(json());say('JSON kopiert.');}catch{const el=document.createElement('textarea');el.value=json();el.setAttribute('aria-label','Glass Arc JSON');panel.append(el);el.select();say('Marker og kopier JSON manuelt.');}};

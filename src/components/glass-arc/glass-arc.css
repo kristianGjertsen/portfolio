@@ -17,6 +17,25 @@
 .ga-cue{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);font:10px system-ui;letter-spacing:3px;text-transform:uppercase;white-space:nowrap;color:#375267;opacity:var(--ga-cue-opacity,1);text-decoration:none;}
 .ga-cue:focus-visible{outline:2px solid #375267;outline-offset:6px;border-radius:2px;}
 .ga-cover{position:relative;z-index:3;margin-top:calc(-1 * var(--ga-stage-height));min-height:var(--ga-stage-height);scroll-margin-top:var(--ga-offset-top,0px);background:#f5f8fb;border-radius:24px 24px 0 0;box-shadow:0 -12px 36px #2d425321;}
-.ga-controls{box-sizing:border-box;position:fixed;z-index:40;top:calc(var(--ga-offset-top,0px) + 10px);left:50%;transform:translateX(-50%);width:min(980px,calc(100% - 20px));max-height:54svh;overflow:auto;overscroll-behavior:contain;padding:10px 14px;background:#f8fbfff0;backdrop-filter:blur(16px);border:1px solid #fff;border-radius:12px;box-shadow:0 8px 32px #405b7033;color:#20384b;font:12px system-ui;}
-.ga-controls *{box-sizing:border-box;}.ga-controls summary{cursor:pointer;font-weight:650;}.ga-controls .ga-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;}.ga-controls button{font:inherit;cursor:pointer;color:#263e51;background:white;border:1px solid #c3d0dc;border-radius:5px;padding:5px 8px;}.ga-controls input{accent-color:#526e86;min-width:0;width:100%;}.ga-controls .ga-actions input{width:auto;flex:1;min-width:85px;}.ga-controls .ga-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:7px 16px;margin:8px 0;}.ga-controls .ga-param{display:grid;grid-template-columns:1fr auto;gap:2px 6px;}.ga-controls .ga-param input{grid-column:1/-1;margin:0;}.ga-controls output{font-variant-numeric:tabular-nums;color:#526a7c;}.ga-controls .ga-status{font-size:10px;color:#526a7c;margin-top:5px;}.ga-controls .ga-heading{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin:9px 0 0;}
+/* Development panel: compact, bottom right. Click the summary to collapse it. */
+.ga-controls{box-sizing:border-box;position:fixed;z-index:40;right:10px;bottom:10px;width:min(300px,calc(100% - 20px));max-height:min(72svh,calc(100svh - var(--ga-offset-top,0px) - 20px));overflow:auto;overscroll-behavior:contain;padding:5px 9px 7px;background:#f8fbfff0;backdrop-filter:blur(16px);border:1px solid #fff;border-radius:9px;box-shadow:0 6px 24px #405b7033;color:#20384b;font:10.5px/1.25 system-ui;}
+.ga-controls:not([open]){width:auto;padding-bottom:5px;}
+.ga-controls *{box-sizing:border-box;}
+.ga-controls summary{cursor:pointer;font-weight:650;font-size:11px;}
+.ga-controls .ga-actions{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:5px;}
+.ga-controls button{font:inherit;font-size:10px;cursor:pointer;color:#263e51;background:white;border:1px solid #c3d0dc;border-radius:4px;padding:2px 6px;}
+.ga-controls input{accent-color:#526e86;min-width:0;width:100%;height:12px;margin:0;}
+.ga-controls .ga-actions input{width:auto;flex:1;min-width:70px;}
+.ga-controls .ga-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 10px;margin:3px 0;}
+.ga-controls .ga-param{display:grid;grid-template-columns:minmax(0,auto) auto 1fr;align-items:center;gap:0 2px;}
+.ga-controls .ga-param output{justify-self:end;}
+.ga-controls .ga-param>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.ga-controls .ga-param input{grid-column:1/-1;}
+.ga-controls output{font-variant-numeric:tabular-nums;color:#526a7c;}
+/* Per-variable reset: a small x right after the name. Darker when the value differs from the default. */
+.ga-controls .ga-reset{width:13px;height:13px;padding:0;border:0;background:none;color:#7d91a2;font-size:12px;line-height:12px;border-radius:3px;}
+.ga-controls .ga-reset[data-changed=true]{color:#20384b;font-weight:700;}
+.ga-controls .ga-reset:hover{background:#dde7ef;color:#20384b;}
+.ga-controls .ga-status{font-size:9.5px;color:#526a7c;margin-top:3px;}
+.ga-controls .ga-heading{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin:6px 0 0;color:#526a7c;}
 @media(prefers-reduced-motion:reduce){.ga-title{transform:none;opacity:1}.ga-cue{opacity:1}}

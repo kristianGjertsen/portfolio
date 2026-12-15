@@ -55,7 +55,7 @@ export function GlassArc({
 
   useEffect(() => {
     if (!root.current || !hero.current || !stage.current || !canvas.current) return;
-    const panel = debug ? mountGlassControls(root.current, stage.current, configRef.current, { open: false }) : null;
+    const panel = debug ? mountGlassControls(root.current, stage.current, configRef.current) : null;
     panelRef.current = panel;
     const instance = mountGlassArc({
       hero: hero.current,

@@ -6,7 +6,12 @@ export const meshVS=`#version 300 es
 precision highp float;
 layout(location=0)in vec3 position;layout(location=1)in vec3 normal;
 uniform float aspect;out vec3 P;out vec3 N;
+invariant gl_Position;
 void main(){P=position;N=normal;gl_Position=vec4(2.*position.x/aspect,2.*position.y,-position.z,1.);}`;
+export const depthFS=`#version 300 es
+precision highp float;
+out vec4 frag;
+void main(){frag=vec4(0.);}`;
 export const backFS=`#version 300 es
 precision highp float;
 in vec3 P;in vec3 N;out vec4 frag;
@@ -15,10 +20,6 @@ export const backgroundFS=`#version 300 es
 precision highp float;
 in vec2 uv;out vec4 frag;
 void main(){vec3 a=vec3(1.85,2.08,2.32),b=vec3(1.34,1.64,1.95),c=vec3(1.86,1.77,1.91);vec3 col=mix(a,b,smoothstep(0.,1.,uv.x*.55+(1.-uv.y)*.45));col=mix(col,c,pow(uv.x,3.)*.65);frag=vec4(col,1.);}`;
-export const copyFS=`#version 300 es
-precision highp float;
-in vec2 uv;out vec4 frag;uniform sampler2D scene;
-void main(){frag=texture(scene,uv);}`;
 export const finalFS=`#version 300 es
 precision highp float;
 in vec2 uv;out vec4 frag;uniform sampler2D scene;
@@ -52,7 +53,7 @@ vec3 env(vec3 d){
 float fresnel(float cosine,float n1,float n2){float f=(n1-n2)/(n1+n2);f*=f;return f+(1.-f)*pow(1.-clamp(cosine,0.,1.),5.);} 
 vec2 toUV(vec3 p){return vec2(p.x/aspect+.5,p.y+.5);} 
 vec4 getBack(vec2 q){return texture(back,clamp(q,vec2(.001),vec2(.999)));} 
-vec3 sceneAt(vec2 q,vec3 direction){vec2 bounded=clamp(q,vec2(.001),vec2(.999));float off=max(abs(q.x-.5)-.5,abs(q.y-.5)-.5);return mix(texture(scene,bounded).rgb,env(direction)*.64,smoothstep(.0,.15,off));}
+vec3 sceneAt(vec2 q,vec3 direction){vec2 bounded=clamp(q,vec2(.001),vec2(.999));float off=max(abs(q.x-.5)-.5,abs(q.y-.5)-.5);vec3 inside=texture(scene,bounded).rgb;if(off<=0.)return inside;return mix(inside,env(direction)*.64,smoothstep(.0,.15,off));}
 vec3 materialAbsorption(float mode,float seed,float bandA,float bandB){
  if(mode<.5) return mix(vec3(2.0,.82,.16),vec3(.82,.25,.08),bandA*.55+.15*seed);
  if(mode<1.5) return mix(vec3(1.55,.52,.12),vec3(.58,.16,.06),bandB*.35+.55*seed);
