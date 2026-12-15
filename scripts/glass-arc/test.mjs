@@ -53,45 +53,30 @@ assert.ok(pull(1)<pull(0)*.5,`pointer ${pull(1)} vs ${pull(0)}`);
 assert.equal(separationProgress(c.separationStart,c),0);assert.equal(separationProgress(c.separationEnd,c),1);
 console.log(`${tested} geometry checks passed; largest change per 0.2 % scroll ${maxStep.toFixed(4)} (normals ${maxTurn.toFixed(3)}); cover starts at ${Math.round(m.coverStartProgress*100)} % scroll.`);
 
-import {chapterAt,makeTrack,sampleTrack,makeStory,storyPoint,storySeparation,storyBlend,PAGE_STYLE} from '../../src/components/glass-arc/composition.js';
-const track=makeTrack([[1.15,2.1],[2.1,3.2],[3.2,4],[4,4.8]]);
-for(let i=0;i<=100;i++)assert.equal(storySeparation(i/100),0);
-assert.equal(storyBlend(0),0);assert.equal(storyBlend(1),1);
-assert.equal(chapterAt([0,1,2,3],1.5),1.5);
-assert.ok(sampleTrack(track,2.6).w>sampleTrack(track,1.6).w);
-let storyChecks=0,maxStoryStep=0;
-function storyBuild(p,ch,scroll,aspect,ptr=null,hover=0){
- const story=makeStory(p,ch,scroll,track,hover,ptr);
- return LAYERS.map(l=>geometry(l,aspect,.5,1,storySeparation(p),ptr,c,new Float32Array(LAYER_FLOATS),coverageFromProgress(p,c),story).vertices);
+import {makeStory,storySeparation,storyBlend,storyOpening,storyOffset,PAGE_STYLE} from '../../src/components/glass-arc/composition.js';
+function storyBuild(p,scroll,aspect,ptr=null,hover=0){
+ const story=makeStory(p,scroll,hover,ptr);
+ return LAYERS.map(l=>geometry(l,aspect,.5,1,storySeparation(p),ptr,c,new Float32Array(LAYER_FLOATS),0,story).vertices);
 }
-for(const aspect of [.6,1,1.8,2.5]){
- const rest=build(0,aspect);assert.equal(maxDiff(rest,storyBuild(0,0,0,aspect)),0);
- // No peel in the Lens story, even when a nonzero legacy separation progress is supplied.
- const lensStory=makeStory(.6,0,.69,track);
- const baseline=LAYERS.map(l=>geometry(l,aspect,.5,1,0,null,c,new Float32Array(LAYER_FLOATS),.5,lensStory).vertices);
- const forced=LAYERS.map(l=>geometry(l,aspect,.5,1,.8,null,c,new Float32Array(LAYER_FLOATS),.5,lensStory).vertices);
- assert.equal(maxDiff(baseline,forced),0);
- const disabled=LAYERS.map(l=>geometry(l,aspect,.5,1,0,null,{...c,separationStrength:0},new Float32Array(LAYER_FLOATS),.5,lensStory).vertices);
- assert.equal(maxDiff(baseline,disabled),0);
- for(const p of [0,.25,.43,.53,.65,.8,.96,1]){
-  const ch=0,scroll=p*1.15,a=storyBuild(p,ch,scroll,aspect),b=storyBuild(Math.min(1,p+.001),ch,scroll+.00115,aspect);
-  for(const v of a){assert.ok(v.every(Number.isFinite));for(let k=2;k<v.length;k+=6)assert.ok(Math.abs(v[k])<.6);storyChecks++;}
-  const step=maxDiff(a,b,0,3);maxStoryStep=Math.max(maxStoryStep,step);assert.ok(step<.05,'story jump '+step+' p='+p+' aspect='+aspect);
+let storyChecks=0,maxStoryStep=0,maxStoryNormal=0;
+for(const aspect of [.6,1,1.6,1.8,2.5]){
+ assert.equal(maxDiff(build(0,aspect),storyBuild(0,0,aspect)),0);
+ for(let k=0;k<=60;k++){
+  const scroll=k*.10,p=Math.min(1,scroll/1.15),a=storyBuild(p,scroll,aspect),b=storyBuild(Math.min(1,(scroll+.001)/1.15),scroll+.001,aspect);
+  const step=maxDiff(a,b,0,3),turn=maxDiff(a,b,3,6);
+  maxStoryStep=Math.max(maxStoryStep,step);maxStoryNormal=Math.max(maxStoryNormal,turn);
+  assert.ok(step<.004,'position jump '+step+' at '+scroll+' aspect '+aspect);
+  for(const v of a){assert.ok(v.every(Number.isFinite));for(let j=2;j<v.length;j+=6)assert.ok(Math.abs(v[j])<.6);if(aspect>=1.6)assert.equal(folds(v),0,'story fold at '+scroll+' aspect '+aspect);storyChecks++;}
+  if(aspect>=1.6)assert.ok(turn<.08,'normal jump '+turn);
  }
- for(const ch of [0,.5,1,1.5,2,2.5,3]){
-  const a=storyBuild(1,ch,1.15+ch,aspect),b=storyBuild(1,ch,1.15+ch,aspect);
-  assert.equal(maxDiff(a,b),0);
-  for(const v of a){assert.ok(v.every(Number.isFinite));for(let k=3;k<v.length;k+=6)assert.ok(Math.hypot(v[k],v[k+1],v[k+2])<1.001);storyChecks++;}
- }
+ const a=storyBuild(1,3,aspect);storyBuild(1,5,aspect);assert.equal(maxDiff(a,storyBuild(1,3,aspect)),0);
 }
-if(PAGE_STYLE==='parallax'){
- const t=.5,delta=.1,st0=makeStory(1,0,2,track),st1=makeStory(1,0,2+delta,track),cfg={...c,idleAmount:0};
- const a=storyPoint(t,1.8,0,cfg,st0),b=storyPoint(t+delta/1.54,1.8,0,cfg,st1);assert.ok(Math.abs(a.x-b.x)<1e-9);
-}else{
- const a=storyPoint(.5,1.8,0,c,makeStory(1,.99999,2,track)),b=storyPoint(.5,1.8,0,c,makeStory(1,1.00001,2,track));assert.ok(Math.abs(a.x-b.x)<.001);
-}
-console.log(storyChecks+' cohesive arc checks passed ('+PAGE_STYLE+'); max position step '+maxStoryStep.toFixed(4));
 
-const widths=[0,1,2,3].map(ch=>storyPoint(.5,1.8,0,{...c,idleAmount:0},makeStory(1,ch,2,track)).width);
-assert.ok(widths[1]>widths[0]&&widths[2]<widths[1]&&widths[3]>widths[2]);
-console.log('Uninterrupted Lens checks passed');
+for(let k=0;k<=100;k++){
+ const scroll=k*.06,p=Math.min(1,scroll/1.15),story=makeStory(p,scroll);
+ assert.equal(storySeparation(p),0);
+ for(let j=0;j<5;j++)assert.equal(storyOpening(story,.5,j,c),0);
+ assert.ok(Math.abs(story.x)<=.0091&&Math.abs(story.y)<=.0241&&Math.abs(story.bend)<=.0071);
+ assert.ok(story.width>=.954&&story.width<=1.046);
+}
+console.log(storyChecks+' calm unified arc checks passed; max position step '+maxStoryStep.toFixed(5)+', normal step '+maxStoryNormal.toFixed(4));

@@ -1,3 +1,3 @@
-# Lens — uninterrupted glass arc
+# Lens — calm unified arc
 
-The five laminated layers are never separated by scrolling. They share a centreline through the entire story, morphing between broad diagonal sweeps and larger side arcs. The existing lens refraction, mouse interaction, intro, material and antialiasing remain. Section widths vary in both directions. The legacy separation tests still cover the reusable geometry without a story; the Lens story has additional tests requiring zero separation at every scroll position.
+The original hero shape remains the dominant composition throughout the story. Only gentle shared displacement, curvature and width changes follow scroll. The layers never separate; the optical pointer effect is substantially reduced. The complete page scroll coordinate is damped, and section layout measurements are removed from the frame loop. Existing glass material, AA and intro are retained.
