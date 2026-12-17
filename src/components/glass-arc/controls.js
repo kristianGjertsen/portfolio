@@ -14,6 +14,7 @@ export function mountGlassControls(host,initialConfig={},{open=true}={}){
   reset.title=reset.ariaLabel=`Tilbakestill ${spec.label} til ${formatValue(spec.key,DEFAULT_CONFIG[spec.key])}`;
   reset.addEventListener('click',()=>{config={...config,[spec.key]:DEFAULT_CONFIG[spec.key]};sync();engine?.setConfig(config);});
   const input=document.createElement('input');input.setAttribute('aria-label',spec.label);
+  if(spec.key==='mouseMode'){const select=document.createElement('select');select.setAttribute('aria-label',spec.label);['Original','Fluid trail','Layer separation','Elastic wake','Hybrid'].forEach((label,i)=>select.add(new Option(label,String(i))));row.append(name,reset,val,select);grid.append(row);rows.set(spec.key,{input:select,val,reset});select.addEventListener('change',()=>{config={...config,mouseMode:Number(select.value)};sync();engine?.setConfig(config);});continue;}
   if(spec.toggle){input.type='checkbox';row.classList.add('ga-toggle');}else{input.type='range';input.min=spec.min;input.max=spec.max;input.step=spec.step;}
   row.append(name,reset,val,input);grid.append(row);rows.set(spec.key,{input,val,reset});
   input.addEventListener(spec.toggle?'change':'input',()=>{config={...config,[spec.key]:spec.toggle?(input.checked?1:0):Number(input.value)};sync();engine?.setConfig(config);});
