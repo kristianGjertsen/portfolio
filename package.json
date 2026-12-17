@@ -6,9 +6,7 @@
   "scripts": {
     "generate-projects": "node scripts/generate-projects.mjs",
     "dev": "vite",
-    "build": "npm run generate-projects && tsc -b && vite build",
-    "test:glass-arc": "node scripts/glass-arc/test.mjs",
-    "glass-arc:preview": "node scripts/glass-arc/build-preview.mjs"
+    "build": "npm run generate-projects && tsc -b && vite build"
   },
   "dependencies": {
     "@emailjs/browser": "^4.4.1",

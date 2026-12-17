@@ -1,22 +1,12 @@
-/* Scope every rule to this component. No global resets or body styles. */
-/* --ga-offset-top: height of a sticky/fixed site header above the hero. Set it on the
-   component or any ancestor. The renderer reads the stage's sticky top, so CSS and JS
-   always agree. --ga-travel is set by the renderer as a multiple of the stage height. */
-.ga-layout{--ga-stage-height:calc(100svh - var(--ga-offset-top,0px));--ga-travel:calc(var(--ga-stage-height) * 1.15);position:relative;isolation:isolate;}
-.ga-hero{position:relative;height:calc(var(--ga-stage-height) + var(--ga-travel));}
-.ga-stage{position:sticky;top:var(--ga-offset-top,0px);height:var(--ga-stage-height);overflow:hidden;background:linear-gradient(120deg,#edf7ff,#d5e1ed 60%,#e8e5eb);}
+/* The glass belongs to the hero only; content follows in normal document flow. */
+.ga-layout{height:100%;position:relative;isolation:isolate;}
+.ga-stage{position:relative;height:100%;min-height:0;display:grid;overflow:hidden;background:linear-gradient(120deg,#edf7ff,#d5e1ed 60%,#e8e5eb);}
 .ga-canvas{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none;}
-/* Static fallback, only shown (and only loaded) when WebGL 2 is unavailable or lost. */
 .ga-fallback{position:absolute;inset:0;display:none;pointer-events:none;}
 .ga-stage[data-ga-mode=fallback] .ga-fallback{display:block;}
-.ga-title{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;text-align:center;padding:24px;opacity:var(--ga-title-opacity,1);transform:translateY(var(--ga-title-y,0px));pointer-events:none;}
-.ga-title>*{pointer-events:auto;}
-/* Typography comes from the host page; only legibility over the glass is added here. */
+.ga-title{position:relative;display:grid;align-content:center;justify-items:center;text-align:center;padding:clamp(16px,5vh,48px) 24px;min-height:0;overflow:auto;}
 .ga-title h1{text-shadow:0 1px 22px #f6fbffb0;}
 .ga-title p{text-shadow:0 1px 12px white;}
-.ga-cue{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);font:10px system-ui;letter-spacing:3px;text-transform:uppercase;white-space:nowrap;color:#375267;opacity:var(--ga-cue-opacity,1);text-decoration:none;}
-.ga-cue:focus-visible{outline:2px solid #375267;outline-offset:6px;border-radius:2px;}
-.ga-cover{position:relative;z-index:3;margin-top:calc(-1 * var(--ga-stage-height));min-height:var(--ga-stage-height);scroll-margin-top:var(--ga-offset-top,0px);background:#f5f8fb;border-radius:24px 24px 0 0;box-shadow:0 -12px 36px #2d425321;}
 /* Development panel: compact, bottom right. Click the summary to collapse it. */
 .ga-controls{box-sizing:border-box;position:fixed;z-index:40;right:10px;bottom:10px;width:min(300px,calc(100% - 20px));max-height:min(72svh,calc(100svh - var(--ga-offset-top,0px) - 20px));overflow:auto;overscroll-behavior:contain;padding:5px 9px 7px;background:#f8fbfff0;backdrop-filter:blur(16px);border:1px solid #fff;border-radius:9px;box-shadow:0 6px 24px #405b7033;color:#20384b;font:10.5px/1.25 system-ui;}
 .ga-controls:not([open]){width:auto;padding-bottom:5px;}
@@ -42,38 +32,3 @@
 .ga-controls .ga-reset:hover{background:#dde7ef;color:#20384b;}
 .ga-controls .ga-status{font-size:9.5px;color:#526a7c;margin-top:3px;}
 .ga-controls .ga-heading{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin:6px 0 0;color:#526a7c;}
-@media(prefers-reduced-motion:reduce){.ga-title{transform:none;opacity:1}.ga-cue{opacity:1}}
-
-/* Persistent glass: one sticky canvas behind normal document-flow content. */
-.ga-layout.ga-continuous .ga-hero{height:auto;min-height:var(--ga-stage-height);}
-.ga-continuous .ga-stage{z-index:0;}
-.ga-continuous .ga-cover{margin-top:calc(var(--ga-travel) - var(--ga-stage-height));background:transparent;box-shadow:none;border-radius:0;z-index:1;}
-.ga-chapter{position:relative;min-height:var(--ga-stage-height);display:flex;align-items:center;padding:clamp(32px,7vw,100px) max(6vw,calc((100% - 1152px)/2));}
-.ga-project-chapter{display:block;padding:0;}
-.ga-story-panel{width:min(100%,34rem);padding:clamp(22px,4vw,44px);background:rgba(248,251,255,.88);border:1px solid rgba(255,255,255,.92);border-radius:18px;box-shadow:0 18px 48px #243f5318;}
-.ga-eyebrow{font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;margin:0 0 1rem;color:#42596c;}
-.ga-parallax .ga-about{justify-content:flex-end;}
-.ga-parallax .ga-playground{justify-content:flex-start;}
-.ga-lens .ga-about{justify-content:flex-start;}
-.ga-lens .ga-playground{justify-content:flex-end;}
-.ga-contact{justify-content:center;text-align:center;}
-.ga-contact .ga-story-panel{width:min(100%,38rem);}
-.ga-continuous .ga-stage[data-ga-mode=fallback]+.ga-cover{background:rgba(245,248,251,.93);}
-@media(max-width:700px){.ga-chapter{min-height:auto;padding:64px 20px;}.ga-project-chapter{padding:0;}.ga-story-panel{width:100%;background:rgba(248,251,255,.94);}.ga-contact{min-height:65svh;}}
-@media(prefers-reduced-motion:reduce){.ga-continuous .ga-stage{position:relative;}.ga-continuous .ga-cover{margin-top:0;background:#f5f8fb;}.ga-chapter{min-height:auto;}}
-
-/* Open typography with selective glass surfaces. */
-.ga-continuous .ga-chapter{min-height:0;padding-block:clamp(52px,8vw,112px);}
-.ga-continuous .ga-project-chapter{padding:0;}
-.ga-continuous .ga-featured{position:relative;}
-.ga-continuous .ga-featured>div:first-child{width:fit-content;max-width:100%;padding:12px 18px 12px 0;text-shadow:0 1px 14px #f5f9ff,0 0 24px #f5f9ff;}
-.ga-continuous .ga-featured>div:nth-child(2){margin-top:1.75rem;}
-.ga-continuous .ga-featured button[aria-haspopup=dialog]{background:rgba(250,252,255,.96);transition:transform .2s ease,box-shadow .2s ease;}
-.ga-continuous .ga-featured button[aria-haspopup=dialog]:hover{transform:translateY(-3px);box-shadow:0 14px 34px #2b435326;}
-.ga-story-copy{width:min(100%,37rem);color:#172b3c;text-shadow:0 1px 12px #f7fbff,0 0 26px #f7fbff;}
-.ga-detail-panel{padding:clamp(20px,3vw,32px);background:rgba(248,251,255,.94);border:1px solid white;border-radius:16px;box-shadow:0 12px 36px #243f5314;text-shadow:none;}
-.ga-continuous .ga-story-panel{background:rgba(248,251,255,.93);width:min(100%,37rem);}
-.ga-continuous .ga-contact{min-height:clamp(300px,58svh,560px);}
-.ga-continuous .ga-contact .ga-story-copy{width:min(100%,40rem);padding:24px;}
-@media(max-width:760px){.ga-continuous .ga-chapter{padding:42px 20px;}.ga-continuous .ga-project-chapter{padding:0;}.ga-story-copy{width:100%;}.ga-continuous .ga-featured>div:first-child{background:rgba(248,251,255,.88);border-radius:12px;padding:12px;}.ga-continuous .ga-contact{min-height:250px;}}
-@media(prefers-reduced-motion:reduce){.ga-continuous .ga-featured button[aria-haspopup=dialog]{transition:none;}.ga-continuous .ga-featured button[aria-haspopup=dialog]:hover{transform:none;}}

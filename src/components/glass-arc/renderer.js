@@ -1,8 +1,6 @@
 import {geometry,LAYERS,INDICES,LAYER_FLOATS} from './geometry.js';
 import {fullVS,meshVS,depthFS,backFS,backgroundFS,finalFS,frontFS,copyFS,resampleFS,fxaaFS} from './shaders.js';
-import {normalizeConfig,scrollMetrics,clamp01} from './config.js';
-import {PAGE_STYLE,makeStory,storyAnchors,DEFAULT_ANCHORS,transformStoryLayer} from './composition.js';
-const renderEase=x=>{x=clamp01(x);return x*x*(3-2*x)};
+import {normalizeConfig} from './config.js';
 
 /** Upper bound for internal render pixels (about 4K), e.g. with supersampling on a large Retina screen. */
 const MAX_INTERNAL_PIXELS=8.3e6;
@@ -25,43 +23,37 @@ const VERTEX_RING=3;
 const RESOLUTION_KEYS=['maxPixelRatio','supersampling','msaaSamples','adaptiveResolution'];
 
 /** Browser-only renderer. No React state updates per animation frame. */
-export function mountGlassArc({canvas,stage,hero,config:initialConfig,holdIntro=false,onProgress=()=>{},onStatus=()=>{},onStats=()=>{}}){
- let config=normalizeConfig(initialConfig),disposed=false,introHeld=Boolean(holdIntro),stickyTop=0,raf=0,clock=0,elapsed=0,playing=true,prev=performance.now(),lastProgress=-1,dirty=true;
- let shown=-1,lastDrawProgress=-1,drewLastFrame=false;
+export function mountGlassArc({canvas,stage,config:initialConfig,holdIntro=false,onStatus=()=>{},onStats=()=>{}}){
+ let config=normalizeConfig(initialConfig),disposed=false,introHeld=Boolean(holdIntro),raf=0,clock=0,playing=true,prev=performance.now(),dirty=true;
+ let drewLastFrame=false;
  // Adaptive resolution state, see trackFrame().
  let quality=0,lastStepDown=-Infinity,configuredRatio=1;const perf={warmup:PERF_WARMUP*2,times:new Float64Array(PERF_WINDOW),frames:0,fastWindows:0};
  const stats={fps:0,lastReport:0};
  const reduced=matchMedia('(prefers-reduced-motion: reduce)'),events=new AbortController(),opts={signal:events.signal};
- const pointer={x:-20,y:-20,force:0},target={...pointer};
  let draw=null,release=()=>{},hasGL=false,describe=()=>'';
- const title=stage.querySelector('.ga-title'),cue=stage.querySelector('.ga-cue');
- // The section that scrolls up over the stage. The separation is synchronised with where it really is.
- const cover=hero.querySelector(':scope > .ga-cover')??hero.parentElement?.querySelector(':scope > .ga-cover')??null;
- const continuous=cover?.parentElement===hero;
- let hover=0,hoverTarget=0,worldScroll=-1,lastWorldScroll=-1,anchors=DEFAULT_ANCHORS,layoutDirty=true;
- const chapters=continuous?Array.from(cover.querySelectorAll('[data-ga-chapter]')):[];
- // The stage may stick below a site header (CSS --ga-offset-top). Progress starts when the stage sticks.
- const readStickyTop=()=>{stickyTop=parseFloat(getComputedStyle(stage).top)||0;};readStickyTop();
+ const pointer={x:0,y:0,force:0},target={...pointer};
  const setMode=mode=>{stage.dataset.gaMode=mode;};
- // Only touch the DOM when a value changes: avoids a style recalculation every frame.
- const written=new Map();
- const writeVar=(name,value)=>{if(written.get(name)!==value){written.set(name,value);stage.style.setProperty(name,value);}};
- const setInert=(el,value)=>{if(el&&el.inert!==value)el.inert=value;};
- function seek(progress){const top=hero.getBoundingClientRect().top+window.scrollY-stickyTop;window.scrollTo({top:top+scrollMetrics(stage.offsetHeight,config).travel*clamp01(progress),behavior:'instant'});}
- // Travel in CSS must use the same stage height as scrollMetrics() in JS.
  function setConfig(next){
   const before=config;config=normalizeConfig(next);
   if(RESOLUTION_KEYS.some(k=>config[k]!==before[k])){quality=0;perf.warmup=PERF_WARMUP*2;perf.frames=0;perf.fastWindows=0;}
-  hero.style.setProperty('--ga-travel',`calc(var(--ga-stage-height) * ${config.scrollLength/100})`);layoutDirty=true;dirty=true;
+  dirty=true;
  }
  setConfig(config);
- function onPointer(e){if(e.pointerType==='touch'||e.target.closest?.('[data-ga-controls]')){target.force=0;hoverTarget=0;return;}const r=stage.getBoundingClientRect();target.x=(e.clientX-r.left-r.width*.5)/r.height;target.y=(r.height*.5-(e.clientY-r.top))/r.height;if(!target.force){pointer.x=target.x;pointer.y=target.y;}target.force=1;hoverTarget=PAGE_STYLE==='parallax'&&Boolean(e.target.closest?.('.ga-project-chapter button[aria-haspopup="dialog"]'))?1:0;dirty=true;}
- const stopPointer=()=>{target.force=0;hoverTarget=0;dirty=true;};
- const pointerArea=continuous?hero:stage;
- pointerArea.addEventListener('pointermove',onPointer,opts);pointerArea.addEventListener('pointerleave',stopPointer,opts);window.addEventListener('blur',stopPointer,opts);
- reduced.addEventListener('change',()=>{dirty=true;},opts);
- const observer=new ResizeObserver(()=>{readStickyTop();layoutDirty=true;dirty=true;});observer.observe(stage);
- if(continuous){observer.observe(hero);for(const el of chapters)observer.observe(el);}
+ function stopPointer(){target.force=0;dirty=true;}
+ function onPointer(event){
+  if(event.pointerType==='touch'||reduced.matches||event.target.closest?.('[data-ga-controls]')){stopPointer();return;}
+  const rect=stage.getBoundingClientRect();if(!rect.height)return;
+  target.x=(event.clientX-rect.left-rect.width*.5)/rect.height;
+  target.y=(rect.height*.5-(event.clientY-rect.top))/rect.height;
+  if(!target.force&&!pointer.force){pointer.x=target.x;pointer.y=target.y;}
+  target.force=1;dirty=true;
+ }
+ stage.addEventListener('pointermove',onPointer,opts);
+ stage.addEventListener('pointerleave',stopPointer,opts);
+ stage.addEventListener('pointercancel',stopPointer,opts);
+ window.addEventListener('blur',stopPointer,opts);
+ reduced.addEventListener('change',()=>{stopPointer();pointer.force=0;},opts);
+ const observer=new ResizeObserver(()=>{dirty=true;});observer.observe(stage);
 
  // Frame timing: feeds the stats line and, when enabled, the adaptive resolution.
  // When frames are slow it jumps straight to the step that should reach ~60 fps (cost is roughly
@@ -242,18 +234,10 @@ export function mountGlassArc({canvas,stage,hero,config:initialConfig,holdIntro=
   if(ldrOut){const f=programs.fxaa;bindTo(null,OW,OH);gl.useProgram(f);gl.bindVertexArray(quad);tex(f,'src',ldr.t,0);v2(f,'resolution',OW,OH);gl.drawArrays(gl.TRIANGLES,0,3);}
  }
 
- draw=(intro,p,coverage)=>{
+ draw=()=>{
   resize();const aspect=W/H;let [src,dst,back]=scene;setBackFilter(back);bind(src);fullscreen(programs.bg,null);
-  if(intro>.0001){
-   const story=continuous?makeStory(reduced.matches?0:Math.max(0,worldScroll),hover,pointer,anchors):null;
-   // Keep the original topology, including its intro and idle. No second mesh or curve reconstruction.
-   const influence=story?1-.72*renderEase(story.scroll/.8):1;
-   const meshPointer={x:pointer.x,y:pointer.y,force:pointer.force*influence};
-   for(let i=0;i<LAYERS.length;i++){
-    const vertices=meshes[i].vertices;
-    geometry(LAYERS[i],aspect,clock,intro,continuous?0:p,meshPointer,config,vertices,coverage);
-    if(story)transformStoryLayer(vertices,i,aspect,story,config);
-   }
+  if(!introHeld){
+   for(let i=0;i<LAYERS.length;i++)geometry(LAYERS[i],aspect,clock,config,meshes[i].vertices,pointer);
    measureBoxes(aspect);full.x1=W;full.y1=H;
    const slot=vertexRing[ringSlot];ringSlot=(ringSlot+1)%VERTEX_RING;
    gl.bindBuffer(gl.ARRAY_BUFFER,slot.vbo);gl.bufferSubData(gl.ARRAY_BUFFER,0,vertexData);
@@ -299,42 +283,17 @@ export function mountGlassArc({canvas,stage,hero,config:initialConfig,holdIntro=
   const frameMs=now-prev,dt=Math.min(.05,Math.max(0,frameMs/1000));prev=now;
   // Read layout before any style writes below, so the reads never force a synchronous layout.
   if(document.hidden){drewLastFrame=false;return;}
-  const rect=hero.getBoundingClientRect(),h=stage.offsetHeight;if(!h)return;
-  if(rect.bottom<=0||rect.top>=window.innerHeight){drewLastFrame=false;return;}
-  if(continuous){
-   if(layoutDirty){
-    const bounds=chapters.map(el=>{const r=el.getBoundingClientRect();return [(r.top-rect.top)/h,(r.bottom-rect.top)/h];});
-    anchors=storyAnchors(bounds,Math.max(0,rect.height/h-1));layoutDirty=false;dirty=true;
-   }
-   const raw=Math.max(0,(stickyTop-rect.top)/h);
-   const rate=config.scrollSmoothing>0?Math.min(9,config.scrollSmoothing):0;
-   if(worldScroll<0||reduced.matches||!rate)worldScroll=raw;
-   else{worldScroll+=(raw-worldScroll)*(1-Math.exp(-Math.min(.10,frameMs/1000)*rate));if(Math.abs(raw-worldScroll)<.00015)worldScroll=raw;}
-  }
-  const coverTop=cover?cover.getBoundingClientRect().top:NaN;
-  const metrics=scrollMetrics(h,config),p=clamp01((stickyTop-rect.top)/metrics.travel);
-  if(Math.abs(p-lastProgress)>.0001||dirty){onProgress(p,metrics);lastProgress=p;}
-  const still=reduced.matches;
-  // The separation eases towards the scroll position instead of jumping with each wheel step.
-  // Native scrolling and the cover section are untouched; only the rendered shape is smoothed.
-  if(shown<0||still||!hasGL||config.scrollSmoothing<=0)shown=p;else{shown+=(p-shown)*(1-Math.exp(-Math.min(.25,frameMs/1000)*config.scrollSmoothing));if(Math.abs(p-shown)<.0002)shown=p;}
-  const intro=still||!hasGL?1:Math.max(renderEase(elapsed/config.introDuration),renderEase(shown/.13));
-  const titleOpacity=still?1:clamp01((intro-.25)/.75)*(1-renderEase(shown/.48));
-  // Hidden hero links must not stay focusable. The raw scroll position counts too, so focus never lags behind.
-  setInert(title,titleOpacity<.04||p>=.48||shown>=.48);setInert(cue,!still&&(p>=.20||shown>=.20));
-  writeVar('--ga-title-opacity',titleOpacity.toFixed(3));writeVar('--ga-title-y',`${still?0:(-shown*38).toFixed(2)}px`);writeVar('--ga-cue-opacity',(still?1:intro*(1-renderEase(shown/.20))).toFixed(3));
-  if(document.hidden||rect.bottom<=0||rect.top>=window.innerHeight||(still&&continuous&&p>=1)||(!continuous&&p>=1&&shown>=1)){drewLastFrame=false;return;}
-  if(!still){if(playing)clock+=dt*config.idleSpeed;if(!introHeld)elapsed+=dt;}
-  for(const axis of ['x','y'])pointer[axis]+=(target[axis]-pointer[axis])*(1-Math.exp(-dt*10));pointer.force+=(target.force-pointer.force)*(1-Math.exp(-dt*7));if(still)pointer.force=0;
-  hover+=(hoverTarget-hover)*(1-Math.exp(-dt*8));if(still)hover=0;
-  const animating=!still&&(intro<1||(playing&&config.idleSpeed>0&&config.idleAmount>0)||pointer.force>.001||target.force>0||Math.abs(hover-hoverTarget)>.001);
+  const rect=stage.getBoundingClientRect();
+  if(!stage.offsetHeight||rect.bottom<=0||rect.top>=window.innerHeight){drewLastFrame=false;return;}
+  const animating=playing&&!reduced.matches&&!introHeld&&config.idleSpeed>0&&config.idleAmount>0;
+  if(animating)clock+=dt*config.idleSpeed;
+  const interacting=pointer.force>0||target.force>0;
+  for(const axis of ['x','y'])pointer[axis]+=(target[axis]-pointer[axis])*(1-Math.exp(-dt*10));
+  pointer.force+=(target.force-pointer.force)*(1-Math.exp(-dt*7));
+  if(reduced.matches||(!target.force&&pointer.force<.0001))pointer.force=0;
   let drew=false;
-  if(draw&&((animating&&(!introHeld||intro>0))||dirty||shown!==lastDrawProgress||worldScroll!==lastWorldScroll)){
-   // How much of the stage the section below covers at the rendered progress. Measured from the real
-   // layout (the cover's distance from the hero's top), so the glass follows the actual section.
-   const coverOffset=cover?coverTop-rect.top:metrics.travel;
-   const coverage=still?0:clamp01((h+shown*metrics.travel-coverOffset)/h);
-   try{draw(intro,still?0:shown,coverage);lastDrawProgress=shown;lastWorldScroll=worldScroll;drew=true;}
+  if(draw&&(animating||interacting||dirty)){
+   try{draw();drew=true;}
    catch(e){draw=null;hasGL=false;canvas.style.visibility='hidden';setMode('fallback');release();onStatus('Statisk fallback: '+(e.message||e));}
   }
   // Only consecutive drawn frames say anything about rendering cost.
@@ -343,5 +302,5 @@ export function mountGlassArc({canvas,stage,hero,config:initialConfig,holdIntro=
   if(hasGL&&now-stats.lastReport>500){stats.lastReport=now;onStats(describe());}
  }
  raf=requestAnimationFrame(frame);
- return {setConfig,seek,replay(){introHeld=false;elapsed=0;clock=0;dirty=true;seek(0);},startIntro(){if(!introHeld)return;introHeld=false;elapsed=0;dirty=true;},setPlaying(value){playing=Boolean(value);dirty=true;},dispose(){if(disposed)return;disposed=true;cancelAnimationFrame(raf);events.abort();observer.disconnect();release();}};
+ return {setConfig,setPlaying(value){playing=Boolean(value);dirty=true;},startIntro(){if(!introHeld)return;introHeld=false;dirty=true;},dispose(){if(disposed)return;disposed=true;cancelAnimationFrame(raf);events.abort();observer.disconnect();release();}};
 }
