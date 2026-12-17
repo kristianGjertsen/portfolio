@@ -7,8 +7,17 @@
   "glassClarity": 1.8,
   "dispersion": 0.011,
   "ribbonWidth": 1,
-  "idleAmount": 1,
-  "idleSpeed": 2,
-  "mouseStrength": 1,
-  "mouseRadius": 0.4
+  "mouseMode": 2,
+  "mouseStrength": 1.6,
+  "mouseRadius": 0.4,
+  "idleAmount": 2,
+  "idleSpeed": 0.75,
+  "maxPixelRatio": 2,
+  "adaptiveResolution": 1,
+  "msaaSamples": 0,
+  "supersampling": 1,
+  "resampleFilter": 1,
+  "backFilter": 1,
+  "specularAA": 1,
+  "fxaa": 0
 }
