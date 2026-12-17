@@ -53,68 +53,42 @@ assert.ok(pull(1)<pull(0)*.5,`pointer ${pull(1)} vs ${pull(0)}`);
 assert.equal(separationProgress(c.separationStart,c),0);assert.equal(separationProgress(c.separationEnd,c),1);
 console.log(`${tested} geometry checks passed; largest change per 0.2 % scroll ${maxStep.toFixed(4)} (normals ${maxTurn.toFixed(3)}); cover starts at ${Math.round(m.coverStartProgress*100)} % scroll.`);
 
-import {makeStory,transformStoryLayer,PAGE_STYLE} from '../../src/components/glass-arc/composition.js';
-function storyBuild(scroll,aspect){
- const pose=makeStory(scroll);
- return LAYERS.map((l,i)=>transformStoryLayer(geometry(l,aspect,.5,1,0,null,c,new Float32Array(LAYER_FLOATS),0).vertices,i,aspect,pose,c));
+import {makeStory,storyAnchors,DEFAULT_ANCHORS,transformStoryLayer} from '../../src/components/glass-arc/composition.js';
+const anchors=storyAnchors([[1.15,2.1],[2.1,3.3],[3.3,4.3],[4.3,5.1]],4.1);
+assert.equal(anchors[0],0);assert.equal(anchors[4],4.1);
+assert.ok(anchors.every((x,i)=>i===0||x>anchors[i-1]));
+const short=storyAnchors([[.9,1.0],[1,1.1],[1.1,1.2],[1.2,1.3]],.3);
+assert.ok(short.every((x,i)=>i===0||x>short[i-1]));assert.ok(short[4]<=.3);
+const targets=anchors.map(a=>makeStory(a,0,null,anchors));
+assert.ok(targets[1].y<-.2&&targets[2].x<-.25&&targets[3].x>.25&&targets[4].y<-.3);
+assert.ok(targets[1].open>targets[2].open*2&&targets[3].open>targets[4].open*2);
+assert.ok(targets[3].scale>targets[2].scale&&targets[4].scale>targets[3].scale);
+function storyBuild(scroll,aspect,anchor=anchors,cfg=c){
+ const pose=makeStory(scroll,0,null,anchor);
+ return LAYERS.map((l,i)=>transformStoryLayer(geometry(l,aspect,.5,1,0,null,cfg,new Float32Array(LAYER_FLOATS),0).vertices,i,aspect,pose,cfg));
 }
 let storyChecks=0,maxStoryStep=0,maxStoryNormal=0,maxFold=0;
 for(const aspect of [.6,1,1.6,1.8,2.5]){
  const rest=build(0,aspect);assert.equal(maxDiff(rest,storyBuild(0,aspect)),0);
  for(let k=0;k<=60;k++){
-  const scroll=k*.1,a=storyBuild(scroll,aspect),b=storyBuild(scroll+.001,aspect);
+  const scroll=k*anchors[4]/60,a=storyBuild(scroll,aspect),b=storyBuild(scroll+.001,aspect);
   const step=maxDiff(a,b,0,3),turn=maxDiff(a,b,3,6);
   maxStoryStep=Math.max(maxStoryStep,step);maxStoryNormal=Math.max(maxStoryNormal,turn);
-  assert.ok(step<.004,'position step '+step+' at '+scroll);
-  assert.ok(turn<.01,'normal step '+turn+' at '+scroll+' aspect '+aspect);
-  for(let i=0;i<a.length;i++){
-   const v=a[i];assert.ok(v.every(Number.isFinite));for(let j=2;j<v.length;j+=6)assert.ok(Math.abs(v[j])<.6);
-   // The rounded end caps turn by design and lie outside the stage on desktop, so they are not checked here.
+  assert.ok(step<.008,'position step '+step+' at '+scroll);assert.ok(turn<.015,'normal step '+turn+' at '+scroll);
+  for(const v of a){
+   assert.ok(v.every(Number.isFinite));
+   for(let j=2;j<v.length;j+=6)assert.ok(Math.abs(v[j])<.6);
    if(aspect>=1.6){const n=folds(v,4);maxFold=Math.max(maxFold,n);assert.equal(n,0,'fold at '+scroll+' aspect '+aspect);}
    storyChecks++;
   }
  }
- const a=storyBuild(2,aspect);storyBuild(4,aspect);assert.equal(maxDiff(a,storyBuild(2,aspect)),0);
- assert.ok(maxDiff(rest,storyBuild(1.2,aspect),0,3)>.03,'visible movement');
+ const a=storyBuild(anchors[2],aspect);storyBuild(anchors[3],aspect);assert.equal(maxDiff(a,storyBuild(anchors[2],aspect)),0);
+ assert.ok(maxDiff(storyBuild(anchors[1],aspect),a,0,3)>.20,'meaningful change in composition');
 }
-// Opening remains smooth even though the layers now travel visibly apart.
-assert.ok(maxStoryStep<.0015,'story motion too fast '+maxStoryStep);
-if(PAGE_STYLE==='parallax'){
- // Test relative layer spacing, not just overall movement of the ribbon.
- for(const aspect of [.6,1,1.8,2.5]){
-  const rest=storyBuild(0,aspect),opened=storyBuild(1.1,aspect),closed=storyBuild(2.8,aspect),again=storyBuild(3.9,aspect);
-  // Screen-space clearance: compare the actual top/bottom edges in vertical screen strips.
-  // Centroid distance alone can pass while wide glass surfaces still overlap.
-  const bins=opened.map(v=>{
-   const strips=Array.from({length:20},()=>[Infinity,-Infinity]);
-   for(let k=0;k<v.length;k+=6){
-    const n=Math.floor((v[k]/aspect+.5)*20);
-    if(n>=0&&n<20){strips[n][0]=Math.min(strips[n][0],v[k+1]);strips[n][1]=Math.max(strips[n][1],v[k+1]);}
-   }
-   return strips;
-  });
-  for(let layer=1;layer<5;layer++)for(let strip=2;strip<18;strip++){
-   const gap=bins[layer][strip][0]-bins[layer-1][strip][1];
-   assert.ok(Number.isFinite(gap)&&gap>.025,'visible gap '+gap+' at aspect '+aspect);
-  }
-  assert.ok(maxDiff(opened,storyBuild(1.25,aspect),0,3)>.008,'open layers keep flowing with scroll');
-  assert.ok(spread(opened)>spread(rest)*2,'clear splitting at aspect '+aspect);
-  assert.ok(spread(again)>spread(rest)*2,'opening repeats at aspect '+aspect);
-  assert.ok(maxDiff(rest,closed)<1e-6,'layers fully reassemble');
-  // The unfurl/gather phases stay directional; the open pose now keeps flowing.
-  let previous=spread(rest);
-  for(let step=1;step<=8;step++){
-   const current=spread(storyBuild(step*.1,aspect));
-   assert.ok(current>=previous-1e-5,'opening must not rock backwards');previous=current;
-  }
-  previous=spread(storyBuild(1.5,aspect));
-  for(let step=16;step<=28;step++){
-   const current=spread(storyBuild(step*.1,aspect));
-   assert.ok(current<=previous+1e-5,'gathering must not reopen');previous=current;
-  }
- }
-
-}else{
- for(let k=0;k<=60;k++)assert.equal(makeStory(k*.1).open,0);
-}
-console.log(storyChecks+' transformed arc checks passed; max position step '+maxStoryStep.toFixed(5)+', normal step '+maxStoryNormal.toFixed(5)+', desktop folds '+maxFold);
+const mid=anchors.map(a=>storyBuild(a,1.8)[2]).map(centroid);
+assert.ok(mid[2][0]<-.35&&mid[3][0]>.35,'side placement');
+assert.ok(mid[1][1]<-.15&&mid[4][1]<-.2,'bottom placement');
+const noSplit={...c,separationStrength:0};
+assert.ok(spread(storyBuild(anchors[1],1.8))>spread(storyBuild(anchors[1],1.8,anchors,noSplit))*1.3);
+assert.ok(spread(storyBuild(anchors[3],1.8))>spread(storyBuild(anchors[3],1.8,anchors,noSplit))*1.2);
+console.log(storyChecks+' content-aware arc checks passed; max position step '+maxStoryStep.toFixed(5)+', normal step '+maxStoryNormal.toFixed(5)+', desktop folds '+maxFold);

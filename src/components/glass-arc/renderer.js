@@ -1,7 +1,7 @@
 import {geometry,LAYERS,INDICES,LAYER_FLOATS} from './geometry.js';
 import {fullVS,meshVS,depthFS,backFS,backgroundFS,finalFS,frontFS,copyFS,resampleFS,fxaaFS} from './shaders.js';
 import {normalizeConfig,scrollMetrics,clamp01} from './config.js';
-import {PAGE_STYLE,makeStory,transformStoryLayer} from './composition.js';
+import {PAGE_STYLE,makeStory,storyAnchors,DEFAULT_ANCHORS,transformStoryLayer} from './composition.js';
 const renderEase=x=>{x=clamp01(x);return x*x*(3-2*x)};
 
 /** Upper bound for internal render pixels (about 4K), e.g. with supersampling on a large Retina screen. */
@@ -38,7 +38,8 @@ export function mountGlassArc({canvas,stage,hero,config:initialConfig,holdIntro=
  // The section that scrolls up over the stage. The separation is synchronised with where it really is.
  const cover=hero.querySelector(':scope > .ga-cover')??hero.parentElement?.querySelector(':scope > .ga-cover')??null;
  const continuous=cover?.parentElement===hero;
- let hover=0,hoverTarget=0,worldScroll=-1,lastWorldScroll=-1;
+ let hover=0,hoverTarget=0,worldScroll=-1,lastWorldScroll=-1,anchors=DEFAULT_ANCHORS,layoutDirty=true;
+ const chapters=continuous?Array.from(cover.querySelectorAll('[data-ga-chapter]')):[];
  // The stage may stick below a site header (CSS --ga-offset-top). Progress starts when the stage sticks.
  const readStickyTop=()=>{stickyTop=parseFloat(getComputedStyle(stage).top)||0;};readStickyTop();
  const setMode=mode=>{stage.dataset.gaMode=mode;};
@@ -51,7 +52,7 @@ export function mountGlassArc({canvas,stage,hero,config:initialConfig,holdIntro=
  function setConfig(next){
   const before=config;config=normalizeConfig(next);
   if(RESOLUTION_KEYS.some(k=>config[k]!==before[k])){quality=0;perf.warmup=PERF_WARMUP*2;perf.frames=0;perf.fastWindows=0;}
-  hero.style.setProperty('--ga-travel',`calc(var(--ga-stage-height) * ${config.scrollLength/100})`);dirty=true;
+  hero.style.setProperty('--ga-travel',`calc(var(--ga-stage-height) * ${config.scrollLength/100})`);layoutDirty=true;dirty=true;
  }
  setConfig(config);
  function onPointer(e){if(e.pointerType==='touch'||e.target.closest?.('[data-ga-controls]')){target.force=0;hoverTarget=0;return;}const r=stage.getBoundingClientRect();target.x=(e.clientX-r.left-r.width*.5)/r.height;target.y=(r.height*.5-(e.clientY-r.top))/r.height;if(!target.force){pointer.x=target.x;pointer.y=target.y;}target.force=1;hoverTarget=PAGE_STYLE==='parallax'&&Boolean(e.target.closest?.('.ga-project-chapter button[aria-haspopup="dialog"]'))?1:0;dirty=true;}
@@ -59,7 +60,8 @@ export function mountGlassArc({canvas,stage,hero,config:initialConfig,holdIntro=
  const pointerArea=continuous?hero:stage;
  pointerArea.addEventListener('pointermove',onPointer,opts);pointerArea.addEventListener('pointerleave',stopPointer,opts);window.addEventListener('blur',stopPointer,opts);
  reduced.addEventListener('change',()=>{dirty=true;},opts);
- const observer=new ResizeObserver(()=>{readStickyTop();dirty=true;});observer.observe(stage);
+ const observer=new ResizeObserver(()=>{readStickyTop();layoutDirty=true;dirty=true;});observer.observe(stage);
+ if(continuous){observer.observe(hero);for(const el of chapters)observer.observe(el);}
 
  // Frame timing: feeds the stats line and, when enabled, the adaptive resolution.
  // When frames are slow it jumps straight to the step that should reach ~60 fps (cost is roughly
@@ -243,7 +245,7 @@ export function mountGlassArc({canvas,stage,hero,config:initialConfig,holdIntro=
  draw=(intro,p,coverage)=>{
   resize();const aspect=W/H;let [src,dst,back]=scene;setBackFilter(back);bind(src);fullscreen(programs.bg,null);
   if(intro>.0001){
-   const story=continuous?makeStory(reduced.matches?0:Math.max(0,worldScroll),hover,pointer):null;
+   const story=continuous?makeStory(reduced.matches?0:Math.max(0,worldScroll),hover,pointer,anchors):null;
    // Keep the original topology, including its intro and idle. No second mesh or curve reconstruction.
    const influence=story?1-.72*renderEase(story.scroll/.8):1;
    const meshPointer={x:pointer.x,y:pointer.y,force:pointer.force*influence};
@@ -300,6 +302,10 @@ export function mountGlassArc({canvas,stage,hero,config:initialConfig,holdIntro=
   const rect=hero.getBoundingClientRect(),h=stage.offsetHeight;if(!h)return;
   if(rect.bottom<=0||rect.top>=window.innerHeight){drewLastFrame=false;return;}
   if(continuous){
+   if(layoutDirty){
+    const bounds=chapters.map(el=>{const r=el.getBoundingClientRect();return [(r.top-rect.top)/h,(r.bottom-rect.top)/h];});
+    anchors=storyAnchors(bounds,Math.max(0,rect.height/h-1));layoutDirty=false;dirty=true;
+   }
    const raw=Math.max(0,(stickyTop-rect.top)/h);
    const rate=config.scrollSmoothing>0?Math.min(9,config.scrollSmoothing):0;
    if(worldScroll<0||reduced.matches||!rate)worldScroll=raw;
