@@ -8,6 +8,7 @@ export const DEFAULT_CONFIG=Object.freeze({
  glassClarity:1.8,
  dispersion:0.011,
  ribbonWidth:1,
+ mouseMode:0,
  mouseStrength:1,
  mouseRadius:0.4,
  idleAmount:1,
@@ -30,6 +31,7 @@ export const CONTROLS=[
  {key:'glassClarity',label:'Klarhet',min:.3,max:1.8,step:.05,group:'Materiale'},
  {key:'dispersion',label:'Fargebrytning',min:0,max:.018,step:.001,group:'Materiale'},
  {key:'ribbonWidth',label:'Båndbredde',min:.65,max:1.2,step:.05,group:'Form og mus'},
+ {key:'mouseMode',label:'Musemodus',min:0,max:4,step:1,group:'Form og mus'},
  {key:'mouseStrength',label:'Musestyrke',min:0,max:1.6,step:.05,group:'Form og mus'},
  {key:'mouseRadius',label:'Museradius',min:.08,max:.40,step:.001,group:'Form og mus'},
  {key:'idleAmount',label:'Idle-bevegelse',min:0,max:2,step:.05,group:'Animasjon'},
@@ -46,5 +48,6 @@ export const CONTROLS=[
 export function normalizeConfig(input={}){
  const result={...DEFAULT_CONFIG};
  for(const {key,min,max} of CONTROLS){const value=input[key];if(typeof value==='number'&&Number.isFinite(value))result[key]=Math.max(min,Math.min(max,value));}
+ result.mouseMode=Math.round(result.mouseMode);
  return result;
 }
