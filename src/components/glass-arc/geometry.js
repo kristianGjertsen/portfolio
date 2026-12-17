@@ -39,7 +39,14 @@ function curve(t,aspect,time,cfg,pointer){
  if(pointer?.force){
   const dx=pointer.x-point[0],dy=pointer.y-point[1];
   const force=Math.exp(-(dx*dx+dy*dy)/(cfg.mouseRadius*cfg.mouseRadius))*pointer.force*cfg.mouseStrength;
-  point[0]+=dx*force*.48;point[1]+=dy*force*.48;point[2]+=.018*force;
+  const mode=cfg.mouseMode||0;
+  const pull=mode===0?.48:mode===2?.25:mode===3?.32:.65;
+  point[0]+=dx*force*pull;point[1]+=dy*force*pull;point[2]+=.018*force;
+  if(mode===1||mode===3||mode===4){
+   const trail=pointer.trail||[];let wx=0,wy=0,total=0;
+   for(let i=0;i<trail.length;i++){const p=trail[i],x=p.x-point[0],y=p.y-point[1],r=cfg.mouseRadius*(1-i*.045);const f=Math.exp(-(x*x+y*y)/(r*r))*p.force*(1-i/trail.length);const sign=mode===3?Math.cos(i*.65):1;wx+=x*f*sign;wy+=y*f*sign;total+=f;}
+   const gain=cfg.mouseStrength*(mode===3?.65:.55)/Math.max(1,total);point[0]+=wx*gain;point[1]+=wy*gain;
+  }
  }
  return point;
 }
@@ -92,7 +99,10 @@ export function geometry(layer,aspect,time,cfg,out,pointer=null){
  for(let i=0;i<=S;i++){
   const t=L.t[i],w=L.w[i],tip=L.tip[i],nx=L.nx[i],ny=L.ny[i];
   const envelope=Math.sin(Math.PI*t)**2;
-  const bend=idle*envelope*(.020*Math.sin(t*TAU*I.waves-drift+phase)+.008*Math.sin(t*TAU*I.waves*1.9+drift*.67+phase*1.7))+lean*envelope;
+  const mode=cfg.mouseMode||0,dx=(pointer?.x??0)-L.x[i],dy=(pointer?.y??0)-L.y[i];
+  const local=(mode===2||mode===4)?Math.exp(-(dx*dx+dy*dy)/(cfg.mouseRadius*cfg.mouseRadius))*(pointer?.force||0)*cfg.mouseStrength:0;
+  const separation=local*layer.offset*.12*envelope;
+  const bend=separation+idle*envelope*(.020*Math.sin(t*TAU*I.waves-drift+phase)+.008*Math.sin(t*TAU*I.waves*1.9+drift*.67+phase*1.7))+lean*envelope;
   const twist=L.twist[i]+.12*idle*envelope*Math.sin(t*TAU*1.15-roll+phase);
   const ct=Math.cos(twist),st=Math.sin(twist);
   const breath=idle*envelope*Math.sin(t*TAU*.65+roll*.57+phase);
@@ -100,7 +110,7 @@ export function geometry(layer,aspect,time,cfg,out,pointer=null){
   let width=w*layer.w*(1+.15*sinP+.08*Math.sin(t*TAU*2+phase*1.2));
   let thick=layer.d*(1+.24*Math.cos(t*TAU+phase));
   let fan=layer.offset*w*(.83+.23*Math.sin(t*TAU+phase*.7));
-  width*=tip*(1+.035*breath);thick*=tip;fan*=tip*(1+.28*breath);
+  width*=tip*(1+.035*breath+local*.12);thick*=tip;fan*=tip*(1+.28*breath);
   const stack=layer.z*tip;
   const localTwist=twistAmp*Math.sin(t*TAU*2+phase),cl=Math.cos(localTwist),sl=Math.sin(localTwist);
   // Glass blade with broad faces, round polished rims and a non-planar folded cross section.
