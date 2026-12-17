@@ -31,7 +31,7 @@ export function mountGlassArc({canvas,stage,config:initialConfig,holdIntro=false
  const stats={fps:0,lastReport:0};
  const reduced=matchMedia('(prefers-reduced-motion: reduce)'),events=new AbortController(),opts={signal:events.signal};
  let draw=null,release=()=>{},hasGL=false,describe=()=>'';
- const pointer={x:0,y:0,force:0},target={...pointer};
+ const pointer={x:0,y:0,force:0,trail:Array.from({length:8},()=>({x:0,y:0,force:0}))},target={x:0,y:0,force:0};
  const setMode=mode=>{stage.dataset.gaMode=mode;};
  function setConfig(next){
   const before=config;config=normalizeConfig(next);
@@ -45,7 +45,7 @@ export function mountGlassArc({canvas,stage,config:initialConfig,holdIntro=false
   const rect=stage.getBoundingClientRect();if(!rect.height)return;
   target.x=(event.clientX-rect.left-rect.width*.5)/rect.height;
   target.y=(rect.height*.5-(event.clientY-rect.top))/rect.height;
-  if(!target.force&&!pointer.force){pointer.x=target.x;pointer.y=target.y;}
+  if(!target.force&&!pointer.force){pointer.x=target.x;pointer.y=target.y;for(const p of pointer.trail){p.x=target.x;p.y=target.y;p.force=0;}}
   target.force=1;dirty=true;
  }
  stage.addEventListener('pointermove',onPointer,opts);
@@ -287,10 +287,11 @@ export function mountGlassArc({canvas,stage,config:initialConfig,holdIntro=false
   if(!stage.offsetHeight||rect.bottom<=0||rect.top>=window.innerHeight){drewLastFrame=false;return;}
   const animating=playing&&!reduced.matches&&!introHeld&&config.idleSpeed>0&&config.idleAmount>0;
   if(animating)clock+=dt*config.idleSpeed;
-  const interacting=pointer.force>0||target.force>0;
+  const interacting=pointer.force>0||target.force>0||(config.mouseMode!==0&&pointer.trail.some(p=>p.force>.0001));
   for(const axis of ['x','y'])pointer[axis]+=(target[axis]-pointer[axis])*(1-Math.exp(-dt*10));
   pointer.force+=(target.force-pointer.force)*(1-Math.exp(-dt*7));
   if(reduced.matches||(!target.force&&pointer.force<.0001))pointer.force=0;
+  for(let i=0;i<pointer.trail.length;i++){const p=pointer.trail[i],lead=i?pointer.trail[i-1]:pointer;const a=1-Math.exp(-dt*18);p.x+=(lead.x-p.x)*a;p.y+=(lead.y-p.y)*a;p.force+=(lead.force-p.force)*a;if(reduced.matches)p.force=0;}
   let drew=false;
   if(draw&&(animating||interacting||dirty)){
    try{draw();drew=true;}
