@@ -78,381 +78,364 @@
 @media(max-width:760px){.ga-continuous .ga-chapter{padding:42px 20px;}.ga-continuous .ga-project-chapter{padding:0;}.ga-story-copy{width:100%;}.ga-continuous .ga-featured>div:first-child{background:rgba(248,251,255,.88);border-radius:12px;padding:12px;}.ga-continuous .ga-contact{min-height:250px;}}
 @media(prefers-reduced-motion:reduce){.ga-continuous .ga-featured button[aria-haspopup=dialog]{transition:none;}.ga-continuous .ga-featured button[aria-haspopup=dialog]:hover{transform:none;}}
 
-*{box-sizing:border-box}body{margin:0;background:#f5f8fb;color:#243847;font:14px system-ui}.demo-projects{max-width:1180px;margin:auto;padding:8vh 5vw 120px}.demo-projects h2{font:42px Georgia;margin:0 0 26px}.demo-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}.demo-card{min-height:180px;padding:30px;background:linear-gradient(150deg,#fff,#e5eef5);border:1px solid white;border-radius:12px;box-shadow:0 10px 30px #42586d15;font:25px Georgia}.demo-card small{display:block;margin-top:12px;font:13px system-ui;color:#577084}.ga-title h1{font:clamp(34px,5.2vw,94px) Georgia,serif;letter-spacing:-.045em;color:#17242e;margin:0}.ga-title p{font:clamp(15px,1.3vw,21px) Georgia,serif;margin:16px 0 0;color:#263c4c}</style></head><body><main class="ga-layout ga-continuous ga-parallax" id="root"><div class="ga-hero" id="hero"><div class="ga-stage" id="stage"><canvas id="canvas" class="ga-canvas" aria-hidden="true"></canvas><div class="ga-title"><h1>Kristian Gjertsen</h1><p>Informatikkstudent ved NTNU</p></div><a class="ga-cue" href="#selected-projects">SCROLL FOR Å UTFORSKE ↓</a></div><section class="ga-cover" id="selected-projects"><div class="demo-projects ga-chapter ga-project-chapter" data-ga-chapter><h2>Utvalgte prosjekter</h2><div class="demo-cards"><article class="demo-card">Full Circuit<small>Full-stack webutvikling</small></article><article class="demo-card">dotDAGENE<small>Web og interaktive opplevelser</small></article></div><p>Demoinnhold. Glasslagene skilles fra hverandre mens denne seksjonen kommer opp foran dem.</p></div><section data-ga-chapter class="ga-chapter ga-about"><div class="ga-story-copy"><h2>Om meg</h2><p>Informatikk ved NTNU</p></div></section><section data-ga-chapter class="ga-chapter ga-playground"><div class="ga-story-panel"><h2>Playground</h2><p>WebGL og GLSL</p></div></section><section data-ga-chapter class="ga-chapter ga-contact"><div class="ga-story-copy"><h2>Kontakt</h2></div></section></section></div></main><script>const modules={};
-modules.config=(()=>{
-/** All lengths are viewport heights or normalized stage coordinates, never device pixels. */
-const DEFAULT_CONFIG=Object.freeze({
-  blueStrength:1.18,goldStrength:1.20,punch:1.12,chromeStrength:1.0,gloss:1.08,glassClarity:1.0,dispersion:0.003,
-  ribbonWidth:1.0,mouseStrength:1.0,mouseRadius:0.212,idleAmount:1.0,idleSpeed:1.0,introDuration:1.65,
-  scrollLength:115,
-  separationStrength:1,spreadDirection:0,layerDelay:0.2,verticalMovement:1,horizontalMovement:1,layerRotation:1,curvature:1,organicVariation:1,
-  separationStart:0.02,separationEnd:0.8,separationMouse:0.15,
-  scrollSmoothing:14,maxPixelRatio:2,adaptiveResolution:1,
-  msaaSamples:0,supersampling:1,resampleFilter:1,backFilter:1,specularAA:1,fxaa:0
-});
-const CONTROLS=[
- {key:'blueStrength',label:'Blåtoner',min:0,max:2.5,step:.01,group:'Materiale'},
- {key:'goldStrength',label:'Gull / champagne',min:0,max:2.5,step:.05,group:'Materiale'},
- {key:'punch',label:'Kontrast / punch',min:.65,max:1.65,step:.01,group:'Materiale'},
- {key:'chromeStrength',label:'Krom',min:0,max:2.5,step:.05,group:'Materiale'},
- {key:'gloss',label:'Refleksjonslys',min:.45,max:1.8,step:.01,group:'Materiale'},
- {key:'glassClarity',label:'Klarhet',min:.3,max:1.8,step:.05,group:'Materiale'},
- {key:'dispersion',label:'Fargebrytning',min:0,max:.018,step:.001,group:'Materiale'},
- {key:'ribbonWidth',label:'Båndbredde',min:.65,max:1.2,step:.05,group:'Form og mus'},
- {key:'mouseStrength',label:'Musestyrke',min:0,max:1.6,step:.05,group:'Form og mus'},
- {key:'mouseRadius',label:'Museradius',min:.08,max:.40,step:.001,group:'Form og mus'},
- {key:'idleAmount',label:'Idle-bevegelse',min:0,max:2,step:.05,group:'Animasjon'},
- {key:'idleSpeed',label:'Idle-hastighet',min:0,max:2,step:.05,group:'Animasjon'},
- {key:'introDuration',label:'Intro (sek)',min:.4,max:3,step:.05,group:'Animasjon'},
- {key:'scrollLength',label:'Scroll (vh)',min:100,max:160,step:1,group:'Animasjon'},
- {key:'separationStrength',label:'Separasjonsstyrke',min:0,max:2,step:.05,group:'Separasjon'},
- {key:'spreadDirection',label:'Spredningsretning',min:-1,max:1,step:.05,group:'Separasjon'},
- {key:'layerDelay',label:'Forsinkelse per lag',min:0,max:.6,step:.01,group:'Separasjon'},
- {key:'verticalMovement',label:'Vertikal bevegelse',min:0,max:2,step:.05,group:'Separasjon'},
- {key:'horizontalMovement',label:'Horisontal bevegelse',min:0,max:2,step:.05,group:'Separasjon'},
- {key:'layerRotation',label:'Lagrotasjon',min:0,max:2,step:.05,group:'Separasjon'},
- {key:'curvature',label:'Krumning',min:0,max:2,step:.05,group:'Separasjon'},
- {key:'organicVariation',label:'Organisk variasjon',min:0,max:2,step:.05,group:'Separasjon'},
- {key:'separationStart',label:'Separasjon start',min:0,max:.6,step:.01,group:'Separasjon'},
- {key:'separationEnd',label:'Separasjon slutt',min:.3,max:1.4,step:.01,group:'Separasjon'},
- {key:'separationMouse',label:'Mus under separasjon',min:0,max:1,step:.05,group:'Separasjon'},
- {key:'msaaSamples',label:'MSAA (samples)',min:0,max:8,step:2,group:'Kantutjevning'},
- {key:'supersampling',label:'Supersampling',min:1,max:2.5,step:.25,group:'Kantutjevning'},
- {key:'specularAA',label:'Spekulær AA',min:0,max:2,step:.05,group:'Kantutjevning'},
- {key:'backFilter',label:'Filtrert bakside',min:0,max:1,step:1,toggle:true,group:'Kantutjevning'},
- {key:'resampleFilter',label:'Mitchell-skalering',min:0,max:1,step:1,toggle:true,group:'Kantutjevning'},
- {key:'fxaa',label:'FXAA',min:0,max:1,step:1,toggle:true,group:'Kantutjevning'},
- {key:'scrollSmoothing',label:'Scroll-utjevning',min:0,max:30,step:1,group:'Ytelse'},
- {key:'maxPixelRatio',label:'Render-DPR',min:.75,max:2,step:.05,group:'Ytelse'},
- {key:'adaptiveResolution',label:'Adaptiv oppløsning',min:0,max:1,step:1,toggle:true,group:'Ytelse'},
-];
-function normalizeConfig(input={}){
- const result={...DEFAULT_CONFIG};
- for(const {key,min,max} of CONTROLS){const value=input[key];if(typeof value==='number'&&Number.isFinite(value))result[key]=Math.max(min,Math.min(max,value));}
- return result;
-}
-const clamp01=x=>Math.max(0,Math.min(1,x));
-function scrollMetrics(stageHeight,config){
- const travel=stageHeight*config.scrollLength/100;
- const coverStart=travel-stageHeight;
- return {travel,coverStart,coverStartProgress:coverStart/travel};
-}
-/** Share of the stage covered by the incoming section at scroll progress p, with the default CSS layout. */
-function coverageFromProgress(p,config){
- const length=config.scrollLength/100;
- return clamp01(1+(p-1)*length);
-}
+*{box-sizing:border-box}body{margin:0;background:#f5f8fb;color:#243847;font:14px system-ui}.demo-projects{max-width:1180px;margin:auto;padding:8vh 5vw 120px}.demo-projects h2{font:42px Georgia;margin:0 0 26px}.demo-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}.demo-card{min-height:180px;padding:30px;background:linear-gradient(150deg,#fff,#e5eef5);border:1px solid white;border-radius:12px;box-shadow:0 10px 30px #42586d15;font:25px Georgia}.demo-card small{display:block;margin-top:12px;font:13px system-ui;color:#577084}.ga-title h1{font:clamp(34px,5.2vw,94px) Georgia,serif;letter-spacing:-.045em;color:#17242e;margin:0}.ga-title p{font:clamp(15px,1.3vw,21px) Georgia,serif;margin:16px 0 0;color:#263c4c}</style></head><body><main class="ga-layout ga-continuous ga-parallax" id="root"><div class="ga-hero" id="hero"><div class="ga-stage" id="stage"><canvas id="canvas" class="ga-canvas" aria-hidden="true"></canvas><div class="ga-title"><h1>Kristian Gjertsen</h1><p>Informatikkstudent ved NTNU</p></div><a class="ga-cue" href="#selected-projects">SCROLL FOR Å UTFORSKE ↓</a></div><section class="ga-cover" id="selected-projects"><div class="demo-projects ga-chapter ga-project-chapter" data-ga-chapter><h2>Utvalgte prosjekter</h2><div class="demo-cards"><article class="demo-card">Full Circuit<small>Full-stack webutvikling</small></article><article class="demo-card">dotDAGENE<small>Web og interaktive opplevelser</small></article></div><p>Demoinnhold. Glasslagene skilles fra hverandre mens denne seksjonen kommer opp foran dem.</p></div><section data-ga-chapter class="ga-chapter ga-about"><div class="ga-story-copy"><h2>Om meg</h2><p>Informatikk ved NTNU</p></div></section><section data-ga-chapter class="ga-chapter ga-playground"><div class="ga-story-panel"><h2>Playground</h2><p>WebGL og GLSL</p></div></section><section data-ga-chapter class="ga-chapter ga-contact"><div class="ga-story-copy"><h2>Kontakt</h2></div></section></section></div></main><script>
+var GlassArcPreview = (() => {
+  var __defProp = Object.defineProperty;
+  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __export = (target, all) => {
+    for (var name in all)
+      __defProp(target, name, { get: all[name], enumerable: true });
+  };
+  var __copyProps = (to, from, except, desc) => {
+    if (from && typeof from === "object" || typeof from === "function") {
+      for (let key of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(to, key) && key !== except)
+          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+    }
+    return to;
+  };
+  var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
-return {DEFAULT_CONFIG,CONTROLS,normalizeConfig,clamp01,scrollMetrics,coverageFromProgress};
-})();
-modules.geometry=(()=>{
-const {coverageFromProgress}=modules.config;
-const S=224,K=64;
-const TAU=Math.PI*2,DEG=Math.PI/180;
-const INDICES=new Uint16Array(S*K*6);
-for(let i=0,k=0;i<S;i++)for(let j=0;j<K;j++){const a=i*(K+1)+j,b=a+K+1;INDICES.set([a,a+1,b,a+1,b+1,b],k);k+=6;}
-/**
- * The five glass layers, back to front. `sep` describes how each layer peels away while scrolling:
- * angle   direction of travel in degrees (0 = right, 90 = up), before the spread-direction tilt
- * speed   share of the full travel distance
- * arc     how much the direction turns while the layer travels (radians), so the path is curved
- * rotate  in-plane rotation around `pivot` (radians) and extra twist along the ribbon
- * bend    bow along the ribbon's normal, in stage heights
- * lead    0: the left end peels first, 1: the right end peels first
- * pivot   position along the ribbon (0–1) the layer rotates around
- * order   share of the layer-delay slider this layer waits before it starts
- * lift    how strongly the incoming section pushes the layer upwards
- * phase   phase of the organic wobble
- */
-const LAYERS=[
- {w:.78,d:.013,offset:-.42,z:-.150,phase:1.4,sep:{angle:152,speed:.92,arc:.50,rotate:-.20,bend:.10,lead:0,pivot:.78,order:.25,lift:.90,phase:.7}},
- {w:.96,d:.017,offset:-.15,z:-.084,phase:.8,sep:{angle:124,speed:.66,arc:.34,rotate:-.11,bend:-.07,lead:0,pivot:.70,order:.60,lift:.70,phase:2.1}},
- {w:1.08,d:.060,offset:.02,z:-.020,phase:.2,core:true,sep:{angle:94,speed:.42,arc:-.18,rotate:.05,bend:.05,lead:1,pivot:.50,order:1,lift:.50,phase:3.6}},
- {w:.94,d:.015,offset:.20,z:.067,phase:3.0,sep:{angle:60,speed:.74,arc:-.38,rotate:.12,bend:-.08,lead:1,pivot:.30,order:.45,lift:.75,phase:4.4}},
- {w:.68,d:.012,offset:.50,z:.130,phase:4.8,sep:{angle:34,speed:.98,arc:-.55,rotate:.21,bend:.11,lead:1,pivot:.22,order:0,lift:.95,phase:5.5}},
-];
-/** Floats per layer mesh: (S+1)*(K+1) vertices, position + normal. */
-const LAYER_FLOATS=(S+1)*(K+1)*6;
-const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t,ease=x=>{x=clamp(x);return x*x*(3-2*x)};
-/** Full separation travel in stage heights (before speed and strength). */
-const TRAVEL=.75;
-/** Share of a layer's own progress over which the peel runs from its leading to its trailing end. */
-const PEEL=.35;
-/** Offsets on the inside of a bend start to be compressed at FOLD_SOFT·radius and never reach FOLD_MAX·radius. */
-const FOLD_SOFT=.35,FOLD_MAX=.7;
-function bez(a,b,c,d,t){let q=1-t;return q*q*q*a+3*q*q*t*b+3*q*t*t*c+t*t*t*d;}
-// Control points (x across the stage, y down from the top), three cubic segments. The last segment eases
-// down to the right edge after the crest instead of leaving through the top-right corner.
-const basePoints=[[-.15,.83],[.04,.88],[.19,.80],[.30,.59],[.42,.36],[.51,.075],[.64,.13],[.80,.198],[.95,.31],[1.15,.27]];
-const BX=basePoints.map(p=>p[0]),BY=basePoints.map(p=>p[1]);
+  // <stdin>
+  var stdin_exports = {};
+  __export(stdin_exports, {
+    DEFAULT_CONFIG: () => DEFAULT_CONFIG,
+    mountGlassArc: () => mountGlassArc,
+    mountGlassControls: () => mountGlassControls
+  });
 
-function original(t,aspect,time,cfg){
- let seg=Math.min(2,Math.floor(t*3)),k=t*3-seg,j=seg*3;
- let x=(bez(BX[j],BX[j+1],BX[j+2],BX[j+3],k)-.5)*aspect;
- let y=.5-bez(BY[j],BY[j+1],BY[j+2],BY[j+3],k);
- const motion=Math.sin(Math.PI*t);y+=.010*Math.sin(t*9-time*.8)*motion*cfg.idleAmount;x+=.006*Math.sin(t*7+time*.55)*motion*cfg.idleAmount;
- return [x,y,.030*Math.sin(t*TAU+time*.28)*cfg.idleAmount];
-}
-/** Overall separation progress 0–1 for a scroll progress, from the start/end sliders. */
-function separationProgress(p,cfg){
- const start=cfg.separationStart,end=Math.max(start+.05,cfg.separationEnd);
- return clamp((p-start)/(end-start));
-}
-/** The shared ribbon centreline: the hero curve plus idle motion and the pointer, which fades out while the layers separate. */
-function curve(t,aspect,time,ptr,cfg,mouse=1){
- const o=original(t,aspect,time,cfg);let [x,y,z]=o;
- if(ptr&&ptr.force){const dx=ptr.x-x,dy=ptr.y-y,f=Math.exp(-(dx*dx+dy*dy)/(cfg.mouseRadius*cfg.mouseRadius))*ptr.force*cfg.mouseStrength*mouse;x+=dx*f*.48;y+=dy*f*.48;z+=.018*f;}
- return [x,y,z];
-}
-
-// Cross-section tables: depend only on j and on whether the layer is the core.
-function sectionTable(core){
- const T={q:new Float64Array(K+1),r:new Float64Array(K+1),q57:new Float64Array(K+1),half:new Float64Array(K+1),s37:new Float64Array(K+1),c37:new Float64Array(K+1)};
- for(let j=0;j<=K;j++){
-  const theta=TAU*j/K,co=Math.cos(theta),si=Math.sin(theta);
-  const q=Math.sign(co)*Math.pow(Math.abs(co),core?.88:.72),r=Math.sign(si)*Math.pow(Math.abs(si),core?.93:.76);
-  T.q[j]=q;T.r[j]=r;T.q57[j]=.57*(q*q-.30);T.half[j]=Math.sin(Math.PI*(q+1)*.5);T.s37[j]=Math.sin(q*3.7);T.c37[j]=Math.cos(q*3.7);
- }
- return T;
-}
-const SECTION={core:sectionTable(true),blade:sectionTable(false)};
-
-// Centreline data shared by all five layers of one frame (it does not depend on the layer).
-const line={key:[],t:new Float64Array(S+1),x:new Float64Array(S+1),y:new Float64Array(S+1),z:new Float64Array(S+1),nx:new Float64Array(S+1),ny:new Float64Array(S+1),w:new Float64Array(S+1),tip:new Float64Array(S+1),twist:new Float64Array(S+1),g:0};
-function centreline(aspect,time,intro,p,ptr,cfg){
- const key=[aspect,time,intro,p,ptr?ptr.x:0,ptr?ptr.y:0,ptr?ptr.force:0,cfg];
- if(key.every((v,i)=>v===line.key[i]))return line;
- line.key=key;
- const g=separationProgress(p,cfg),mouse=mix(1,cfg.separationMouse,ease(g)),lim=Math.max(.00001,intro);line.g=g;
- for(let i=0;i<=S;i++){
-  const t=i/S*lim,c=curve(t,aspect,time,ptr,cfg,mouse);
-  const a=curve(Math.max(0,t-.0008),aspect,time,ptr,cfg,mouse),b=curve(Math.min(1,t+.0008),aspect,time,ptr,cfg,mouse);
-  const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.sqrt(dx*dx+dy*dy)||1;
-  line.t[i]=t;line.x[i]=c[0];line.y[i]=c[1];line.z[i]=c[2];line.nx[i]=-dy/len;line.ny[i]=dx/len;
-  line.w[i]=(.070+.056*Math.pow(Math.sin(Math.PI*t),.88)+.025*Math.sin(t*TAU*1.2+.55)+.011*Math.sin(t*TAU*2.3+1.2))*cfg.ribbonWidth;
-  // Smoothly rounded leading tip while the intro draws the ribbon, tapered ends afterwards.
-  line.tip[i]=Math.max(.0008,intro<.99999?Math.sqrt(clamp((lim-t)/.042)):Math.max(.012,Math.sqrt(clamp(Math.min(t,1-t)/.055))));
-  line.twist[i]=.53*Math.sin(t*TAU*1.25-.5)+.32*Math.sin(t*TAU*2.1+.8)+.09*Math.sin(t*TAU+time*.5)*cfg.idleAmount;
- }
- return line;
-}
-
-// Per-layer scratch: the separated centreline of the layer currently being built.
-const sep={x:new Float64Array(S+1),y:new Float64Array(S+1),z:new Float64Array(S+1),nx:new Float64Array(S+1),ny:new Float64Array(S+1),twist:new Float64Array(S+1),kPos:new Float64Array(S+1),kNeg:new Float64Array(S+1)};
-const wrap=a=>a-TAU*Math.round(a/TAU);
-const bendTurn=new Float64Array(S+1),bendK=new Float64Array(S+1),smoothed=new Float64Array(S+1),TURN_RADIUS=10;
-/** In-place moving average over ±r rows, clamped at the ends. Exactly zero input stays exactly zero. */
-function smooth(a,r){
- let sum=0;for(let k=-r;k<=r;k++)sum+=a[clamp(k,0,S)];
- for(let i=0;i<=S;i++){smoothed[i]=sum/(2*r+1);sum+=a[Math.min(S,i+r+1)]-a[Math.max(0,i-r)];}
- a.set(smoothed);
-}
-/**
- * Moves one layer's centreline away from the shared one. Everything is a smooth function of scroll
- * progress, so scrolling back retraces the same motion exactly. At progress 0 nothing changes.
- */
-function separate(L,s,aspect,time,cfg,coverage){
- const strength=cfg.separationStrength,gl=clamp((L.g-cfg.layerDelay*s.order)/Math.max(.05,1-cfg.layerDelay*s.order)),E=ease(gl);
- const narrow=mix(.7,1,clamp((aspect-.5)/1.1)),hx=cfg.horizontalMovement*narrow,vy=cfg.verticalMovement;
- // Spread direction tilts the whole fan: negative towards the upper left, positive towards the upper right.
- const dir=(s.angle-cfg.spreadDirection*35)*DEG;
- const lift=vy*s.lift*.22*strength*ease(coverage)*E,organic=cfg.organicVariation*strength,turn=cfg.layerRotation*strength;
- for(let i=0;i<=S;i++){
-  const t=L.t[i],nx=L.nx[i],ny=L.ny[i];
-  // Each point starts moving a little later than the one before it: the layer peels from its leading end.
-  const e=ease((gl-PEEL*(s.lead?1-t:t))/(1-PEEL)),a=dir+s.arc*cfg.curvature*e,travel=TRAVEL*strength*s.speed*e,arch=Math.sin(Math.PI*t);
-  const wobble=organic*e*(.030*Math.sin(TAU*1.3*t+s.phase)+.018*Math.sin(TAU*2.4*t+1.7*s.phase)+.012*Math.sin(TAU*1.7*t+time*.45+s.phase));
-  const bow=cfg.curvature*s.bend*strength*E*arch+wobble;
-  sep.x[i]=L.x[i]+Math.cos(a)*travel*hx+nx*bow;
-  sep.y[i]=L.y[i]+Math.sin(a)*travel*vy+lift+ny*bow;
-  sep.z[i]=L.z[i]+organic*.018*e*Math.sin(TAU*.8*t+s.phase);
-  sep.twist[i]=L.twist[i]+turn*s.rotate*2.8*e*arch+organic*.25*e*Math.sin(TAU*t+s.phase);
- }
- // In-plane rotation around a point of the moved layer.
- const R=turn*s.rotate*E;
- if(R!==0){
-  const c=Math.cos(R),sn=Math.sin(R),k=Math.round(s.pivot*S),px=sep.x[k],py=sep.y[k];
-  for(let i=0;i<=S;i++){const dx=sep.x[i]-px,dy=sep.y[i]-py;sep.x[i]=px+dx*c-dy*sn;sep.y[i]=py+dx*sn+dy*c;}
- }
- // Normals follow the bent centreline: turn the shared normal by the change in the row-to-row direction.
- for(let i=0;i<=S;i++){
-  const i0=i===0?0:i-1,i1=i===S?S:i+1;
-  // Weighted towards 0 as the direction approaches a reversal, where ±π would flip from frame to frame.
-  const d=wrap(Math.atan2(sep.y[i1]-sep.y[i0],sep.x[i1]-sep.x[i0])-Math.atan2(L.y[i1]-L.y[i0],L.x[i1]-L.x[i0])),w=.5+.5*Math.cos(d);
-  bendTurn[i]=d*w*w;
- }
- // Spread that turn along the ribbon (two box passes ≈ a triangle filter). Where peeling tightens a bend,
- // the cross-sections then turn gradually and do not cross each other on the inside of the bend.
- smooth(bendTurn,TURN_RADIUS);smooth(bendTurn,TURN_RADIUS);
- for(let i=0;i<=S;i++){const c=Math.cos(bendTurn[i]),sn=Math.sin(bendTurn[i]);sep.nx[i]=L.nx[i]*c-L.ny[i]*sn;sep.ny[i]=L.nx[i]*sn+L.ny[i]*c;}
- // How fast the normal turns per unit length (signed curvature). Used to keep offsets on the inside of a
- // bend from crossing over each other. Each row takes the strongest bend of itself and its neighbours,
- // because curvature can change several-fold from one row to the next in the tightest turns. Left and
- // right bends are kept apart, so the estimate stays continuous when the bend changes direction.
- for(let i=0;i<=S;i++){
-  const i0=i===0?0:i-1,i1=i===S?S:i+1,tx=sep.x[i1]-sep.x[i0],ty=sep.y[i1]-sep.y[i0],l2=tx*tx+ty*ty;
-  bendK[i]=l2>1e-14?-((sep.nx[i1]-sep.nx[i0])*tx+(sep.ny[i1]-sep.ny[i0])*ty)/l2:0;
- }
- for(let i=0;i<=S;i++){let hi=0,lo=0;for(let n=i-2;n<=i+2;n++){const v=bendK[clamp(n,0,S)];if(v>hi)hi=v;if(v<lo)lo=v;}sep.kPos[i]=hi;sep.kNeg[i]=lo;}
- // The fold limiter is only used where the resting ribbon is itself fold-free (wide stages). On narrow
- // stages the original already folds in its top bend, and limiting there would make the bend jumpy.
- return {unfold:E*Math.min(1,strength)*clamp((aspect-1.2)/.15),depth:1+.6*strength*E};
-}
-/**
- * Mesh for one layer. Pass `out` (LAYER_FLOATS long) to write into an existing buffer;
- * the renderer reuses its buffers so no garbage is produced per frame.
- * `coverage` is how much of the stage the incoming section covers (0–1); by default it is derived from p.
- */
-function geometry(layer,aspect,time,intro,p,ptr,cfg,out,coverage=coverageFromProgress(p,cfg)){
- const L=centreline(aspect,time,intro,p,ptr,cfg),T=layer.core?SECTION.core:SECTION.blade,phase=layer.phase;
- const {unfold,depth}=separate(L,layer.sep,aspect,time,cfg,coverage);
- const arr=out??new Float32Array(LAYER_FLOATS);
- const foldBase=layer.core?.018:.026,twistAmp=layer.core?.10:.17;
- for(let i=0;i<=S;i++){
-  const t=L.t[i],w=L.w[i],tip=L.tip[i],nx=sep.nx[i],ny=sep.ny[i],ct=Math.cos(sep.twist[i]),st=Math.sin(sep.twist[i]);
-  const sinP=Math.sin(t*TAU+phase),a1=t*TAU*1.5+phase,sinA1=Math.sin(a1),cosA1=Math.cos(a1);
-  let width=w*layer.w*(1+.15*sinP+.08*Math.sin(t*TAU*2+phase*1.2));
-  let thick=layer.d*(1+.24*Math.cos(t*TAU+phase));
-  let fan=layer.offset*w*(.83+.23*Math.sin(t*TAU+phase*.7));
-  width*=tip;thick*=tip;fan*=tip;
-  const stack=layer.z*tip*depth;
-  const localTwist=twistAmp*Math.sin(t*TAU*2+phase),cl=Math.cos(localTwist),sl=Math.sin(localTwist);
-  // Glass blade with broad faces, round polished rims and a non-planar folded cross section.
-  const fold=foldBase*tip,cx=sep.x[i],cy=sep.y[i],cz=sep.z[i],kPos=sep.kPos[i],kNeg=sep.kNeg[i],row=i*(K+1);
-  for(let j=0;j<=K;j++){
-   const q=T.q[j],r=T.r[j],u=width*q;
-   // sin(q*3.7 + a) expanded with the angle-addition identity: no trig per vertex.
-   const v=thick*r+fold*(T.q57[j]*sinP+.44*(T.s37[j]*cosA1+T.c37[j]*sinA1)*T.half[j]);
-   const lU=u*cl-v*sl+fan,lV=u*sl+v*cl+stack;
-   let offset=lU*ct-lV*st;const z=lU*st+lV*ct;
-   // A point offset by o along the normal of a curve with curvature k folds back when k*o > 1. While the
-   // layer separates, compress offsets beyond FOLD_SOFT smoothly towards FOLD_MAX. Faded in with the
-   // layer's progress, so the resting hero is exactly the original shape.
-   const k=offset>0?kPos:kNeg,bendIn=k*offset;
-   if(unfold>0&&bendIn>FOLD_SOFT)offset+=unfold*((FOLD_SOFT+(FOLD_MAX-FOLD_SOFT)*Math.tanh((bendIn-FOLD_SOFT)/(FOLD_MAX-FOLD_SOFT)))/k-offset);
-   const at=(row+j)*6;arr[at]=cx+nx*offset;arr[at+1]=cy+ny*offset;arr[at+2]=cz+z;
+  // src/components/glass-arc/config.js
+  var DEFAULT_CONFIG = Object.freeze({
+    blueStrength: 1.18,
+    goldStrength: 1.2,
+    punch: 1.12,
+    chromeStrength: 1,
+    gloss: 1.08,
+    glassClarity: 1,
+    dispersion: 3e-3,
+    ribbonWidth: 1,
+    mouseStrength: 1,
+    mouseRadius: 0.212,
+    idleAmount: 1,
+    idleSpeed: 1,
+    introDuration: 1.65,
+    scrollLength: 115,
+    separationStrength: 1,
+    spreadDirection: 0,
+    layerDelay: 0.2,
+    verticalMovement: 1,
+    horizontalMovement: 1,
+    layerRotation: 1,
+    curvature: 1,
+    organicVariation: 1,
+    separationStart: 0.02,
+    separationEnd: 0.8,
+    separationMouse: 0.15,
+    scrollSmoothing: 14,
+    maxPixelRatio: 2,
+    adaptiveResolution: 1,
+    msaaSamples: 0,
+    supersampling: 1,
+    resampleFilter: 1,
+    backFilter: 1,
+    specularAA: 1,
+    fxaa: 0
+  });
+  var CONTROLS = [
+    { key: "blueStrength", label: "Bl\xE5toner", min: 0, max: 2.5, step: 0.01, group: "Materiale" },
+    { key: "goldStrength", label: "Gull / champagne", min: 0, max: 2.5, step: 0.05, group: "Materiale" },
+    { key: "punch", label: "Kontrast / punch", min: 0.65, max: 1.65, step: 0.01, group: "Materiale" },
+    { key: "chromeStrength", label: "Krom", min: 0, max: 2.5, step: 0.05, group: "Materiale" },
+    { key: "gloss", label: "Refleksjonslys", min: 0.45, max: 1.8, step: 0.01, group: "Materiale" },
+    { key: "glassClarity", label: "Klarhet", min: 0.3, max: 1.8, step: 0.05, group: "Materiale" },
+    { key: "dispersion", label: "Fargebrytning", min: 0, max: 0.018, step: 1e-3, group: "Materiale" },
+    { key: "ribbonWidth", label: "B\xE5ndbredde", min: 0.65, max: 1.2, step: 0.05, group: "Form og mus" },
+    { key: "mouseStrength", label: "Musestyrke", min: 0, max: 1.6, step: 0.05, group: "Form og mus" },
+    { key: "mouseRadius", label: "Museradius", min: 0.08, max: 0.4, step: 1e-3, group: "Form og mus" },
+    { key: "idleAmount", label: "Idle-bevegelse", min: 0, max: 2, step: 0.05, group: "Animasjon" },
+    { key: "idleSpeed", label: "Idle-hastighet", min: 0, max: 2, step: 0.05, group: "Animasjon" },
+    { key: "introDuration", label: "Intro (sek)", min: 0.4, max: 3, step: 0.05, group: "Animasjon" },
+    { key: "scrollLength", label: "Scroll (vh)", min: 100, max: 160, step: 1, group: "Animasjon" },
+    { key: "separationStrength", label: "Separasjonsstyrke", min: 0, max: 2, step: 0.05, group: "Separasjon" },
+    { key: "spreadDirection", label: "Spredningsretning", min: -1, max: 1, step: 0.05, group: "Separasjon" },
+    { key: "layerDelay", label: "Forsinkelse per lag", min: 0, max: 0.6, step: 0.01, group: "Separasjon" },
+    { key: "verticalMovement", label: "Vertikal bevegelse", min: 0, max: 2, step: 0.05, group: "Separasjon" },
+    { key: "horizontalMovement", label: "Horisontal bevegelse", min: 0, max: 2, step: 0.05, group: "Separasjon" },
+    { key: "layerRotation", label: "Lagrotasjon", min: 0, max: 2, step: 0.05, group: "Separasjon" },
+    { key: "curvature", label: "Krumning", min: 0, max: 2, step: 0.05, group: "Separasjon" },
+    { key: "organicVariation", label: "Organisk variasjon", min: 0, max: 2, step: 0.05, group: "Separasjon" },
+    { key: "separationStart", label: "Separasjon start", min: 0, max: 0.6, step: 0.01, group: "Separasjon" },
+    { key: "separationEnd", label: "Separasjon slutt", min: 0.3, max: 1.4, step: 0.01, group: "Separasjon" },
+    { key: "separationMouse", label: "Mus under separasjon", min: 0, max: 1, step: 0.05, group: "Separasjon" },
+    { key: "msaaSamples", label: "MSAA (samples)", min: 0, max: 8, step: 2, group: "Kantutjevning" },
+    { key: "supersampling", label: "Supersampling", min: 1, max: 2.5, step: 0.25, group: "Kantutjevning" },
+    { key: "specularAA", label: "Spekul\xE6r AA", min: 0, max: 2, step: 0.05, group: "Kantutjevning" },
+    { key: "backFilter", label: "Filtrert bakside", min: 0, max: 1, step: 1, toggle: true, group: "Kantutjevning" },
+    { key: "resampleFilter", label: "Mitchell-skalering", min: 0, max: 1, step: 1, toggle: true, group: "Kantutjevning" },
+    { key: "fxaa", label: "FXAA", min: 0, max: 1, step: 1, toggle: true, group: "Kantutjevning" },
+    { key: "scrollSmoothing", label: "Scroll-utjevning", min: 0, max: 30, step: 1, group: "Ytelse" },
+    { key: "maxPixelRatio", label: "Render-DPR", min: 0.75, max: 2, step: 0.05, group: "Ytelse" },
+    { key: "adaptiveResolution", label: "Adaptiv oppl\xF8sning", min: 0, max: 1, step: 1, toggle: true, group: "Ytelse" }
+  ];
+  function normalizeConfig(input = {}) {
+    const result = { ...DEFAULT_CONFIG };
+    for (const { key, min, max } of CONTROLS) {
+      const value = input[key];
+      if (typeof value === "number" && Number.isFinite(value)) result[key] = Math.max(min, Math.min(max, value));
+    }
+    return result;
   }
- }
- // Normals from true surface derivatives, including the folds and twist.
- for(let i=0;i<=S;i++){
-  const im=i===0?0:i-1,ip=i===S?S:i+1;
-  for(let j=0;j<=K;j++){
-   const jm=(j+K-1)%K,jp=(j+1)%K,ia=(im*(K+1)+j)*6,ib=(ip*(K+1)+j)*6,ja=(i*(K+1)+jm)*6,jb=(i*(K+1)+jp)*6,at=(i*(K+1)+j)*6;
-   const ax=arr[ib]-arr[ia],ay=arr[ib+1]-arr[ia+1],az=arr[ib+2]-arr[ia+2],bx=arr[jb]-arr[ja],by=arr[jb+1]-arr[ja+1],bz=arr[jb+2]-arr[ja+2];
-   const x=by*az-bz*ay,y=bz*ax-bx*az,z=bx*ay-by*ax,l=Math.sqrt(x*x+y*y+z*z)||1;arr[at+3]=x/l;arr[at+4]=y/l;arr[at+5]=z/l;
+  var clamp01 = (x) => Math.max(0, Math.min(1, x));
+  function scrollMetrics(stageHeight, config) {
+    const travel = stageHeight * config.scrollLength / 100;
+    const coverStart = travel - stageHeight;
+    return { travel, coverStart, coverStartProgress: coverStart / travel };
   }
- }
- return {vertices:arr,indices:INDICES};
-}
+  function coverageFromProgress(p, config) {
+    const length = config.scrollLength / 100;
+    return clamp01(1 + (p - 1) * length);
+  }
 
-return {S,INDICES,LAYERS,LAYER_FLOATS,separationProgress,curve,geometry};
-})();
-modules.composition=(()=>{
-// Content-aware parallax choreography. Coordinates are stage heights except x (viewport widths).
-const PAGE_STYLE='parallax';
-const STORY_TAU=Math.PI*2;
-const poseClamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
-const poseEase=x=>{x=poseClamp(x);return x*x*(3-2*x);};
-const poseMix=(a,b,t)=>a+(b-a)*t;
-const DEFAULT_ANCHORS=[0,1.40,2.45,3.50,4.50];
-// x, y, rotation, length, vertical shape, bow, opening, fan.
-// The arc follows the negative space around each chapter rather than oscillating behind it.
-// Width/size is deliberately not monotonically decreasing.
-const POSES=[
- [0,0,0,1,1,0,0,0],                 // original hero
- [0,-.27,.025,1.02,.50,.045,.087,.030], // projects: broad sweep below cards
- [-.32,.015,1.15,.77,.86,-.035,.023,.020], // about: tall arc left of copy
- [.33,.015,1.13,.82,1.07,.072,.065,-.028], // playground: arc opens on right
- [.015,-.34,-.035,1.09,.55,.04,.016,.010]  // contact: low, broad, partly gathered
-];
-/** Actual section centres, expressed as scroll coordinates, with the last pose reachable
- * before the sticky stage begins leaving the document. */
-function storyAnchors(bounds,travel){
- if(bounds.length!==4||!Number.isFinite(travel)||travel<=0)return DEFAULT_ANCHORS.slice();
- const gap=Math.min(.24,travel/5),a=[0];
- for(let i=0;i<4;i++){
-  const [start,end]=bounds[i];
-  const target=(start+end)/2-.5;
-  a.push(poseClamp(target,a[i]+gap,travel-(3-i)*gap));
- }
- return a;
-}
-function makeStory(scroll,hover=0,pointer=null,anchors=DEFAULT_ANCHORS){
- const s=Math.max(0,scroll);
- let j=1;while(j<POSES.length-1&&s>anchors[j])j++;
- const a=POSES[j-1],b=POSES[j],u=poseClamp((s-anchors[j-1])/Math.max(.001,anchors[j]-anchors[j-1])),e=poseEase(u);
- const v=k=>poseMix(a[k],b[k],e);
- // An extra peel during transitions, strongest between the two side compositions.
- const pulse=Math.sin(Math.PI*u)**2;
- const opening=v(6)+pulse*[0,.030,.020,.036,.022][j];
- const pointing=pointer&&pointer.force>0,hoverWeight=hover*poseEase(s/.6);
- return {scroll:s,chapter:j-1+e,segment:j,u,angle:v(2),x:v(0),y:v(1),scale:v(3),scaleY:v(4),bow:v(5),open:opening,fan:v(7),
-  flow:s*1.2,hoverX:pointing?.018*Math.tanh(pointer.x)*hoverWeight:0,hoverY:pointing?.018*Math.tanh(pointer.y)*hoverWeight:0};
-}
-/** Invertible local affine/shear followed by common rotation. Transform normals using J^-T.
- * The split travels along the local ribbon normal, so side compositions do not become five
- * horizontal strips. Every layer shares the same destination and remains a continuous mesh. */
-function transformStoryLayer(vertices,index,aspect,pose,cfg){
- if(!pose||pose.scroll===0)return vertices;
- const desktop=poseEase((aspect-.65)/.95),side=index-2;
- const strength=Math.min(1.5,Math.max(0,cfg.separationStrength));
- const open=pose.open*strength*(.63+.37*desktop);
- const lead=1+[.10,-.06,0,-.09,.14][index]*Math.min(2,cfg.layerDelay/.2);
- const fan=side*pose.fan*strength*Math.min(1.5,cfg.layerRotation);
- // On narrow layouts keep more of the ribbon visible rather than rotating it off the page.
- const turn=pose.angle*(.58+.42*desktop)+fan,cs=Math.cos(turn),sn=Math.sin(turn);
- const scaleX=poseMix(1,pose.scale,.72+.28*desktop),scaleY=poseMix(1,pose.scaleY,.72+.28*desktop);
- const dx=pose.x*aspect*(.61+.39*desktop)+pose.hoverX,dy=pose.y*(.80+.20*desktop)+pose.hoverY;
- const span=Math.max(.75,aspect),k=STORY_TAU*.43/span;
- const bow=pose.bow*Math.min(1.5,cfg.curvature),amplitude=side*open*.27*lead;
- const gap=side*open*lead*Math.min(1.4,cfg.verticalMovement);
- const lean=side*open*.12*Math.min(1.5,cfg.horizontalMovement)/span;
- const phase=pose.flow-side*.25;
- for(let i=0;i<vertices.length;i+=6){
-  const ox=vertices[i],oy=vertices[i+1],nx=vertices[i+3],ny=vertices[i+4],nz=vertices[i+5];
-  const x=scaleX*ox;
-  const q=k*x-phase,sin=Math.sin(q),cos=Math.cos(q);
-  const y=scaleY*oy+gap+bow*cos+amplitude*sin+lean*x;
-  const slope=k*(-bow*sin+amplitude*cos)+lean;
-  vertices[i]=cs*x-sn*y+dx;vertices[i+1]=sn*x+cs*y+dy;
-  const localY=ny/scaleY,localX=nx/scaleX-slope*localY;
-  const rx=cs*localX-sn*localY,ry=sn*localX+cs*localY;
-  const len=Math.sqrt(rx*rx+ry*ry+nz*nz)||1;
-  vertices[i+3]=rx/len;vertices[i+4]=ry/len;vertices[i+5]=nz/len;
- }
- return vertices;
-}
+  // src/components/glass-arc/geometry.js
+  var S = 224;
+  var K = 64;
+  var TAU = Math.PI * 2;
+  var DEG = Math.PI / 180;
+  var INDICES = new Uint16Array(S * K * 6);
+  for (let i = 0, k = 0; i < S; i++) for (let j = 0; j < K; j++) {
+    const a = i * (K + 1) + j, b = a + K + 1;
+    INDICES.set([a, a + 1, b, a + 1, b + 1, b], k);
+    k += 6;
+  }
+  var LAYERS = [
+    { w: 0.78, d: 0.013, offset: -0.42, z: -0.15, phase: 1.4, sep: { angle: 152, speed: 0.92, arc: 0.5, rotate: -0.2, bend: 0.1, lead: 0, pivot: 0.78, order: 0.25, lift: 0.9, phase: 0.7 } },
+    { w: 0.96, d: 0.017, offset: -0.15, z: -0.084, phase: 0.8, sep: { angle: 124, speed: 0.66, arc: 0.34, rotate: -0.11, bend: -0.07, lead: 0, pivot: 0.7, order: 0.6, lift: 0.7, phase: 2.1 } },
+    { w: 1.08, d: 0.06, offset: 0.02, z: -0.02, phase: 0.2, core: true, sep: { angle: 94, speed: 0.42, arc: -0.18, rotate: 0.05, bend: 0.05, lead: 1, pivot: 0.5, order: 1, lift: 0.5, phase: 3.6 } },
+    { w: 0.94, d: 0.015, offset: 0.2, z: 0.067, phase: 3, sep: { angle: 60, speed: 0.74, arc: -0.38, rotate: 0.12, bend: -0.08, lead: 1, pivot: 0.3, order: 0.45, lift: 0.75, phase: 4.4 } },
+    { w: 0.68, d: 0.012, offset: 0.5, z: 0.13, phase: 4.8, sep: { angle: 34, speed: 0.98, arc: -0.55, rotate: 0.21, bend: 0.11, lead: 1, pivot: 0.22, order: 0, lift: 0.95, phase: 5.5 } }
+  ];
+  var LAYER_FLOATS = (S + 1) * (K + 1) * 6;
+  var clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+  var mix = (a, b, t) => a + (b - a) * t;
+  var ease = (x) => {
+    x = clamp(x);
+    return x * x * (3 - 2 * x);
+  };
+  var TRAVEL = 0.75;
+  var PEEL = 0.35;
+  var FOLD_SOFT = 0.35;
+  var FOLD_MAX = 0.7;
+  function bez(a, b, c, d, t) {
+    let q = 1 - t;
+    return q * q * q * a + 3 * q * q * t * b + 3 * q * t * t * c + t * t * t * d;
+  }
+  var basePoints = [[-0.15, 0.83], [0.04, 0.88], [0.19, 0.8], [0.3, 0.59], [0.42, 0.36], [0.51, 0.075], [0.64, 0.13], [0.8, 0.198], [0.95, 0.31], [1.15, 0.27]];
+  var BX = basePoints.map((p) => p[0]);
+  var BY = basePoints.map((p) => p[1]);
+  function original(t, aspect, time, cfg) {
+    let seg = Math.min(2, Math.floor(t * 3)), k = t * 3 - seg, j = seg * 3;
+    let x = (bez(BX[j], BX[j + 1], BX[j + 2], BX[j + 3], k) - 0.5) * aspect;
+    let y = 0.5 - bez(BY[j], BY[j + 1], BY[j + 2], BY[j + 3], k);
+    const motion = Math.sin(Math.PI * t);
+    y += 0.01 * Math.sin(t * 9 - time * 0.8) * motion * cfg.idleAmount;
+    x += 6e-3 * Math.sin(t * 7 + time * 0.55) * motion * cfg.idleAmount;
+    return [x, y, 0.03 * Math.sin(t * TAU + time * 0.28) * cfg.idleAmount];
+  }
+  function separationProgress(p, cfg) {
+    const start = cfg.separationStart, end = Math.max(start + 0.05, cfg.separationEnd);
+    return clamp((p - start) / (end - start));
+  }
+  function curve(t, aspect, time, ptr, cfg, mouse = 1) {
+    const o = original(t, aspect, time, cfg);
+    let [x, y, z] = o;
+    if (ptr && ptr.force) {
+      const dx = ptr.x - x, dy = ptr.y - y, f = Math.exp(-(dx * dx + dy * dy) / (cfg.mouseRadius * cfg.mouseRadius)) * ptr.force * cfg.mouseStrength * mouse;
+      x += dx * f * 0.48;
+      y += dy * f * 0.48;
+      z += 0.018 * f;
+    }
+    return [x, y, z];
+  }
+  function sectionTable(core) {
+    const T = { q: new Float64Array(K + 1), r: new Float64Array(K + 1), q57: new Float64Array(K + 1), half: new Float64Array(K + 1), s37: new Float64Array(K + 1), c37: new Float64Array(K + 1) };
+    for (let j = 0; j <= K; j++) {
+      const theta = TAU * j / K, co = Math.cos(theta), si = Math.sin(theta);
+      const q = Math.sign(co) * Math.pow(Math.abs(co), core ? 0.88 : 0.72), r = Math.sign(si) * Math.pow(Math.abs(si), core ? 0.93 : 0.76);
+      T.q[j] = q;
+      T.r[j] = r;
+      T.q57[j] = 0.57 * (q * q - 0.3);
+      T.half[j] = Math.sin(Math.PI * (q + 1) * 0.5);
+      T.s37[j] = Math.sin(q * 3.7);
+      T.c37[j] = Math.cos(q * 3.7);
+    }
+    return T;
+  }
+  var SECTION = { core: sectionTable(true), blade: sectionTable(false) };
+  var line = { key: [], t: new Float64Array(S + 1), x: new Float64Array(S + 1), y: new Float64Array(S + 1), z: new Float64Array(S + 1), nx: new Float64Array(S + 1), ny: new Float64Array(S + 1), w: new Float64Array(S + 1), tip: new Float64Array(S + 1), twist: new Float64Array(S + 1), g: 0 };
+  function centreline(aspect, time, intro, p, ptr, cfg) {
+    const key = [aspect, time, intro, p, ptr ? ptr.x : 0, ptr ? ptr.y : 0, ptr ? ptr.force : 0, cfg];
+    if (key.every((v, i) => v === line.key[i])) return line;
+    line.key = key;
+    const g = separationProgress(p, cfg), mouse = mix(1, cfg.separationMouse, ease(g)), lim = Math.max(1e-5, intro);
+    line.g = g;
+    for (let i = 0; i <= S; i++) {
+      const t = i / S * lim, c = curve(t, aspect, time, ptr, cfg, mouse);
+      const a = curve(Math.max(0, t - 8e-4), aspect, time, ptr, cfg, mouse), b = curve(Math.min(1, t + 8e-4), aspect, time, ptr, cfg, mouse);
+      const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.sqrt(dx * dx + dy * dy) || 1;
+      line.t[i] = t;
+      line.x[i] = c[0];
+      line.y[i] = c[1];
+      line.z[i] = c[2];
+      line.nx[i] = -dy / len;
+      line.ny[i] = dx / len;
+      line.w[i] = (0.07 + 0.056 * Math.pow(Math.sin(Math.PI * t), 0.88) + 0.025 * Math.sin(t * TAU * 1.2 + 0.55) + 0.011 * Math.sin(t * TAU * 2.3 + 1.2)) * cfg.ribbonWidth;
+      line.tip[i] = Math.max(8e-4, intro < 0.99999 ? Math.sqrt(clamp((lim - t) / 0.042)) : Math.max(0.012, Math.sqrt(clamp(Math.min(t, 1 - t) / 0.055))));
+      line.twist[i] = 0.53 * Math.sin(t * TAU * 1.25 - 0.5) + 0.32 * Math.sin(t * TAU * 2.1 + 0.8) + 0.09 * Math.sin(t * TAU + time * 0.5) * cfg.idleAmount;
+    }
+    return line;
+  }
+  var sep = { x: new Float64Array(S + 1), y: new Float64Array(S + 1), z: new Float64Array(S + 1), nx: new Float64Array(S + 1), ny: new Float64Array(S + 1), twist: new Float64Array(S + 1), kPos: new Float64Array(S + 1), kNeg: new Float64Array(S + 1) };
+  var wrap = (a) => a - TAU * Math.round(a / TAU);
+  var bendTurn = new Float64Array(S + 1);
+  var bendK = new Float64Array(S + 1);
+  var smoothed = new Float64Array(S + 1);
+  var TURN_RADIUS = 10;
+  function smooth(a, r) {
+    let sum = 0;
+    for (let k = -r; k <= r; k++) sum += a[clamp(k, 0, S)];
+    for (let i = 0; i <= S; i++) {
+      smoothed[i] = sum / (2 * r + 1);
+      sum += a[Math.min(S, i + r + 1)] - a[Math.max(0, i - r)];
+    }
+    a.set(smoothed);
+  }
+  function separate(L, s, aspect, time, cfg, coverage) {
+    const strength = cfg.separationStrength, gl = clamp((L.g - cfg.layerDelay * s.order) / Math.max(0.05, 1 - cfg.layerDelay * s.order)), E = ease(gl);
+    const narrow = mix(0.7, 1, clamp((aspect - 0.5) / 1.1)), hx = cfg.horizontalMovement * narrow, vy = cfg.verticalMovement;
+    const dir = (s.angle - cfg.spreadDirection * 35) * DEG;
+    const lift = vy * s.lift * 0.22 * strength * ease(coverage) * E, organic = cfg.organicVariation * strength, turn = cfg.layerRotation * strength;
+    for (let i = 0; i <= S; i++) {
+      const t = L.t[i], nx = L.nx[i], ny = L.ny[i];
+      const e = ease((gl - PEEL * (s.lead ? 1 - t : t)) / (1 - PEEL)), a = dir + s.arc * cfg.curvature * e, travel = TRAVEL * strength * s.speed * e, arch = Math.sin(Math.PI * t);
+      const wobble = organic * e * (0.03 * Math.sin(TAU * 1.3 * t + s.phase) + 0.018 * Math.sin(TAU * 2.4 * t + 1.7 * s.phase) + 0.012 * Math.sin(TAU * 1.7 * t + time * 0.45 + s.phase));
+      const bow = cfg.curvature * s.bend * strength * E * arch + wobble;
+      sep.x[i] = L.x[i] + Math.cos(a) * travel * hx + nx * bow;
+      sep.y[i] = L.y[i] + Math.sin(a) * travel * vy + lift + ny * bow;
+      sep.z[i] = L.z[i] + organic * 0.018 * e * Math.sin(TAU * 0.8 * t + s.phase);
+      sep.twist[i] = L.twist[i] + turn * s.rotate * 2.8 * e * arch + organic * 0.25 * e * Math.sin(TAU * t + s.phase);
+    }
+    const R = turn * s.rotate * E;
+    if (R !== 0) {
+      const c = Math.cos(R), sn = Math.sin(R), k = Math.round(s.pivot * S), px = sep.x[k], py = sep.y[k];
+      for (let i = 0; i <= S; i++) {
+        const dx = sep.x[i] - px, dy = sep.y[i] - py;
+        sep.x[i] = px + dx * c - dy * sn;
+        sep.y[i] = py + dx * sn + dy * c;
+      }
+    }
+    for (let i = 0; i <= S; i++) {
+      const i0 = i === 0 ? 0 : i - 1, i1 = i === S ? S : i + 1;
+      const d = wrap(Math.atan2(sep.y[i1] - sep.y[i0], sep.x[i1] - sep.x[i0]) - Math.atan2(L.y[i1] - L.y[i0], L.x[i1] - L.x[i0])), w = 0.5 + 0.5 * Math.cos(d);
+      bendTurn[i] = d * w * w;
+    }
+    smooth(bendTurn, TURN_RADIUS);
+    smooth(bendTurn, TURN_RADIUS);
+    for (let i = 0; i <= S; i++) {
+      const c = Math.cos(bendTurn[i]), sn = Math.sin(bendTurn[i]);
+      sep.nx[i] = L.nx[i] * c - L.ny[i] * sn;
+      sep.ny[i] = L.nx[i] * sn + L.ny[i] * c;
+    }
+    for (let i = 0; i <= S; i++) {
+      const i0 = i === 0 ? 0 : i - 1, i1 = i === S ? S : i + 1, tx = sep.x[i1] - sep.x[i0], ty = sep.y[i1] - sep.y[i0], l2 = tx * tx + ty * ty;
+      bendK[i] = l2 > 1e-14 ? -((sep.nx[i1] - sep.nx[i0]) * tx + (sep.ny[i1] - sep.ny[i0]) * ty) / l2 : 0;
+    }
+    for (let i = 0; i <= S; i++) {
+      let hi = 0, lo = 0;
+      for (let n = i - 2; n <= i + 2; n++) {
+        const v = bendK[clamp(n, 0, S)];
+        if (v > hi) hi = v;
+        if (v < lo) lo = v;
+      }
+      sep.kPos[i] = hi;
+      sep.kNeg[i] = lo;
+    }
+    return { unfold: E * Math.min(1, strength) * clamp((aspect - 1.2) / 0.15), depth: 1 + 0.6 * strength * E };
+  }
+  function geometry(layer, aspect, time, intro, p, ptr, cfg, out, coverage = coverageFromProgress(p, cfg)) {
+    const L = centreline(aspect, time, intro, p, ptr, cfg), T = layer.core ? SECTION.core : SECTION.blade, phase = layer.phase;
+    const { unfold, depth } = separate(L, layer.sep, aspect, time, cfg, coverage);
+    const arr = out ?? new Float32Array(LAYER_FLOATS);
+    const foldBase = layer.core ? 0.018 : 0.026, twistAmp = layer.core ? 0.1 : 0.17;
+    for (let i = 0; i <= S; i++) {
+      const t = L.t[i], w = L.w[i], tip = L.tip[i], nx = sep.nx[i], ny = sep.ny[i], ct = Math.cos(sep.twist[i]), st = Math.sin(sep.twist[i]);
+      const sinP = Math.sin(t * TAU + phase), a1 = t * TAU * 1.5 + phase, sinA1 = Math.sin(a1), cosA1 = Math.cos(a1);
+      let width = w * layer.w * (1 + 0.15 * sinP + 0.08 * Math.sin(t * TAU * 2 + phase * 1.2));
+      let thick = layer.d * (1 + 0.24 * Math.cos(t * TAU + phase));
+      let fan = layer.offset * w * (0.83 + 0.23 * Math.sin(t * TAU + phase * 0.7));
+      width *= tip;
+      thick *= tip;
+      fan *= tip;
+      const stack = layer.z * tip * depth;
+      const localTwist = twistAmp * Math.sin(t * TAU * 2 + phase), cl = Math.cos(localTwist), sl = Math.sin(localTwist);
+      const fold = foldBase * tip, cx = sep.x[i], cy = sep.y[i], cz = sep.z[i], kPos = sep.kPos[i], kNeg = sep.kNeg[i], row = i * (K + 1);
+      for (let j = 0; j <= K; j++) {
+        const q = T.q[j], r = T.r[j], u = width * q;
+        const v = thick * r + fold * (T.q57[j] * sinP + 0.44 * (T.s37[j] * cosA1 + T.c37[j] * sinA1) * T.half[j]);
+        const lU = u * cl - v * sl + fan, lV = u * sl + v * cl + stack;
+        let offset = lU * ct - lV * st;
+        const z = lU * st + lV * ct;
+        const k = offset > 0 ? kPos : kNeg, bendIn = k * offset;
+        if (unfold > 0 && bendIn > FOLD_SOFT) offset += unfold * ((FOLD_SOFT + (FOLD_MAX - FOLD_SOFT) * Math.tanh((bendIn - FOLD_SOFT) / (FOLD_MAX - FOLD_SOFT))) / k - offset);
+        const at = (row + j) * 6;
+        arr[at] = cx + nx * offset;
+        arr[at + 1] = cy + ny * offset;
+        arr[at + 2] = cz + z;
+      }
+    }
+    for (let i = 0; i <= S; i++) {
+      const im = i === 0 ? 0 : i - 1, ip = i === S ? S : i + 1;
+      for (let j = 0; j <= K; j++) {
+        const jm = (j + K - 1) % K, jp = (j + 1) % K, ia = (im * (K + 1) + j) * 6, ib = (ip * (K + 1) + j) * 6, ja = (i * (K + 1) + jm) * 6, jb = (i * (K + 1) + jp) * 6, at = (i * (K + 1) + j) * 6;
+        const ax = arr[ib] - arr[ia], ay = arr[ib + 1] - arr[ia + 1], az = arr[ib + 2] - arr[ia + 2], bx = arr[jb] - arr[ja], by = arr[jb + 1] - arr[ja + 1], bz = arr[jb + 2] - arr[ja + 2];
+        const x = by * az - bz * ay, y = bz * ax - bx * az, z = bx * ay - by * ax, l = Math.sqrt(x * x + y * y + z * z) || 1;
+        arr[at + 3] = x / l;
+        arr[at + 4] = y / l;
+        arr[at + 5] = z / l;
+      }
+    }
+    return { vertices: arr, indices: INDICES };
+  }
 
-return {PAGE_STYLE,DEFAULT_ANCHORS,storyAnchors,makeStory,transformStoryLayer};
-})();
-modules.shaders=(()=>{
-const fullVS=`#version 300 es
+  // src/components/glass-arc/shaders.js
+  var fullVS = `#version 300 es
 precision highp float;
 out vec2 uv;
 void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));uv=p;gl_Position=vec4(p*2.-1.,0.,1.);}`;
-const meshVS=`#version 300 es
+  var meshVS = `#version 300 es
 precision highp float;
 layout(location=0)in vec3 position;layout(location=1)in vec3 normal;
 uniform float aspect;out vec3 P;out vec3 N;
 invariant gl_Position;
 void main(){P=position;N=normal;gl_Position=vec4(2.*position.x/aspect,2.*position.y,-position.z,1.);}`;
-const depthFS=`#version 300 es
+  var depthFS = `#version 300 es
 precision highp float;
 out vec4 frag;
 void main(){frag=vec4(0.);}`;
-const backFS=`#version 300 es
+  var backFS = `#version 300 es
 precision highp float;
 in vec3 P;in vec3 N;layout(location=0)out vec4 normalCoverage;layout(location=1)out vec4 depth;
 void main(){normalCoverage=vec4(normalize(N)*.5+.5,1.);depth=vec4(P.z*.5+.5);}`;
-const backgroundFS=`#version 300 es
+  var backgroundFS = `#version 300 es
 precision highp float;
 in vec2 uv;out vec4 frag;
 void main(){vec3 a=vec3(1.85,2.08,2.32),b=vec3(1.34,1.64,1.95),c=vec3(1.86,1.77,1.91);vec3 col=mix(a,b,smoothstep(0.,1.,uv.x*.55+(1.-uv.y)*.45));col=mix(col,c,pow(uv.x,3.)*.65);frag=vec4(col,1.);}`;
-const finalFS=`#version 300 es
+  var finalFS = `#version 300 es
 precision highp float;
 in vec2 uv;out vec4 frag;uniform sampler2D scene;
 void main(){vec3 c=max(vec3(0.),texture(scene,uv).rgb);c=1.-exp(-c*1.12);c=pow(c,vec3(1./2.2));frag=vec4(c,1.);}`;
-const frontFS=`#version 300 es
+  var frontFS = `#version 300 es
 precision highp float;
 in vec3 P;in vec3 N;out vec4 frag;
 uniform sampler2D scene;uniform sampler2D back;uniform sampler2D backDepth;uniform vec2 resolution;uniform float aspect,ior,thickness,lightMode,layerId,fade,dispersion,materialMode;
@@ -619,17 +602,11 @@ void main(){
  color=pow(max(color,vec3(.0001)),vec3(punch));
  frag=vec4(mix(underlying,max(color,vec3(0.)),fade),1.);
 }`;
-
-const copyFS=`#version 300 es
+  var copyFS = `#version 300 es
 precision highp float;
 in vec2 uv;out vec4 frag;uniform sampler2D scene;
 void main(){frag=texture(scene,uv);}`;
-/**
- * Separable Mitchell-Netravali (B=C=1/3) resampler. Pass 1 (axis 0) tonemaps every tap before filtering, so
- * bright HDR highlights cannot dominate an edge; pass 2 (axis 1) filters vertically and applies gamma.
- * scale = source/destination size along the axis: >1 supersampled downsampling, <1 upsampling.
- */
-const resampleFS=`#version 300 es
+  var resampleFS = `#version 300 es
 precision highp float;
 uniform sampler2D src;uniform vec2 srcSize;uniform float scale;uniform int axis,tonemap,gammaOut;out vec4 frag;
 float mitchell(float x){x=abs(x);float x2=x*x,x3=x2*x;if(x<1.)return (7.*x3-12.*x2+16./3.)/6.;if(x<2.)return (-7./3.*x3+12.*x2-20.*x+32./3.)/6.;return 0.;}
@@ -646,8 +623,7 @@ void main(){
  if(gammaOut==1)c=pow(c,vec3(1./2.2));
  frag=vec4(c,1.);
 }`;
-/** FXAA (Lottes), on the tonemapped gamma-space image. Low-contrast areas are left untouched. */
-const fxaaFS=`#version 300 es
+  var fxaaFS = `#version 300 es
 precision highp float;
 uniform sampler2D src;uniform vec2 resolution;out vec4 frag;
 void main(){
@@ -664,399 +640,915 @@ void main(){
  float lB=dot(b,L);frag=vec4((lB<lMin||lB>lMax)?a:b,1.);
 }`;
 
-return {fullVS,meshVS,depthFS,backFS,backgroundFS,finalFS,frontFS,copyFS,resampleFS,fxaaFS};
+  // src/components/glass-arc/composition.js
+  var PAGE_STYLE = "parallax";
+  var STORY_TAU = Math.PI * 2;
+  var poseClamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+  var poseEase = (x) => {
+    x = poseClamp(x);
+    return x * x * (3 - 2 * x);
+  };
+  var poseMix = (a, b, t) => a + (b - a) * t;
+  var DEFAULT_ANCHORS = [0, 1.4, 2.45, 3.5, 4.5];
+  var POSES = [
+    [0, 0, 0, 1, 1, 0, 0, 0],
+    // original hero
+    [0, -0.27, 0.025, 1.02, 0.5, 0.045, 0.087, 0.03],
+    // projects: broad sweep below cards
+    [-0.32, 0.015, 1.15, 0.77, 0.86, -0.035, 0.023, 0.02],
+    // about: tall arc left of copy
+    [0.33, 0.015, 1.13, 0.82, 1.07, 0.072, 0.065, -0.028],
+    // playground: arc opens on right
+    [0.015, -0.34, -0.035, 1.09, 0.55, 0.04, 0.016, 0.01]
+    // contact: low, broad, partly gathered
+  ];
+  function storyAnchors(bounds, travel) {
+    if (bounds.length !== 4 || !Number.isFinite(travel) || travel <= 0) return DEFAULT_ANCHORS.slice();
+    const gap = Math.min(0.24, travel / 5), a = [0];
+    for (let i = 0; i < 4; i++) {
+      const [start, end] = bounds[i];
+      const target = (start + end) / 2 - 0.5;
+      a.push(poseClamp(target, a[i] + gap, travel - (3 - i) * gap));
+    }
+    return a;
+  }
+  function makeStory(scroll, hover = 0, pointer = null, anchors = DEFAULT_ANCHORS) {
+    const s = Math.max(0, scroll);
+    let j = 1;
+    while (j < POSES.length - 1 && s > anchors[j]) j++;
+    const a = POSES[j - 1], b = POSES[j], u = poseClamp((s - anchors[j - 1]) / Math.max(1e-3, anchors[j] - anchors[j - 1])), e = poseEase(u);
+    const v = (k) => poseMix(a[k], b[k], e);
+    const pulse = Math.sin(Math.PI * u) ** 2;
+    const opening = v(6) + pulse * [0, 0.03, 0.02, 0.036, 0.022][j];
+    const pointing = pointer && pointer.force > 0, hoverWeight = hover * poseEase(s / 0.6);
+    return {
+      scroll: s,
+      chapter: j - 1 + e,
+      segment: j,
+      u,
+      angle: v(2),
+      x: v(0),
+      y: v(1),
+      scale: v(3),
+      scaleY: v(4),
+      bow: v(5),
+      open: opening,
+      fan: v(7),
+      from: a,
+      to: b,
+      peel: pulse,
+      flow: s * 2.4,
+      hoverX: pointing ? 0.018 * Math.tanh(pointer.x) * hoverWeight : 0,
+      hoverY: pointing ? 0.018 * Math.tanh(pointer.y) * hoverWeight : 0
+    };
+  }
+  function transformStoryLayer(vertices, index, aspect, pose, cfg) {
+    if (!pose || pose.scroll === 0) return vertices;
+    const desktop = poseEase((aspect - 0.65) / 0.95), side = index - 2;
+    const strength = Math.min(1.5, Math.max(0, cfg.separationStrength));
+    const open = pose.open * strength * (0.63 + 0.37 * desktop);
+    const lead = 1 + [0.1, -0.06, 0, -0.09, 0.14][index] * Math.min(2, cfg.layerDelay / 0.2);
+    const fan = side * pose.fan * strength * Math.min(1.5, cfg.layerRotation);
+    const turn = pose.angle * (0.58 + 0.42 * desktop) + fan, cs = Math.cos(turn), sn = Math.sin(turn);
+    const responsive = 0.72 + 0.28 * desktop, scaleX = poseMix(1, pose.scale, responsive);
+    const dx = pose.x * aspect * (0.61 + 0.39 * desktop) + pose.hoverX, dy = pose.y * (0.8 + 0.2 * desktop) + pose.hoverY;
+    const span = Math.max(0.75, aspect), k = STORY_TAU * 0.72 / span;
+    const curvature = Math.min(1.5, cfg.curvature);
+    const bow = pose.bow * curvature, amplitude = side * open * 0.27 * lead;
+    const ripple = (0.075 * pose.peel + 0.025 * poseEase(pose.scroll / 0.8)) * curvature * (0.75 + 0.25 * desktop);
+    const sweep = Math.sin(Math.PI * pose.u), lag = 0.24 * Math.min(2, cfg.layerDelay / 0.2);
+    const gapFactor = side * strength * (0.63 + 0.37 * desktop) * lead * Math.min(1.4, cfg.verticalMovement);
+    const lean = side * open * 0.12 * Math.min(1.5, cfg.horizontalMovement) / span;
+    const phase = pose.flow - side * 0.25;
+    for (let i = 0; i < vertices.length; i += 6) {
+      const ox = vertices[i], oy = vertices[i + 1], nx = vertices[i + 3], ny = vertices[i + 4], nz = vertices[i + 5];
+      const x = scaleX * ox;
+      const along = Math.tanh(2 * x / span), localU = poseClamp(pose.u + sweep * (lag * along + 0.018 * side));
+      const localE = poseEase(localU), dE = 6 * localU * (1 - localU) * sweep * lag * 2 / span * (1 - along * along);
+      const scaleY = poseMix(1, poseMix(pose.from[4], pose.to[4], localE), responsive);
+      const scaleSlope = (pose.to[4] - pose.from[4]) * responsive * dE;
+      const gap = gapFactor * (pose.open + (pose.to[6] - pose.from[6]) * (localE - poseEase(pose.u)));
+      const gapSlope = gapFactor * (pose.to[6] - pose.from[6]) * dE;
+      const q = k * x - phase, sin = Math.sin(q), cos = Math.cos(q);
+      const wavePhase = q - side * 0.35;
+      const y = scaleY * oy + gap + bow * cos + amplitude * sin + lean * x + ripple * Math.sin(wavePhase);
+      const slope = scaleSlope * oy + gapSlope + k * (-bow * sin + amplitude * cos + ripple * Math.cos(wavePhase)) + lean;
+      vertices[i] = cs * x - sn * y + dx;
+      vertices[i + 1] = sn * x + cs * y + dy;
+      const localY = ny / scaleY, localX = nx / scaleX - slope * localY;
+      const rx = cs * localX - sn * localY, ry = sn * localX + cs * localY;
+      const len = Math.sqrt(rx * rx + ry * ry + nz * nz) || 1;
+      vertices[i + 3] = rx / len;
+      vertices[i + 4] = ry / len;
+      vertices[i + 5] = nz / len;
+    }
+    return vertices;
+  }
+
+  // src/components/glass-arc/renderer.js
+  var renderEase = (x) => {
+    x = clamp01(x);
+    return x * x * (3 - 2 * x);
+  };
+  var MAX_INTERNAL_PIXELS = 83e5;
+  var MAX_MSAA_SAMPLES_TOTAL = 21e6;
+  var QUALITY_STEPS = [1, 0.85, 0.72, 0.6, 0.5, 0.42, 0.35];
+  var MIN_ADAPTIVE_RATIO = 0.75;
+  var TARGET_FRAME_MS = 16.7;
+  var SLOW_FRAME_MS = 18;
+  var FAST_FRAME_MS = 17.4;
+  var PERF_WINDOW = 16;
+  var PERF_WARMUP = 8;
+  var STEP_UP_DELAY_MS = 12e3;
+  var PERF_TRIM = 2;
+  var VERTEX_RING = 3;
+  var RESOLUTION_KEYS = ["maxPixelRatio", "supersampling", "msaaSamples", "adaptiveResolution"];
+  function mountGlassArc({ canvas, stage, hero, config: initialConfig, holdIntro = false, onProgress = () => {
+  }, onStatus = () => {
+  }, onStats = () => {
+  } }) {
+    let config = normalizeConfig(initialConfig), disposed = false, introHeld = Boolean(holdIntro), stickyTop = 0, raf = 0, clock = 0, elapsed = 0, playing = true, prev = performance.now(), lastProgress = -1, dirty = true;
+    let shown = -1, lastDrawProgress = -1, drewLastFrame = false;
+    let quality = 0, lastStepDown = -Infinity, configuredRatio = 1;
+    const perf = { warmup: PERF_WARMUP * 2, times: new Float64Array(PERF_WINDOW), frames: 0, fastWindows: 0 };
+    const stats = { fps: 0, lastReport: 0 };
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)"), events = new AbortController(), opts = { signal: events.signal };
+    const pointer = { x: -20, y: -20, force: 0 }, target = { ...pointer };
+    let draw = null, release = () => {
+    }, hasGL = false, describe = () => "";
+    const title = stage.querySelector(".ga-title"), cue = stage.querySelector(".ga-cue");
+    const cover = hero.querySelector(":scope > .ga-cover") ?? hero.parentElement?.querySelector(":scope > .ga-cover") ?? null;
+    const continuous = cover?.parentElement === hero;
+    let hover = 0, hoverTarget = 0, worldScroll = -1, lastWorldScroll = -1, anchors = DEFAULT_ANCHORS, layoutDirty = true;
+    const chapters = continuous ? Array.from(cover.querySelectorAll("[data-ga-chapter]")) : [];
+    const readStickyTop = () => {
+      stickyTop = parseFloat(getComputedStyle(stage).top) || 0;
+    };
+    readStickyTop();
+    const setMode = (mode) => {
+      stage.dataset.gaMode = mode;
+    };
+    const written = /* @__PURE__ */ new Map();
+    const writeVar = (name, value) => {
+      if (written.get(name) !== value) {
+        written.set(name, value);
+        stage.style.setProperty(name, value);
+      }
+    };
+    const setInert = (el, value) => {
+      if (el && el.inert !== value) el.inert = value;
+    };
+    function seek(progress) {
+      const top = hero.getBoundingClientRect().top + window.scrollY - stickyTop;
+      window.scrollTo({ top: top + scrollMetrics(stage.offsetHeight, config).travel * clamp01(progress), behavior: "instant" });
+    }
+    function setConfig(next) {
+      const before = config;
+      config = normalizeConfig(next);
+      if (RESOLUTION_KEYS.some((k) => config[k] !== before[k])) {
+        quality = 0;
+        perf.warmup = PERF_WARMUP * 2;
+        perf.frames = 0;
+        perf.fastWindows = 0;
+      }
+      hero.style.setProperty("--ga-travel", `calc(var(--ga-stage-height) * ${config.scrollLength / 100})`);
+      layoutDirty = true;
+      dirty = true;
+    }
+    setConfig(config);
+    function onPointer(e) {
+      if (e.pointerType === "touch" || e.target.closest?.("[data-ga-controls]")) {
+        target.force = 0;
+        hoverTarget = 0;
+        return;
+      }
+      const r = stage.getBoundingClientRect();
+      target.x = (e.clientX - r.left - r.width * 0.5) / r.height;
+      target.y = (r.height * 0.5 - (e.clientY - r.top)) / r.height;
+      if (!target.force) {
+        pointer.x = target.x;
+        pointer.y = target.y;
+      }
+      target.force = 1;
+      hoverTarget = PAGE_STYLE === "parallax" && Boolean(e.target.closest?.('.ga-project-chapter button[aria-haspopup="dialog"]')) ? 1 : 0;
+      dirty = true;
+    }
+    const stopPointer = () => {
+      target.force = 0;
+      hoverTarget = 0;
+      dirty = true;
+    };
+    const pointerArea = continuous ? hero : stage;
+    pointerArea.addEventListener("pointermove", onPointer, opts);
+    pointerArea.addEventListener("pointerleave", stopPointer, opts);
+    window.addEventListener("blur", stopPointer, opts);
+    reduced.addEventListener("change", () => {
+      dirty = true;
+    }, opts);
+    const observer = new ResizeObserver(() => {
+      readStickyTop();
+      layoutDirty = true;
+      dirty = true;
+    });
+    observer.observe(stage);
+    if (continuous) {
+      observer.observe(hero);
+      for (const el of chapters) observer.observe(el);
+    }
+    function baseRatio(n) {
+      const cw = Math.max(1, canvas.clientWidth), ch = Math.max(1, canvas.clientHeight);
+      const ratio = Math.min(devicePixelRatio || 1, config.maxPixelRatio) * config.supersampling;
+      const budget = Math.min(MAX_INTERNAL_PIXELS, n ? MAX_MSAA_SAMPLES_TOTAL / n : Infinity);
+      return cw * ch * ratio * ratio > budget ? Math.sqrt(budget / (cw * ch)) : ratio;
+    }
+    function lowestStep() {
+      const base = configuredRatio;
+      let last = 0;
+      while (last < QUALITY_STEPS.length - 1 && base * QUALITY_STEPS[last + 1] >= MIN_ADAPTIVE_RATIO) last++;
+      return last;
+    }
+    function trackFrame(ms, now) {
+      if (ms <= 0 || ms > 250) return;
+      stats.fps = stats.fps ? stats.fps * 0.9 + 100 / ms : 1e3 / ms;
+      if (!config.adaptiveResolution) return;
+      if (perf.warmup > 0) {
+        perf.warmup--;
+        return;
+      }
+      perf.times[perf.frames++] = ms;
+      if (perf.frames < PERF_WINDOW) return;
+      perf.frames = 0;
+      perf.times.sort();
+      let sum = 0;
+      for (let k = 0; k < PERF_WINDOW - PERF_TRIM; k++) sum += perf.times[k];
+      const avg = sum / (PERF_WINDOW - PERF_TRIM);
+      const last = lowestStep();
+      if (avg > SLOW_FRAME_MS && quality < last) {
+        const wanted = QUALITY_STEPS[quality] * Math.sqrt(TARGET_FRAME_MS / avg);
+        let next = quality + 1;
+        while (next < last && QUALITY_STEPS[next] > wanted) next++;
+        quality = next;
+        lastStepDown = now;
+        perf.warmup = PERF_WARMUP;
+        perf.fastWindows = 0;
+        dirty = true;
+      } else if (avg < FAST_FRAME_MS && quality > 0 && now - lastStepDown > STEP_UP_DELAY_MS) {
+        if (++perf.fastWindows >= 3) {
+          quality--;
+          perf.warmup = PERF_WARMUP;
+          perf.fastWindows = 0;
+          dirty = true;
+        }
+      } else perf.fastWindows = 0;
+    }
+    try {
+      let removeTarget = function(a) {
+        if (!a) return;
+        gl.deleteFramebuffer(a.f);
+        if (a.t) gl.deleteTexture(a.t);
+        if (a.depthTex) gl.deleteTexture(a.depthTex);
+        for (const rb of a.rbs ?? []) gl.deleteRenderbuffer(rb);
+      }, removeTargets = function() {
+        for (const a of scene) removeTarget(a);
+        removeTarget(msaa);
+        removeTarget(inter);
+        removeTarget(ldr);
+        scene = [];
+        msaa = inter = ldr = null;
+      }, compile = function(type, source) {
+        const sh = gl.createShader(type);
+        gl.shaderSource(sh, source);
+        gl.compileShader(sh);
+        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+          const message = gl.getShaderInfoLog(sh);
+          gl.deleteShader(sh);
+          throw Error(message);
+        }
+        return sh;
+      }, program = function(v, f) {
+        const p = gl.createProgram();
+        resources.programs.push(p);
+        let vs, fs;
+        try {
+          vs = compile(gl.VERTEX_SHADER, v);
+          fs = compile(gl.FRAGMENT_SHADER, f);
+          gl.attachShader(p, vs);
+          gl.attachShader(p, fs);
+          gl.linkProgram(p);
+          if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
+          return p;
+        } finally {
+          if (vs) gl.deleteShader(vs);
+          if (fs) gl.deleteShader(fs);
+        }
+      }, loc = function(p, n) {
+        if (!locations.has(p)) locations.set(p, /* @__PURE__ */ new Map());
+        const m = locations.get(p);
+        if (!m.has(n)) m.set(n, gl.getUniformLocation(p, n));
+        return m.get(n);
+      }, tex = function(p, n, t, slot) {
+        gl.activeTexture(gl.TEXTURE0 + slot);
+        gl.bindTexture(gl.TEXTURE_2D, t);
+        vi(p, n, slot);
+      }, makeTexture = function(w, h, { format = gl.RGBA16F, type = gl.HALF_FLOAT, filter = gl.LINEAR, depth = false } = {}) {
+        const f = gl.createFramebuffer(), t = gl.createTexture(), rbs = [];
+        gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.texImage2D(gl.TEXTURE_2D, 0, format, w, h, 0, gl.RGBA, type, null);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+        if (depth) {
+          const rb = gl.createRenderbuffer();
+          rbs.push(rb);
+          gl.bindRenderbuffer(gl.RENDERBUFFER, rb);
+          gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h);
+          gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rb);
+        }
+        const target2 = { f, t, rbs };
+        if (!complete()) {
+          removeTarget(target2);
+          throw Error("HDR framebuffer er ikke komplett.");
+        }
+        return target2;
+      }, makeBackTarget = function(w, h) {
+        const f = gl.createFramebuffer(), rbs = [], tex2 = (format, type) => {
+          const t2 = gl.createTexture();
+          gl.bindTexture(gl.TEXTURE_2D, t2);
+          gl.texImage2D(gl.TEXTURE_2D, 0, format, w, h, 0, format === gl.R16F ? gl.RED : gl.RGBA, type, null);
+          for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
+          return t2;
+        };
+        const t = tex2(gl.RGBA16F, gl.HALF_FLOAT), depthTex = tex2(gl.R16F, gl.HALF_FLOAT);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, depthTex, 0);
+        gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+        const rb = gl.createRenderbuffer();
+        rbs.push(rb);
+        gl.bindRenderbuffer(gl.RENDERBUFFER, rb);
+        gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h);
+        gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rb);
+        const target2 = { f, t, depthTex, rbs, filter: -1 };
+        if (!complete()) {
+          removeTarget(target2);
+          throw Error("HDR framebuffer er ikke komplett.");
+        }
+        return target2;
+      }, setBackFilter = function(back) {
+        const filter = config.backFilter >= 0.5 ? gl.LINEAR : gl.NEAREST;
+        if (back.filter === filter) return;
+        back.filter = filter;
+        for (const t of [back.t, back.depthTex]) {
+          gl.bindTexture(gl.TEXTURE_2D, t);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
+        }
+      }, makeMultisample = function(w, h, n) {
+        const f = gl.createFramebuffer(), color = gl.createRenderbuffer(), depth = gl.createRenderbuffer();
+        gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+        gl.bindRenderbuffer(gl.RENDERBUFFER, color);
+        gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, gl.RGBA16F, w, h);
+        gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, color);
+        gl.bindRenderbuffer(gl.RENDERBUFFER, depth);
+        gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, gl.DEPTH_COMPONENT24, w, h);
+        gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depth);
+        const target2 = { f, rbs: [color, depth] };
+        if (!complete()) {
+          removeTarget(target2);
+          return null;
+        }
+        return target2;
+      }, pickSamples = function(requested) {
+        if (requested < 2 || msaaFailed || !supportedSamples.length) return 0;
+        return supportedSamples.find((n) => n <= requested) ?? supportedSamples[supportedSamples.length - 1];
+      }, resize = function() {
+        const cw = canvas.clientWidth, ch = canvas.clientHeight, dpr = devicePixelRatio || 1;
+        let ow = Math.max(2, Math.round(cw * dpr)), oh = Math.max(2, Math.round(ch * dpr));
+        if (ow > maxSize || oh > maxSize) {
+          const k = maxSize / Math.max(ow, oh);
+          ow = Math.max(2, Math.round(ow * k));
+          oh = Math.max(2, Math.round(oh * k));
+        }
+        const n = pickSamples(config.msaaSamples);
+        let ratio = configuredRatio = baseRatio(n);
+        capped = ratio < Math.min(dpr, config.maxPixelRatio) * config.supersampling;
+        if (config.adaptiveResolution) ratio *= QUALITY_STEPS[quality];
+        let w = Math.max(2, Math.round(cw * ratio)), h = Math.max(2, Math.round(ch * ratio));
+        if (w > maxSize || h > maxSize) {
+          const k = maxSize / Math.max(w, h);
+          w = Math.max(2, Math.round(w * k));
+          h = Math.max(2, Math.round(h * k));
+          capped = true;
+        }
+        const needInter = (w !== ow || h !== oh) && config.resampleFilter >= 0.5, needLdr = config.fxaa >= 0.5;
+        const key = [w, h, ow, oh, n, needInter, needLdr].join();
+        if (key === layoutKey) return;
+        layoutKey = key;
+        removeTargets();
+        W = w;
+        H = h;
+        OW = canvas.width = ow;
+        OH = canvas.height = oh;
+        scene = [makeTexture(w, h, { depth: !n }), makeTexture(w, h, { depth: !n }), makeBackTarget(w, h)];
+        samples = 0;
+        if (n) {
+          msaa = makeMultisample(w, h, n);
+          if (msaa) samples = n;
+          else {
+            msaaFailed = true;
+            layoutKey = "";
+            resize();
+            return;
+          }
+        }
+        if (needInter) inter = makeTexture(ow, h);
+        if (needLdr) ldr = makeTexture(ow, oh, { format: gl.RGBA8, type: gl.UNSIGNED_BYTE });
+        backDirty = null;
+      }, bindTo = function(f, w, h) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+        gl.viewport(0, 0, w, h);
+      }, fullscreen = function(p, source) {
+        gl.disable(gl.DEPTH_TEST);
+        gl.disable(gl.CULL_FACE);
+        gl.useProgram(p);
+        if (source) tex(p, "scene", source.t, 0);
+        gl.bindVertexArray(quad);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      }, drawMesh = function(p, aspect, face, vao, depthFunc = gl.LESS) {
+        gl.enable(gl.DEPTH_TEST);
+        gl.depthFunc(depthFunc);
+        gl.enable(gl.CULL_FACE);
+        gl.cullFace(face);
+        gl.useProgram(p);
+        vf(p, "aspect", aspect);
+        gl.bindVertexArray(vao);
+        gl.drawElements(gl.TRIANGLES, INDICES.length, gl.UNSIGNED_SHORT, 0);
+      }, blit = function(fromF, toF, r) {
+        gl.bindFramebuffer(gl.READ_FRAMEBUFFER, fromF);
+        gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, toF);
+        scissor(r);
+        gl.blitFramebuffer(r.x0, r.y0, r.x1, r.y1, r.x0, r.y0, r.x1, r.y1, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+        gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
+      }, measureBoxes = function(aspect) {
+        for (let i = 0; i < LAYERS.length; i++) {
+          const v = meshes[i].vertices, b = boxes[i];
+          let lx = Infinity, hx = -Infinity, ly = Infinity, hy = -Infinity;
+          for (let k = 0; k < v.length; k += 6) {
+            const x = v[k], y = v[k + 1];
+            if (x < lx) lx = x;
+            if (x > hx) hx = x;
+            if (y < ly) ly = y;
+            if (y > hy) hy = y;
+          }
+          b.x0 = Math.max(0, Math.floor((lx / aspect + 0.5) * W) - 2);
+          b.x1 = Math.min(W, Math.ceil((hx / aspect + 0.5) * W) + 2);
+          b.y0 = Math.max(0, Math.floor((ly + 0.5) * H) - 2);
+          b.y1 = Math.min(H, Math.ceil((hy + 0.5) * H) + 2);
+          if (b.x1 < b.x0) b.x1 = b.x0;
+          if (b.y1 < b.y0) b.y1 = b.y0;
+        }
+      }, present = function(src) {
+        const ldrOut = config.fxaa >= 0.5 && ldr, out = ldrOut ? ldr.f : null;
+        if (W === OW && H === OH || !inter) {
+          bindTo(out, OW, OH);
+          fullscreen(programs.final, src);
+        } else {
+          const r = programs.resample;
+          bindTo(inter.f, OW, H);
+          gl.disable(gl.DEPTH_TEST);
+          gl.disable(gl.CULL_FACE);
+          gl.useProgram(r);
+          gl.bindVertexArray(quad);
+          tex(r, "src", src.t, 0);
+          v2(r, "srcSize", W, H);
+          vf(r, "scale", W / OW);
+          vi(r, "axis", 0);
+          vi(r, "tonemap", 1);
+          vi(r, "gammaOut", 0);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+          bindTo(out, OW, OH);
+          tex(r, "src", inter.t, 0);
+          v2(r, "srcSize", OW, H);
+          vf(r, "scale", H / OH);
+          vi(r, "axis", 1);
+          vi(r, "tonemap", 0);
+          vi(r, "gammaOut", 1);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+        }
+        if (ldrOut) {
+          const f = programs.fxaa;
+          bindTo(null, OW, OH);
+          gl.useProgram(f);
+          gl.bindVertexArray(quad);
+          tex(f, "src", ldr.t, 0);
+          v2(f, "resolution", OW, OH);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+        }
+      }, contextLost = function(e) {
+        e.preventDefault();
+        hasGL = false;
+        draw = null;
+        canvas.style.visibility = "hidden";
+        setMode("fallback");
+        onStatus("WebGL-kontekst mistet. Last inn siden p\xE5 nytt.");
+      };
+      const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: false });
+      if (!gl) throw Error("WebGL 2 er ikke tilgjengelig.");
+      if (!gl.getExtension("EXT_color_buffer_float")) throw Error("HDR-render targets er ikke tilgjengelige.");
+      const maxSize = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), gl.getParameter(gl.MAX_RENDERBUFFER_SIZE));
+      const supportedSamples = [...gl.getInternalformatParameter(gl.RENDERBUFFER, gl.RGBA16F, gl.SAMPLES) || []].sort((a, b) => b - a);
+      const resources = { programs: [], buffers: [], vaos: [] };
+      let scene = [], msaa = null, inter = null, ldr = null, W = 0, H = 0, OW = 0, OH = 0, samples = 0, capped = false, msaaFailed = false, layoutKey = "";
+      release = () => {
+        removeTargets();
+        for (const p of resources.programs) gl.deleteProgram(p);
+        for (const b of resources.buffers) gl.deleteBuffer(b);
+        for (const v of resources.vaos) gl.deleteVertexArray(v);
+        resources.programs = [];
+        resources.buffers = [];
+        resources.vaos = [];
+      };
+      const programs = { bg: program(fullVS, backgroundFS), final: program(fullVS, finalFS), copy: program(fullVS, copyFS), resample: program(fullVS, resampleFS), fxaa: program(fullVS, fxaaFS), depth: program(meshVS, depthFS), back: program(meshVS, backFS), front: program(meshVS, frontFS) };
+      const locations = /* @__PURE__ */ new Map();
+      const vf = (p, n, v) => gl.uniform1f(loc(p, n), v), vi = (p, n, v) => gl.uniform1i(loc(p, n), v), v2 = (p, n, x, y) => gl.uniform2f(loc(p, n), x, y);
+      const vertexData = new Float32Array(LAYER_FLOATS * LAYERS.length);
+      const meshes = LAYERS.map((_, i) => ({ vertices: vertexData.subarray(i * LAYER_FLOATS, (i + 1) * LAYER_FLOATS), indices: INDICES }));
+      const quad = gl.createVertexArray(), ibo = gl.createBuffer();
+      resources.vaos.push(quad);
+      resources.buffers.push(ibo);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, INDICES, gl.STATIC_DRAW);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, null);
+      const vertexRing = Array.from({ length: VERTEX_RING }, () => {
+        const vbo = gl.createBuffer();
+        resources.buffers.push(vbo);
+        gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+        gl.bufferData(gl.ARRAY_BUFFER, vertexData.byteLength, gl.DYNAMIC_DRAW);
+        const vaos = LAYERS.map((_, i) => {
+          const vao = gl.createVertexArray();
+          resources.vaos.push(vao);
+          const base = i * LAYER_FLOATS * 4;
+          gl.bindVertexArray(vao);
+          gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+          gl.enableVertexAttribArray(0);
+          gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, base);
+          gl.enableVertexAttribArray(1);
+          gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, base + 12);
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+          return vao;
+        });
+        gl.bindVertexArray(null);
+        return { vbo, vaos };
+      });
+      let ringSlot = 0;
+      const complete = () => gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+      const bind = (a) => bindTo(a ? a.f : null, W, H);
+      const boxes = LAYERS.map(() => ({ x0: 0, y0: 0, x1: 0, y1: 0 })), full = { x0: 0, y0: 0, x1: 0, y1: 0 };
+      let backDirty = null;
+      const union = (a, b) => a ? { x0: Math.min(a.x0, b.x0), y0: Math.min(a.y0, b.y0), x1: Math.max(a.x1, b.x1), y1: Math.max(a.y1, b.y1) } : b;
+      const scissor = (r) => gl.scissor(r.x0, r.y0, r.x1 - r.x0, r.y1 - r.y0);
+      draw = (intro, p, coverage) => {
+        resize();
+        const aspect = W / H;
+        let [src, dst, back] = scene;
+        setBackFilter(back);
+        bind(src);
+        fullscreen(programs.bg, null);
+        if (intro > 1e-4) {
+          const story = continuous ? makeStory(reduced.matches ? 0 : Math.max(0, worldScroll), hover, pointer, anchors) : null;
+          const influence = story ? 1 - 0.72 * renderEase(story.scroll / 0.8) : 1;
+          const meshPointer = { x: pointer.x, y: pointer.y, force: pointer.force * influence };
+          for (let i = 0; i < LAYERS.length; i++) {
+            const vertices = meshes[i].vertices;
+            geometry(LAYERS[i], aspect, clock, intro, continuous ? 0 : p, meshPointer, config, vertices, coverage);
+            if (story) transformStoryLayer(vertices, i, aspect, story, config);
+          }
+          measureBoxes(aspect);
+          full.x1 = W;
+          full.y1 = H;
+          const slot = vertexRing[ringSlot];
+          ringSlot = (ringSlot + 1) % VERTEX_RING;
+          gl.bindBuffer(gl.ARRAY_BUFFER, slot.vbo);
+          gl.bufferSubData(gl.ARRAY_BUFFER, 0, vertexData);
+          const f = programs.front;
+          gl.enable(gl.SCISSOR_TEST);
+          let previousBox = full;
+          for (let i = 0; i < LAYERS.length; i++) {
+            const layer = LAYERS[i], vao = slot.vaos[i], box = boxes[i];
+            if (box.x1 <= box.x0 || box.y1 <= box.y0) continue;
+            bind(back);
+            const clearBox = union(backDirty, box);
+            scissor(clearBox);
+            gl.clearColor(0, 0, 0, 0);
+            gl.clearDepth(1);
+            gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+            scissor(box);
+            drawMesh(programs.back, aspect, gl.FRONT, vao);
+            backDirty = box;
+            blit(src.f, dst.f, previousBox);
+            if (msaa) {
+              bind(msaa);
+              scissor(box);
+              fullscreen(programs.copy, src);
+            } else {
+              bind(dst);
+              scissor(box);
+            }
+            gl.clear(gl.DEPTH_BUFFER_BIT);
+            gl.colorMask(false, false, false, false);
+            drawMesh(programs.depth, aspect, gl.BACK, vao);
+            gl.colorMask(true, true, true, true);
+            gl.useProgram(f);
+            tex(f, "scene", src.t, 0);
+            tex(f, "back", back.t, 1);
+            tex(f, "backDepth", back.depthTex, 2);
+            v2(f, "resolution", W, H);
+            vf(f, "ior", layer.core ? 1.49 : 1.46 + 8e-3 * (i % 4));
+            vf(f, "thickness", layer.d);
+            vf(f, "lightMode", 0);
+            vf(f, "layerId", i);
+            vf(f, "materialMode", 2);
+            vf(f, "fade", 1);
+            for (const key of ["blueStrength", "goldStrength", "punch", "chromeStrength", "gloss", "glassClarity", "dispersion", "specularAA", "backFilter"]) vf(f, key, config[key]);
+            drawMesh(f, aspect, gl.BACK, vao, gl.EQUAL);
+            if (msaa) blit(msaa.f, dst.f, box);
+            [src, dst] = [dst, src];
+            previousBox = box;
+          }
+          gl.disable(gl.SCISSOR_TEST);
+        }
+        present(src);
+      };
+      describe = () => {
+        const scale = (W / Math.max(1, canvas.clientWidth)).toFixed(2);
+        return [
+          `Intern ${W}\xD7${H} (${scale}x)`,
+          `ut ${OW}\xD7${OH}`,
+          samples ? `MSAA ${samples}x` : config.msaaSamples >= 2 ? "MSAA ikke st\xF8ttet" : "MSAA av",
+          config.adaptiveResolution ? `adaptiv ${Math.round(QUALITY_STEPS[quality] * 100)} %` : null,
+          capped ? "begrenset av minnebudsjett" : null,
+          stats.fps ? `${Math.round(stats.fps)} fps` : null
+        ].filter(Boolean).join(" \xB7 ");
+      };
+      canvas.addEventListener("webglcontextlost", contextLost, opts);
+      hasGL = true;
+      canvas.style.visibility = "visible";
+      setMode("webgl");
+      onStatus("WebGL 2 \xB7 HDR Hybrid");
+    } catch (e) {
+      release();
+      draw = null;
+      canvas.style.visibility = "hidden";
+      setMode("fallback");
+      onStatus("Statisk fallback: " + (e.message || e));
+    }
+    function frame(now) {
+      if (disposed) return;
+      raf = requestAnimationFrame(frame);
+      const frameMs = now - prev, dt = Math.min(0.05, Math.max(0, frameMs / 1e3));
+      prev = now;
+      if (document.hidden) {
+        drewLastFrame = false;
+        return;
+      }
+      const rect = hero.getBoundingClientRect(), h = stage.offsetHeight;
+      if (!h) return;
+      if (rect.bottom <= 0 || rect.top >= window.innerHeight) {
+        drewLastFrame = false;
+        return;
+      }
+      if (continuous) {
+        if (layoutDirty) {
+          const bounds = chapters.map((el) => {
+            const r = el.getBoundingClientRect();
+            return [(r.top - rect.top) / h, (r.bottom - rect.top) / h];
+          });
+          anchors = storyAnchors(bounds, Math.max(0, rect.height / h - 1));
+          layoutDirty = false;
+          dirty = true;
+        }
+        const raw = Math.max(0, (stickyTop - rect.top) / h);
+        const rate = config.scrollSmoothing > 0 ? Math.min(9, config.scrollSmoothing) : 0;
+        if (worldScroll < 0 || reduced.matches || !rate) worldScroll = raw;
+        else {
+          worldScroll += (raw - worldScroll) * (1 - Math.exp(-Math.min(0.1, frameMs / 1e3) * rate));
+          if (Math.abs(raw - worldScroll) < 15e-5) worldScroll = raw;
+        }
+      }
+      const coverTop = cover ? cover.getBoundingClientRect().top : NaN;
+      const metrics = scrollMetrics(h, config), p = clamp01((stickyTop - rect.top) / metrics.travel);
+      if (Math.abs(p - lastProgress) > 1e-4 || dirty) {
+        onProgress(p, metrics);
+        lastProgress = p;
+      }
+      const still = reduced.matches;
+      if (shown < 0 || still || !hasGL || config.scrollSmoothing <= 0) shown = p;
+      else {
+        shown += (p - shown) * (1 - Math.exp(-Math.min(0.25, frameMs / 1e3) * config.scrollSmoothing));
+        if (Math.abs(p - shown) < 2e-4) shown = p;
+      }
+      const intro = still || !hasGL ? 1 : Math.max(renderEase(elapsed / config.introDuration), renderEase(shown / 0.13));
+      const titleOpacity = still ? 1 : clamp01((intro - 0.25) / 0.75) * (1 - renderEase(shown / 0.48));
+      setInert(title, titleOpacity < 0.04 || p >= 0.48 || shown >= 0.48);
+      setInert(cue, !still && (p >= 0.2 || shown >= 0.2));
+      writeVar("--ga-title-opacity", titleOpacity.toFixed(3));
+      writeVar("--ga-title-y", `${still ? 0 : (-shown * 38).toFixed(2)}px`);
+      writeVar("--ga-cue-opacity", (still ? 1 : intro * (1 - renderEase(shown / 0.2))).toFixed(3));
+      if (document.hidden || rect.bottom <= 0 || rect.top >= window.innerHeight || still && continuous && p >= 1 || !continuous && p >= 1 && shown >= 1) {
+        drewLastFrame = false;
+        return;
+      }
+      if (!still) {
+        if (playing) clock += dt * config.idleSpeed;
+        if (!introHeld) elapsed += dt;
+      }
+      for (const axis of ["x", "y"]) pointer[axis] += (target[axis] - pointer[axis]) * (1 - Math.exp(-dt * 10));
+      pointer.force += (target.force - pointer.force) * (1 - Math.exp(-dt * 7));
+      if (still) pointer.force = 0;
+      hover += (hoverTarget - hover) * (1 - Math.exp(-dt * 8));
+      if (still) hover = 0;
+      const animating = !still && (intro < 1 || playing && config.idleSpeed > 0 && config.idleAmount > 0 || pointer.force > 1e-3 || target.force > 0 || Math.abs(hover - hoverTarget) > 1e-3);
+      let drew = false;
+      if (draw && (animating && (!introHeld || intro > 0) || dirty || shown !== lastDrawProgress || worldScroll !== lastWorldScroll)) {
+        const coverOffset = cover ? coverTop - rect.top : metrics.travel;
+        const coverage = still ? 0 : clamp01((h + shown * metrics.travel - coverOffset) / h);
+        try {
+          draw(intro, still ? 0 : shown, coverage);
+          lastDrawProgress = shown;
+          lastWorldScroll = worldScroll;
+          drew = true;
+        } catch (e) {
+          draw = null;
+          hasGL = false;
+          canvas.style.visibility = "hidden";
+          setMode("fallback");
+          release();
+          onStatus("Statisk fallback: " + (e.message || e));
+        }
+      }
+      if (drew && drewLastFrame) trackFrame(frameMs, now);
+      drewLastFrame = drew;
+      dirty = false;
+      if (hasGL && now - stats.lastReport > 500) {
+        stats.lastReport = now;
+        onStats(describe());
+      }
+    }
+    raf = requestAnimationFrame(frame);
+    return { setConfig, seek, replay() {
+      introHeld = false;
+      elapsed = 0;
+      clock = 0;
+      dirty = true;
+      seek(0);
+    }, startIntro() {
+      if (!introHeld) return;
+      introHeld = false;
+      elapsed = 0;
+      dirty = true;
+    }, setPlaying(value) {
+      playing = Boolean(value);
+      dirty = true;
+    }, dispose() {
+      if (disposed) return;
+      disposed = true;
+      cancelAnimationFrame(raf);
+      events.abort();
+      observer.disconnect();
+      release();
+    } };
+  }
+
+  // src/components/glass-arc/controls.js
+  var TOGGLES = new Set(CONTROLS.filter((c) => c.toggle).map((c) => c.key));
+  var formatValue = (key, value) => TOGGLES.has(key) ? value >= 0.5 ? "p\xE5" : "av" : key === "separationStart" || key === "separationEnd" ? Math.round(value * 100) + "%" : String(Number(value.toFixed(3)));
+  function mountGlassControls(host, stage, initialConfig = {}, { open = true } = {}) {
+    let config = normalizeConfig(initialConfig), engine = null, playing = true, progress = 0;
+    const panel = document.createElement("details");
+    panel.className = "ga-controls";
+    panel.dataset.gaControls = "";
+    panel.open = open;
+    panel.innerHTML = '<summary>Glass Arc</summary><div class="ga-actions"><button type="button" data-action="replay" title="Spill introen p\xE5 nytt">Intro</button><button type="button" data-action="pause" title="Frys idle-bevegelsen">Frys</button><button type="button" data-action="reset">Reset alle</button><button type="button" data-action="copy" title="Kopier JSON">Kopier</button><button type="button" data-action="download" title="Last ned JSON">Last ned</button></div><div class="ga-actions"><label for="ga-preview-progress">Scroll</label><input id="ga-preview-progress" data-progress type="range" min="0" max="100" step="1" value="0"><output data-progress-out>0%</output></div><div data-metrics class="ga-status"></div><div data-groups></div><div data-stats class="ga-status"></div><div data-status class="ga-status" role="status"></div>';
+    const seek = panel.querySelector("[data-progress]");
+    seek.id = "ga-progress-" + Math.random().toString(36).slice(2);
+    panel.querySelector("label").htmlFor = seek.id;
+    const rows = /* @__PURE__ */ new Map();
+    for (const group of [...new Set(CONTROLS.map((c) => c.group))]) {
+      const heading = document.createElement("div");
+      heading.className = "ga-heading";
+      heading.textContent = group;
+      const grid = document.createElement("div");
+      grid.className = "ga-grid";
+      panel.querySelector("[data-groups]").append(heading, grid);
+      for (const spec of CONTROLS.filter((c) => c.group === group)) {
+        const row = document.createElement("div");
+        row.className = "ga-param";
+        const name = document.createElement("span");
+        name.textContent = spec.label;
+        name.title = spec.label;
+        const val = document.createElement("output");
+        const reset = document.createElement("button");
+        reset.type = "button";
+        reset.className = "ga-reset";
+        reset.textContent = "\xD7";
+        reset.title = reset.ariaLabel = `Tilbakestill ${spec.label} til ${formatValue(spec.key, DEFAULT_CONFIG[spec.key])}`;
+        reset.addEventListener("click", () => {
+          config = { ...config, [spec.key]: DEFAULT_CONFIG[spec.key] };
+          sync();
+          engine?.setConfig(config);
+        });
+        const input = document.createElement("input");
+        input.setAttribute("aria-label", spec.label);
+        if (spec.toggle) {
+          input.type = "checkbox";
+          row.classList.add("ga-toggle");
+        } else {
+          input.type = "range";
+          input.min = spec.min;
+          input.max = spec.max;
+          input.step = spec.step;
+        }
+        row.append(name, reset, val, input);
+        grid.append(row);
+        rows.set(spec.key, { input, val, reset });
+        input.addEventListener(spec.toggle ? "change" : "input", () => {
+          config = { ...config, [spec.key]: spec.toggle ? input.checked ? 1 : 0 : Number(input.value) };
+          sync();
+          engine?.setConfig(config);
+        });
+      }
+    }
+    const status = panel.querySelector("[data-status]");
+    const say = (text) => {
+      status.textContent = text;
+    };
+    function sync() {
+      for (const [key, { input, val, reset }] of rows) {
+        if (TOGGLES.has(key)) input.checked = config[key] >= 0.5;
+        else input.value = config[key];
+        val.value = formatValue(key, config[key]);
+        reset.dataset.changed = String(config[key] !== DEFAULT_CONFIG[key]);
+      }
+      setProgress(progress, scrollMetrics(stage.offsetHeight, config));
+    }
+    function setProgress(p, m) {
+      progress = p;
+      seek.value = Math.round(p * 100);
+      panel.querySelector("[data-progress-out]").value = seek.value + "%";
+      panel.querySelector("[data-metrics]").textContent = `Cover fra ${Math.round(m.coverStartProgress * 100) || 0} % scroll \xB7 separasjon ${Math.round(config.separationStart * 100)}\u2013${Math.round(Math.max(config.separationStart + 0.05, config.separationEnd) * 100)} %`;
+    }
+    function setConfig(next) {
+      config = normalizeConfig(next);
+      sync();
+      engine?.setConfig(config);
+    }
+    seek.oninput = () => engine?.seek(Number(seek.value) / 100);
+    panel.querySelector("[data-action=replay]").onclick = () => engine?.replay();
+    panel.querySelector("[data-action=pause]").onclick = (e) => {
+      playing = !playing;
+      engine?.setPlaying(playing);
+      e.currentTarget.textContent = playing ? "Frys" : "Fortsett";
+    };
+    panel.querySelector("[data-action=reset]").onclick = () => setConfig(DEFAULT_CONFIG);
+    const json = () => JSON.stringify(config, null, 2);
+    panel.querySelector("[data-action=copy]").onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(json());
+        say("JSON kopiert.");
+      } catch {
+        const el = document.createElement("textarea");
+        el.value = json();
+        el.setAttribute("aria-label", "Glass Arc JSON");
+        panel.append(el);
+        el.select();
+        say("Marker og kopier JSON manuelt.");
+      }
+    };
+    panel.querySelector("[data-action=download]").onclick = () => {
+      const url = URL.createObjectURL(new Blob([json()], { type: "application/json" })), a = document.createElement("a");
+      a.href = url;
+      a.download = "glass-arc-config.json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1e3);
+    };
+    const stats = panel.querySelector("[data-stats]");
+    host.append(panel);
+    sync();
+    return { connect(value) {
+      engine = value;
+    }, setConfig, setProgress, setStatus: say, setStats(text) {
+      stats.textContent = text;
+    }, dispose() {
+      panel.remove();
+      engine = null;
+    } };
+  }
+  return __toCommonJS(stdin_exports);
 })();
-modules.renderer=(()=>{
-const {geometry,LAYERS,INDICES,LAYER_FLOATS}=modules.geometry;
-const {fullVS,meshVS,depthFS,backFS,backgroundFS,finalFS,frontFS,copyFS,resampleFS,fxaaFS}=modules.shaders;
-const {normalizeConfig,scrollMetrics,clamp01}=modules.config;
-const {PAGE_STYLE,makeStory,storyAnchors,DEFAULT_ANCHORS,transformStoryLayer}=modules.composition;
-const renderEase=x=>{x=clamp01(x);return x*x*(3-2*x)};
 
-/** Upper bound for internal render pixels (about 4K), e.g. with supersampling on a large Retina screen. */
-const MAX_INTERNAL_PIXELS=8.3e6;
-/** Upper bound for internal pixels × MSAA samples (about 250 MB of multisampled HDR colour + depth). */
-const MAX_MSAA_SAMPLES_TOTAL=21e6;
-/** Adaptive resolution steps, relative to the configured internal resolution. */
-const QUALITY_STEPS=[1,.85,.72,.6,.5,.42,.35];
-/** Adaptive resolution never goes below this many internal pixels per CSS pixel. */
-const MIN_ADAPTIVE_RATIO=.75;
-/** Frame interval the adaptive resolution aims for (60 fps), and the average that counts as too slow
- *  (below ~55 fps, i.e. regularly dropped frames at 60 Hz) or as having headroom (at the refresh limit). */
-const TARGET_FRAME_MS=16.7,SLOW_FRAME_MS=18,FAST_FRAME_MS=17.4;
-/** Frames per measurement window, frames ignored after a change, and the wait before stepping back up. */
-const PERF_WINDOW=16,PERF_WARMUP=8,STEP_UP_DELAY_MS=12000;
-/** The slowest frames of each window that are ignored, so a single hitch (GC, page work) does not count. */
-const PERF_TRIM=2;
-/** Vertex buffers uploaded in rotation, so a frame never overwrites one the GPU is still reading. */
-const VERTEX_RING=3;
-/** Settings that change the render targets; changing one restarts the adaptive measurement. */
-const RESOLUTION_KEYS=['maxPixelRatio','supersampling','msaaSamples','adaptiveResolution'];
-
-/** Browser-only renderer. No React state updates per animation frame. */
-function mountGlassArc({canvas,stage,hero,config:initialConfig,holdIntro=false,onProgress=()=>{},onStatus=()=>{},onStats=()=>{}}){
- let config=normalizeConfig(initialConfig),disposed=false,introHeld=Boolean(holdIntro),stickyTop=0,raf=0,clock=0,elapsed=0,playing=true,prev=performance.now(),lastProgress=-1,dirty=true;
- let shown=-1,lastDrawProgress=-1,drewLastFrame=false;
- // Adaptive resolution state, see trackFrame().
- let quality=0,lastStepDown=-Infinity,configuredRatio=1;const perf={warmup:PERF_WARMUP*2,times:new Float64Array(PERF_WINDOW),frames:0,fastWindows:0};
- const stats={fps:0,lastReport:0};
- const reduced=matchMedia('(prefers-reduced-motion: reduce)'),events=new AbortController(),opts={signal:events.signal};
- const pointer={x:-20,y:-20,force:0},target={...pointer};
- let draw=null,release=()=>{},hasGL=false,describe=()=>'';
- const title=stage.querySelector('.ga-title'),cue=stage.querySelector('.ga-cue');
- // The section that scrolls up over the stage. The separation is synchronised with where it really is.
- const cover=hero.querySelector(':scope > .ga-cover')??hero.parentElement?.querySelector(':scope > .ga-cover')??null;
- const continuous=cover?.parentElement===hero;
- let hover=0,hoverTarget=0,worldScroll=-1,lastWorldScroll=-1,anchors=DEFAULT_ANCHORS,layoutDirty=true;
- const chapters=continuous?Array.from(cover.querySelectorAll('[data-ga-chapter]')):[];
- // The stage may stick below a site header (CSS --ga-offset-top). Progress starts when the stage sticks.
- const readStickyTop=()=>{stickyTop=parseFloat(getComputedStyle(stage).top)||0;};readStickyTop();
- const setMode=mode=>{stage.dataset.gaMode=mode;};
- // Only touch the DOM when a value changes: avoids a style recalculation every frame.
- const written=new Map();
- const writeVar=(name,value)=>{if(written.get(name)!==value){written.set(name,value);stage.style.setProperty(name,value);}};
- const setInert=(el,value)=>{if(el&&el.inert!==value)el.inert=value;};
- function seek(progress){const top=hero.getBoundingClientRect().top+window.scrollY-stickyTop;window.scrollTo({top:top+scrollMetrics(stage.offsetHeight,config).travel*clamp01(progress),behavior:'instant'});}
- // Travel in CSS must use the same stage height as scrollMetrics() in JS.
- function setConfig(next){
-  const before=config;config=normalizeConfig(next);
-  if(RESOLUTION_KEYS.some(k=>config[k]!==before[k])){quality=0;perf.warmup=PERF_WARMUP*2;perf.frames=0;perf.fastWindows=0;}
-  hero.style.setProperty('--ga-travel',`calc(var(--ga-stage-height) * ${config.scrollLength/100})`);layoutDirty=true;dirty=true;
- }
- setConfig(config);
- function onPointer(e){if(e.pointerType==='touch'||e.target.closest?.('[data-ga-controls]')){target.force=0;hoverTarget=0;return;}const r=stage.getBoundingClientRect();target.x=(e.clientX-r.left-r.width*.5)/r.height;target.y=(r.height*.5-(e.clientY-r.top))/r.height;if(!target.force){pointer.x=target.x;pointer.y=target.y;}target.force=1;hoverTarget=PAGE_STYLE==='parallax'&&Boolean(e.target.closest?.('.ga-project-chapter button[aria-haspopup="dialog"]'))?1:0;dirty=true;}
- const stopPointer=()=>{target.force=0;hoverTarget=0;dirty=true;};
- const pointerArea=continuous?hero:stage;
- pointerArea.addEventListener('pointermove',onPointer,opts);pointerArea.addEventListener('pointerleave',stopPointer,opts);window.addEventListener('blur',stopPointer,opts);
- reduced.addEventListener('change',()=>{dirty=true;},opts);
- const observer=new ResizeObserver(()=>{readStickyTop();layoutDirty=true;dirty=true;});observer.observe(stage);
- if(continuous){observer.observe(hero);for(const el of chapters)observer.observe(el);}
-
- // Frame timing: feeds the stats line and, when enabled, the adaptive resolution.
- // When frames are slow it jumps straight to the step that should reach ~60 fps (cost is roughly
- // proportional to the pixel count), so a slow machine is smooth within a second or two instead of one
- // small step every few seconds. It steps back up one step at a time after sustained frames at the refresh
- // limit, never within STEP_UP_DELAY_MS of a step down, so it cannot oscillate.
- // Configured internal pixels per CSS pixel, limited by the memory budget (n = MSAA samples).
- function baseRatio(n){
-  const cw=Math.max(1,canvas.clientWidth),ch=Math.max(1,canvas.clientHeight);
-  const ratio=Math.min(devicePixelRatio||1,config.maxPixelRatio)*config.supersampling;
-  const budget=Math.min(MAX_INTERNAL_PIXELS,n?MAX_MSAA_SAMPLES_TOTAL/n:Infinity);
-  return cw*ch*ratio*ratio>budget?Math.sqrt(budget/(cw*ch)):ratio;
- }
- function lowestStep(){
-  const base=configuredRatio;
-  let last=0;while(last<QUALITY_STEPS.length-1&&base*QUALITY_STEPS[last+1]>=MIN_ADAPTIVE_RATIO)last++;
-  return last;
- }
- function trackFrame(ms,now){
-  if(ms<=0||ms>250)return; // Tab switch, debugger pause and similar.
-  stats.fps=stats.fps?stats.fps*.9+100/ms:1000/ms;
-  if(!config.adaptiveResolution)return;
-  if(perf.warmup>0){perf.warmup--;return;}
-  perf.times[perf.frames++]=ms;
-  if(perf.frames<PERF_WINDOW)return;
-  perf.frames=0;perf.times.sort();let sum=0;for(let k=0;k<PERF_WINDOW-PERF_TRIM;k++)sum+=perf.times[k];
-  const avg=sum/(PERF_WINDOW-PERF_TRIM);
-  const last=lowestStep();
-  if(avg>SLOW_FRAME_MS&&quality<last){
-   const wanted=QUALITY_STEPS[quality]*Math.sqrt(TARGET_FRAME_MS/avg);
-   let next=quality+1;while(next<last&&QUALITY_STEPS[next]>wanted)next++;
-   quality=next;lastStepDown=now;perf.warmup=PERF_WARMUP;perf.fastWindows=0;dirty=true;
-  }
-  else if(avg<FAST_FRAME_MS&&quality>0&&now-lastStepDown>STEP_UP_DELAY_MS){if(++perf.fastWindows>=3){quality--;perf.warmup=PERF_WARMUP;perf.fastWindows=0;dirty=true;}}
-  else perf.fastWindows=0;
- }
-
- try{
- // The canvas only receives full-screen post passes, so it needs no MSAA or depth buffer.
- // Meshes are drawn into the offscreen HDR targets, which have their own (optionally multisampled) depth.
- const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:false});
- if(!gl)throw Error('WebGL 2 er ikke tilgjengelig.');
- if(!gl.getExtension('EXT_color_buffer_float'))throw Error('HDR-render targets er ikke tilgjengelige.');
- const maxSize=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE),gl.getParameter(gl.MAX_RENDERBUFFER_SIZE));
- const supportedSamples=[...(gl.getInternalformatParameter(gl.RENDERBUFFER,gl.RGBA16F,gl.SAMPLES)||[])].sort((a,b)=>b-a);
- const resources={programs:[],buffers:[],vaos:[]};
- // Render targets. scene: [src, dst, back] at internal size. msaa: multisampled colour+depth at internal size.
- // inter: horizontal resample result (output width × internal height). ldr: tonemapped image for FXAA.
- let scene=[],msaa=null,inter=null,ldr=null,W=0,H=0,OW=0,OH=0,samples=0,capped=false,msaaFailed=false,layoutKey='';
- function removeTarget(a){if(!a)return;gl.deleteFramebuffer(a.f);if(a.t)gl.deleteTexture(a.t);if(a.depthTex)gl.deleteTexture(a.depthTex);for(const rb of a.rbs??[])gl.deleteRenderbuffer(rb);}
- function removeTargets(){for(const a of scene)removeTarget(a);removeTarget(msaa);removeTarget(inter);removeTarget(ldr);scene=[];msaa=inter=ldr=null;}
- release=()=>{removeTargets();for(const p of resources.programs)gl.deleteProgram(p);for(const b of resources.buffers)gl.deleteBuffer(b);for(const v of resources.vaos)gl.deleteVertexArray(v);resources.programs=[];resources.buffers=[];resources.vaos=[];};
- function compile(type,source){const sh=gl.createShader(type);gl.shaderSource(sh,source);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS)){const message=gl.getShaderInfoLog(sh);gl.deleteShader(sh);throw Error(message);}return sh;}
- function program(v,f){const p=gl.createProgram();resources.programs.push(p);let vs,fs;try{vs=compile(gl.VERTEX_SHADER,v);fs=compile(gl.FRAGMENT_SHADER,f);gl.attachShader(p,vs);gl.attachShader(p,fs);gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));return p;}finally{if(vs)gl.deleteShader(vs);if(fs)gl.deleteShader(fs);}}
- const programs={bg:program(fullVS,backgroundFS),final:program(fullVS,finalFS),copy:program(fullVS,copyFS),resample:program(fullVS,resampleFS),fxaa:program(fullVS,fxaaFS),depth:program(meshVS,depthFS),back:program(meshVS,backFS),front:program(meshVS,frontFS)};
- const locations=new Map();function loc(p,n){if(!locations.has(p))locations.set(p,new Map());const m=locations.get(p);if(!m.has(n))m.set(n,gl.getUniformLocation(p,n));return m.get(n);}
- const vf=(p,n,v)=>gl.uniform1f(loc(p,n),v),vi=(p,n,v)=>gl.uniform1i(loc(p,n),v),v2=(p,n,x,y)=>gl.uniform2f(loc(p,n),x,y);
- function tex(p,n,t,slot){gl.activeTexture(gl.TEXTURE0+slot);gl.bindTexture(gl.TEXTURE_2D,t);vi(p,n,slot);}
-
- // Vertex data for all layers, uploaded once per frame. The CPU-side arrays are allocated once and reused,
- // so drawing produces no garbage. The upload rotates through VERTEX_RING buffers: overwriting a buffer the
- // GPU is still drawing from makes the browser wait for the GPU (measured: >90 % of frame-loop CPU time),
- // so CPU and GPU could never work in parallel. Each ring slot has its own VAO per layer.
- const vertexData=new Float32Array(LAYER_FLOATS*LAYERS.length);
- const meshes=LAYERS.map((_,i)=>({vertices:vertexData.subarray(i*LAYER_FLOATS,(i+1)*LAYER_FLOATS),indices:INDICES}));
- const quad=gl.createVertexArray(),ibo=gl.createBuffer();resources.vaos.push(quad);resources.buffers.push(ibo);
- gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,INDICES,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,null);
- const vertexRing=Array.from({length:VERTEX_RING},()=>{
-  const vbo=gl.createBuffer();resources.buffers.push(vbo);
-  gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,vertexData.byteLength,gl.DYNAMIC_DRAW);
-  const vaos=LAYERS.map((_,i)=>{
-   const vao=gl.createVertexArray();resources.vaos.push(vao);const base=i*LAYER_FLOATS*4;
-   gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vbo);
-   gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,24,base);
-   gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,24,base+12);
-   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);
-   return vao;
-  });
-  gl.bindVertexArray(null);
-  return {vbo,vaos};
- });
- let ringSlot=0;
-
- const complete=()=>gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;
- function makeTexture(w,h,{format=gl.RGBA16F,type=gl.HALF_FLOAT,filter=gl.LINEAR,depth=false}={}){
-  const f=gl.createFramebuffer(),t=gl.createTexture(),rbs=[];
-  gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,format,w,h,0,gl.RGBA,type,null);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,filter);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,filter);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-  gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);
-  if(depth){const rb=gl.createRenderbuffer();rbs.push(rb);gl.bindRenderbuffer(gl.RENDERBUFFER,rb);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,rb);}
-  const target={f,t,rbs};if(!complete()){removeTarget(target);throw Error('HDR framebuffer er ikke komplett.');}
-  return target;
- }
- // Back faces: (packed normal, coverage) + packed depth (MRT). Cleared texels are all zero, which is what
- // makes hardware bilinear filtering validity-aware (see getBack() in the shader).
- function makeBackTarget(w,h){
-  const f=gl.createFramebuffer(),rbs=[],tex2=(format,type)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,format,w,h,0,format===gl.R16F?gl.RED:gl.RGBA,type,null);for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);return t;};
-  const t=tex2(gl.RGBA16F,gl.HALF_FLOAT),depthTex=tex2(gl.R16F,gl.HALF_FLOAT);
-  gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT1,gl.TEXTURE_2D,depthTex,0);
-  gl.drawBuffers([gl.COLOR_ATTACHMENT0,gl.COLOR_ATTACHMENT1]);
-  const rb=gl.createRenderbuffer();rbs.push(rb);gl.bindRenderbuffer(gl.RENDERBUFFER,rb);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,rb);
-  const target={f,t,depthTex,rbs,filter:-1};if(!complete()){removeTarget(target);throw Error('HDR framebuffer er ikke komplett.');}
-  return target;
- }
- function setBackFilter(back){
-  const filter=config.backFilter>=.5?gl.LINEAR:gl.NEAREST;if(back.filter===filter)return;back.filter=filter;
-  for(const t of [back.t,back.depthTex]){gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,filter);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,filter);}
- }
- function makeMultisample(w,h,n){
-  const f=gl.createFramebuffer(),color=gl.createRenderbuffer(),depth=gl.createRenderbuffer();
-  gl.bindFramebuffer(gl.FRAMEBUFFER,f);
-  gl.bindRenderbuffer(gl.RENDERBUFFER,color);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,n,gl.RGBA16F,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,color);
-  gl.bindRenderbuffer(gl.RENDERBUFFER,depth);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,n,gl.DEPTH_COMPONENT24,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,depth);
-  const target={f,rbs:[color,depth]};if(!complete()){removeTarget(target);return null;}
-  return target;
- }
- // Largest supported sample count that does not exceed the request.
- function pickSamples(requested){if(requested<2||msaaFailed||!supportedSamples.length)return 0;return supportedSamples.find(n=>n<=requested)??supportedSamples[supportedSamples.length-1];}
-
- function resize(){
-  const cw=canvas.clientWidth,ch=canvas.clientHeight,dpr=devicePixelRatio||1;
-  // Output is always at device resolution. If the browser had to rescale the canvas (e.g. 1.5x to 2x on
-  // Retina), thin highlights would crawl as they move; instead the renderer resamples with a proper filter.
-  let ow=Math.max(2,Math.round(cw*dpr)),oh=Math.max(2,Math.round(ch*dpr));
-  if(ow>maxSize||oh>maxSize){const k=maxSize/Math.max(ow,oh);ow=Math.max(2,Math.round(ow*k));oh=Math.max(2,Math.round(oh*k));}
-  const n=pickSamples(config.msaaSamples);
-  // Adaptive steps scale the configured resolution after the memory cap, so every step is a real change.
-  let ratio=configuredRatio=baseRatio(n);capped=ratio<Math.min(dpr,config.maxPixelRatio)*config.supersampling;
-  if(config.adaptiveResolution)ratio*=QUALITY_STEPS[quality];
-  let w=Math.max(2,Math.round(cw*ratio)),h=Math.max(2,Math.round(ch*ratio));
-  if(w>maxSize||h>maxSize){const k=maxSize/Math.max(w,h);w=Math.max(2,Math.round(w*k));h=Math.max(2,Math.round(h*k));capped=true;}
-  const needInter=(w!==ow||h!==oh)&&config.resampleFilter>=.5,needLdr=config.fxaa>=.5;
-  const key=[w,h,ow,oh,n,needInter,needLdr].join();
-  if(key===layoutKey)return;
-  layoutKey=key;removeTargets();W=w;H=h;OW=canvas.width=ow;OH=canvas.height=oh;
-  // With MSAA the depth test happens in the multisampled buffer, so the scene targets need no depth.
-  scene=[makeTexture(w,h,{depth:!n}),makeTexture(w,h,{depth:!n}),makeBackTarget(w,h)];
-  samples=0;
-  if(n){msaa=makeMultisample(w,h,n);if(msaa)samples=n;else{msaaFailed=true;layoutKey='';resize();return;}}
-  if(needInter)inter=makeTexture(ow,h);
-  if(needLdr)ldr=makeTexture(ow,oh,{format:gl.RGBA8,type:gl.UNSIGNED_BYTE});
-  backDirty=null; // New textures start cleared.
- }
- function bindTo(f,w,h){gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.viewport(0,0,w,h);}
- const bind=a=>bindTo(a?a.f:null,W,H);
- function fullscreen(p,source){gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.useProgram(p);if(source)tex(p,'scene',source.t,0);gl.bindVertexArray(quad);gl.drawArrays(gl.TRIANGLES,0,3);}
- function drawMesh(p,aspect,face,vao,depthFunc=gl.LESS){gl.enable(gl.DEPTH_TEST);gl.depthFunc(depthFunc);gl.enable(gl.CULL_FACE);gl.cullFace(face);gl.useProgram(p);vf(p,'aspect',aspect);gl.bindVertexArray(vao);gl.drawElements(gl.TRIANGLES,INDICES.length,gl.UNSIGNED_SHORT,0);}
- // Copy (or resolve) a region between framebuffers. Blits are clipped by the scissor test too.
- function blit(fromF,toF,r){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,fromF);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,toF);scissor(r);gl.blitFramebuffer(r.x0,r.y0,r.x1,r.y1,r.x0,r.y0,r.x1,r.y1,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.bindFramebuffer(gl.READ_FRAMEBUFFER,null);}
- // Pixel bounds of each layer. Per-layer clears and copies only touch these regions, which gives
- // exactly the same image as full-screen passes (see the comments in draw()).
- const boxes=LAYERS.map(()=>({x0:0,y0:0,x1:0,y1:0})),full={x0:0,y0:0,x1:0,y1:0};let backDirty=null;
- function measureBoxes(aspect){
-  for(let i=0;i<LAYERS.length;i++){
-   const v=meshes[i].vertices,b=boxes[i];let lx=Infinity,hx=-Infinity,ly=Infinity,hy=-Infinity;
-   for(let k=0;k<v.length;k+=6){const x=v[k],y=v[k+1];if(x<lx)lx=x;if(x>hx)hx=x;if(y<ly)ly=y;if(y>hy)hy=y;}
-   b.x0=Math.max(0,Math.floor((lx/aspect+.5)*W)-2);b.x1=Math.min(W,Math.ceil((hx/aspect+.5)*W)+2);
-   b.y0=Math.max(0,Math.floor((ly+.5)*H)-2);b.y1=Math.min(H,Math.ceil((hy+.5)*H)+2);
-   if(b.x1<b.x0)b.x1=b.x0;if(b.y1<b.y0)b.y1=b.y0;
-  }
- }
- const union=(a,b)=>a?{x0:Math.min(a.x0,b.x0),y0:Math.min(a.y0,b.y0),x1:Math.max(a.x1,b.x1),y1:Math.max(a.y1,b.y1)}:b;
- const scissor=r=>gl.scissor(r.x0,r.y0,r.x1-r.x0,r.y1-r.y0);
-
- // Tonemap the HDR scene into the canvas (or into the LDR target when FXAA follows).
- function present(src){
-  const ldrOut=config.fxaa>=.5&&ldr,out=ldrOut?ldr.f:null;
-  if(W===OW&&H===OH||!inter){
-   // Same size: the original pass, unchanged. Different size without Mitchell: hardware bilinear.
-   bindTo(out,OW,OH);fullscreen(programs.final,src);
-  }else{
-   const r=programs.resample;
-   bindTo(inter.f,OW,H);gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.useProgram(r);gl.bindVertexArray(quad);
-   tex(r,'src',src.t,0);v2(r,'srcSize',W,H);vf(r,'scale',W/OW);vi(r,'axis',0);vi(r,'tonemap',1);vi(r,'gammaOut',0);gl.drawArrays(gl.TRIANGLES,0,3);
-   bindTo(out,OW,OH);
-   tex(r,'src',inter.t,0);v2(r,'srcSize',OW,H);vf(r,'scale',H/OH);vi(r,'axis',1);vi(r,'tonemap',0);vi(r,'gammaOut',1);gl.drawArrays(gl.TRIANGLES,0,3);
-  }
-  if(ldrOut){const f=programs.fxaa;bindTo(null,OW,OH);gl.useProgram(f);gl.bindVertexArray(quad);tex(f,'src',ldr.t,0);v2(f,'resolution',OW,OH);gl.drawArrays(gl.TRIANGLES,0,3);}
- }
-
- draw=(intro,p,coverage)=>{
-  resize();const aspect=W/H;let [src,dst,back]=scene;setBackFilter(back);bind(src);fullscreen(programs.bg,null);
-  if(intro>.0001){
-   const story=continuous?makeStory(reduced.matches?0:Math.max(0,worldScroll),hover,pointer,anchors):null;
-   // Keep the original topology, including its intro and idle. No second mesh or curve reconstruction.
-   const influence=story?1-.72*renderEase(story.scroll/.8):1;
-   const meshPointer={x:pointer.x,y:pointer.y,force:pointer.force*influence};
-   for(let i=0;i<LAYERS.length;i++){
-    const vertices=meshes[i].vertices;
-    geometry(LAYERS[i],aspect,clock,intro,continuous?0:p,meshPointer,config,vertices,coverage);
-    if(story)transformStoryLayer(vertices,i,aspect,story,config);
-   }
-   measureBoxes(aspect);full.x1=W;full.y1=H;
-   const slot=vertexRing[ringSlot];ringSlot=(ringSlot+1)%VERTEX_RING;
-   gl.bindBuffer(gl.ARRAY_BUFFER,slot.vbo);gl.bufferSubData(gl.ARRAY_BUFFER,0,vertexData);
-   const f=programs.front;gl.enable(gl.SCISSOR_TEST);let previousBox=full;
-   for(let i=0;i<LAYERS.length;i++){
-    const layer=LAYERS[i],vao=slot.vaos[i],box=boxes[i];
-    if(box.x1<=box.x0||box.y1<=box.y0)continue;
-    // Back faces. Outside the previous layer's box the target is already empty, so clearing the
-    // union of both boxes leaves the whole texture exactly as a full clear would.
-    bind(back);const clearBox=union(backDirty,box);scissor(clearBox);gl.clearColor(0,0,0,0);gl.clearDepth(1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-    scissor(box);drawMesh(programs.back,aspect,gl.FRONT,vao);backDirty=box;
-    // dst holds the scene from before the previous layer; it only differs from src inside that layer's box.
-    // The first layer copies everything (dst still holds last frame).
-    blit(src.f,dst.f,previousBox);
-    // With MSAA the layer is drawn into the multisampled buffer (pre-filled with the scene inside the box)
-    // and resolved into dst afterwards: edges get coverage-based anti-aliasing, the interior is shaded once.
-    if(msaa){bind(msaa);scissor(box);fullscreen(programs.copy,src);}else{bind(dst);scissor(box);}
-    gl.clear(gl.DEPTH_BUFFER_BIT);
-    // Depth pre-pass: afterwards each pixel runs the expensive glass shader once, for the nearest surface only.
-    gl.colorMask(false,false,false,false);drawMesh(programs.depth,aspect,gl.BACK,vao);gl.colorMask(true,true,true,true);
-    gl.useProgram(f);tex(f,'scene',src.t,0);tex(f,'back',back.t,1);tex(f,'backDepth',back.depthTex,2);v2(f,'resolution',W,H);vf(f,'ior',layer.core?1.49:1.46+.008*(i%4));vf(f,'thickness',layer.d);vf(f,'lightMode',0);vf(f,'layerId',i);vf(f,'materialMode',2);vf(f,'fade',1);
-    for(const key of ['blueStrength','goldStrength','punch','chromeStrength','gloss','glassClarity','dispersion','specularAA','backFilter'])vf(f,key,config[key]);
-    drawMesh(f,aspect,gl.BACK,vao,gl.EQUAL);
-    if(msaa)blit(msaa.f,dst.f,box);
-    [src,dst]=[dst,src];previousBox=box;
-   }
-   gl.disable(gl.SCISSOR_TEST);
-  }
-  present(src);
- };
- describe=()=>{
-  const scale=(W/Math.max(1,canvas.clientWidth)).toFixed(2);
-  return [`Intern ${W}×${H} (${scale}x)`,`ut ${OW}×${OH}`,samples?`MSAA ${samples}x`:(config.msaaSamples>=2?'MSAA ikke støttet':'MSAA av'),
-   config.adaptiveResolution?`adaptiv ${Math.round(QUALITY_STEPS[quality]*100)} %`:null,capped?'begrenset av minnebudsjett':null,
-   stats.fps?`${Math.round(stats.fps)} fps`:null].filter(Boolean).join(' · ');
- };
- function contextLost(e){e.preventDefault();hasGL=false;draw=null;canvas.style.visibility='hidden';setMode('fallback');onStatus('WebGL-kontekst mistet. Last inn siden på nytt.');}
- canvas.addEventListener('webglcontextlost',contextLost,opts);hasGL=true;canvas.style.visibility='visible';setMode('webgl');onStatus('WebGL 2 · HDR Hybrid');
- }catch(e){release();draw=null;canvas.style.visibility='hidden';setMode('fallback');onStatus('Statisk fallback: '+(e.message||e));}
-
- function frame(now){
-  if(disposed)return;raf=requestAnimationFrame(frame);
-  const frameMs=now-prev,dt=Math.min(.05,Math.max(0,frameMs/1000));prev=now;
-  // Read layout before any style writes below, so the reads never force a synchronous layout.
-  if(document.hidden){drewLastFrame=false;return;}
-  const rect=hero.getBoundingClientRect(),h=stage.offsetHeight;if(!h)return;
-  if(rect.bottom<=0||rect.top>=window.innerHeight){drewLastFrame=false;return;}
-  if(continuous){
-   if(layoutDirty){
-    const bounds=chapters.map(el=>{const r=el.getBoundingClientRect();return [(r.top-rect.top)/h,(r.bottom-rect.top)/h];});
-    anchors=storyAnchors(bounds,Math.max(0,rect.height/h-1));layoutDirty=false;dirty=true;
-   }
-   const raw=Math.max(0,(stickyTop-rect.top)/h);
-   const rate=config.scrollSmoothing>0?Math.min(9,config.scrollSmoothing):0;
-   if(worldScroll<0||reduced.matches||!rate)worldScroll=raw;
-   else{worldScroll+=(raw-worldScroll)*(1-Math.exp(-Math.min(.10,frameMs/1000)*rate));if(Math.abs(raw-worldScroll)<.00015)worldScroll=raw;}
-  }
-  const coverTop=cover?cover.getBoundingClientRect().top:NaN;
-  const metrics=scrollMetrics(h,config),p=clamp01((stickyTop-rect.top)/metrics.travel);
-  if(Math.abs(p-lastProgress)>.0001||dirty){onProgress(p,metrics);lastProgress=p;}
-  const still=reduced.matches;
-  // The separation eases towards the scroll position instead of jumping with each wheel step.
-  // Native scrolling and the cover section are untouched; only the rendered shape is smoothed.
-  if(shown<0||still||!hasGL||config.scrollSmoothing<=0)shown=p;else{shown+=(p-shown)*(1-Math.exp(-Math.min(.25,frameMs/1000)*config.scrollSmoothing));if(Math.abs(p-shown)<.0002)shown=p;}
-  const intro=still||!hasGL?1:Math.max(renderEase(elapsed/config.introDuration),renderEase(shown/.13));
-  const titleOpacity=still?1:clamp01((intro-.25)/.75)*(1-renderEase(shown/.48));
-  // Hidden hero links must not stay focusable. The raw scroll position counts too, so focus never lags behind.
-  setInert(title,titleOpacity<.04||p>=.48||shown>=.48);setInert(cue,!still&&(p>=.20||shown>=.20));
-  writeVar('--ga-title-opacity',titleOpacity.toFixed(3));writeVar('--ga-title-y',`${still?0:(-shown*38).toFixed(2)}px`);writeVar('--ga-cue-opacity',(still?1:intro*(1-renderEase(shown/.20))).toFixed(3));
-  if(document.hidden||rect.bottom<=0||rect.top>=window.innerHeight||(still&&continuous&&p>=1)||(!continuous&&p>=1&&shown>=1)){drewLastFrame=false;return;}
-  if(!still){if(playing)clock+=dt*config.idleSpeed;if(!introHeld)elapsed+=dt;}
-  for(const axis of ['x','y'])pointer[axis]+=(target[axis]-pointer[axis])*(1-Math.exp(-dt*10));pointer.force+=(target.force-pointer.force)*(1-Math.exp(-dt*7));if(still)pointer.force=0;
-  hover+=(hoverTarget-hover)*(1-Math.exp(-dt*8));if(still)hover=0;
-  const animating=!still&&(intro<1||(playing&&config.idleSpeed>0&&config.idleAmount>0)||pointer.force>.001||target.force>0||Math.abs(hover-hoverTarget)>.001);
-  let drew=false;
-  if(draw&&((animating&&(!introHeld||intro>0))||dirty||shown!==lastDrawProgress||worldScroll!==lastWorldScroll)){
-   // How much of the stage the section below covers at the rendered progress. Measured from the real
-   // layout (the cover's distance from the hero's top), so the glass follows the actual section.
-   const coverOffset=cover?coverTop-rect.top:metrics.travel;
-   const coverage=still?0:clamp01((h+shown*metrics.travel-coverOffset)/h);
-   try{draw(intro,still?0:shown,coverage);lastDrawProgress=shown;lastWorldScroll=worldScroll;drew=true;}
-   catch(e){draw=null;hasGL=false;canvas.style.visibility='hidden';setMode('fallback');release();onStatus('Statisk fallback: '+(e.message||e));}
-  }
-  // Only consecutive drawn frames say anything about rendering cost.
-  if(drew&&drewLastFrame)trackFrame(frameMs,now);
-  drewLastFrame=drew;dirty=false;
-  if(hasGL&&now-stats.lastReport>500){stats.lastReport=now;onStats(describe());}
- }
- raf=requestAnimationFrame(frame);
- return {setConfig,seek,replay(){introHeld=false;elapsed=0;clock=0;dirty=true;seek(0);},startIntro(){if(!introHeld)return;introHeld=false;elapsed=0;dirty=true;},setPlaying(value){playing=Boolean(value);dirty=true;},dispose(){if(disposed)return;disposed=true;cancelAnimationFrame(raf);events.abort();observer.disconnect();release();}};
-}
-
-return {mountGlassArc};
-})();
-modules.controls=(()=>{
-const {DEFAULT_CONFIG,CONTROLS,normalizeConfig,scrollMetrics}=modules.config;
-const TOGGLES=new Set(CONTROLS.filter(c=>c.toggle).map(c=>c.key));
-const formatValue=(key,value)=>TOGGLES.has(key)?(value>=.5?'på':'av'):key==='separationStart'||key==='separationEnd'?Math.round(value*100)+'%':String(Number(value.toFixed(3)));
-/** Optional development-only panel. Returns hooks for the renderer and cleanup. */
-function mountGlassControls(host,stage,initialConfig={},{open=true}={}){
- let config=normalizeConfig(initialConfig),engine=null,playing=true,progress=0;
- const panel=document.createElement('details');panel.className='ga-controls';panel.dataset.gaControls='';panel.open=open;
- panel.innerHTML='<summary>Glass Arc</summary><div class="ga-actions"><button type="button" data-action="replay" title="Spill introen på nytt">Intro</button><button type="button" data-action="pause" title="Frys idle-bevegelsen">Frys</button><button type="button" data-action="reset">Reset alle</button><button type="button" data-action="copy" title="Kopier JSON">Kopier</button><button type="button" data-action="download" title="Last ned JSON">Last ned</button></div><div class="ga-actions"><label for="ga-preview-progress">Scroll</label><input id="ga-preview-progress" data-progress type="range" min="0" max="100" step="1" value="0"><output data-progress-out>0%</output></div><div data-metrics class="ga-status"></div><div data-groups></div><div data-stats class="ga-status"></div><div data-status class="ga-status" role="status"></div>';
- // Unique slider ID even when more than one instance is mounted.
- const seek=panel.querySelector('[data-progress]');seek.id='ga-progress-'+Math.random().toString(36).slice(2);panel.querySelector('label').htmlFor=seek.id;
- const rows=new Map();for(const group of [...new Set(CONTROLS.map(c=>c.group))]){const heading=document.createElement('div');heading.className='ga-heading';heading.textContent=group;const grid=document.createElement('div');grid.className='ga-grid';panel.querySelector('[data-groups]').append(heading,grid);
- for(const spec of CONTROLS.filter(c=>c.group===group)){
-  // A div, not a label: a label would forward clicks on the name to the reset button.
-  const row=document.createElement('div');row.className='ga-param';const name=document.createElement('span');name.textContent=spec.label;name.title=spec.label;const val=document.createElement('output');
-  const reset=document.createElement('button');reset.type='button';reset.className='ga-reset';reset.textContent='×';
-  reset.title=reset.ariaLabel=`Tilbakestill ${spec.label} til ${formatValue(spec.key,DEFAULT_CONFIG[spec.key])}`;
-  reset.addEventListener('click',()=>{config={...config,[spec.key]:DEFAULT_CONFIG[spec.key]};sync();engine?.setConfig(config);});
-  const input=document.createElement('input');input.setAttribute('aria-label',spec.label);
-  if(spec.toggle){input.type='checkbox';row.classList.add('ga-toggle');}else{input.type='range';input.min=spec.min;input.max=spec.max;input.step=spec.step;}
-  row.append(name,reset,val,input);grid.append(row);rows.set(spec.key,{input,val,reset});
-  input.addEventListener(spec.toggle?'change':'input',()=>{config={...config,[spec.key]:spec.toggle?(input.checked?1:0):Number(input.value)};sync();engine?.setConfig(config);});
- }}
- const status=panel.querySelector('[data-status]');const say=text=>{status.textContent=text;};
- function sync(){for(const [key,{input,val,reset}] of rows){if(TOGGLES.has(key))input.checked=config[key]>=.5;else input.value=config[key];val.value=formatValue(key,config[key]);reset.dataset.changed=String(config[key]!==DEFAULT_CONFIG[key]);}setProgress(progress,scrollMetrics(stage.offsetHeight,config));}
- function setProgress(p,m){progress=p;seek.value=Math.round(p*100);panel.querySelector('[data-progress-out]').value=seek.value+'%';panel.querySelector('[data-metrics]').textContent=`Cover fra ${Math.round(m.coverStartProgress*100)||0} % scroll · separasjon ${Math.round(config.separationStart*100)}–${Math.round(Math.max(config.separationStart+.05,config.separationEnd)*100)} %`;}
- function setConfig(next){config=normalizeConfig(next);sync();engine?.setConfig(config);}
- seek.oninput=()=>engine?.seek(Number(seek.value)/100);
- panel.querySelector('[data-action=replay]').onclick=()=>engine?.replay();
- panel.querySelector('[data-action=pause]').onclick=e=>{playing=!playing;engine?.setPlaying(playing);e.currentTarget.textContent=playing?'Frys':'Fortsett';};
- panel.querySelector('[data-action=reset]').onclick=()=>setConfig(DEFAULT_CONFIG);
- const json=()=>JSON.stringify(config,null,2);
- panel.querySelector('[data-action=copy]').onclick=async()=>{try{await navigator.clipboard.writeText(json());say('JSON kopiert.');}catch{const el=document.createElement('textarea');el.value=json();el.setAttribute('aria-label','Glass Arc JSON');panel.append(el);el.select();say('Marker og kopier JSON manuelt.');}};
- panel.querySelector('[data-action=download]').onclick=()=>{const url=URL.createObjectURL(new Blob([json()],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='glass-arc-config.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
- const stats=panel.querySelector('[data-stats]');
- host.append(panel);sync();return {connect(value){engine=value;},setConfig,setProgress,setStatus:say,setStats(text){stats.textContent=text;},dispose(){panel.remove();engine=null;}};
-}
-
-return {mountGlassControls};
-})();
-const {DEFAULT_CONFIG}=modules.config;const {mountGlassArc}=modules.renderer;const {mountGlassControls}=modules.controls;
+const {DEFAULT_CONFIG,mountGlassArc,mountGlassControls}=GlassArcPreview;
 const hero=document.getElementById('hero'),stage=document.getElementById('stage'),canvas=document.getElementById('canvas');const panel=mountGlassControls(document.getElementById('root'),stage,DEFAULT_CONFIG);const engine=mountGlassArc({hero,stage,canvas,config:DEFAULT_CONFIG,onProgress:panel.setProgress,onStatus:panel.setStatus,onStats:panel.setStats});panel.connect(engine);
 </script></body></html>

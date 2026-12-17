@@ -92,3 +92,16 @@ const noSplit={...c,separationStrength:0};
 assert.ok(spread(storyBuild(anchors[1],1.8))>spread(storyBuild(anchors[1],1.8,anchors,noSplit))*1.3);
 assert.ok(spread(storyBuild(anchors[3],1.8))>spread(storyBuild(anchors[3],1.8,anchors,noSplit))*1.2);
 console.log(storyChecks+' content-aware arc checks passed; max position step '+maxStoryStep.toFixed(5)+', normal step '+maxStoryNormal.toFixed(5)+', desktop folds '+maxFold);
+
+// Pin the whole-object transform: scrolling must still bend the core, not just translate it.
+const coreFlow=scroll=>{
+ const p=makeStory(scroll,0,null,anchors);
+ const from=p.from.slice(),to=p.to.slice();from[4]=to[4]=1;
+ const pose={...p,x:0,y:0,angle:0,scale:1,fan:0,from,to};
+ return transformStoryLayer(geometry(LAYERS[2],1.8,.5,1,0,null,c).vertices,2,1.8,pose,c);
+};
+const flowA=coreFlow(anchors[1]*.35),flowB=coreFlow(anchors[1]*.70);
+let minFlow=Infinity,maxFlow=-Infinity;
+for(let i=0;i<flowA.length;i+=6){const dy=flowB[i+1]-flowA[i+1];minFlow=Math.min(minFlow,dy);maxFlow=Math.max(maxFlow,dy);}
+assert.ok(maxFlow-minFlow>.08,'core must flex along its length, not move as a rigid strip');
+console.log('Core deformation range with rigid movement removed: '+(maxFlow-minFlow).toFixed(3));
