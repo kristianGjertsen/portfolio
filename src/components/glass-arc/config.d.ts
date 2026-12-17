@@ -7,6 +7,7 @@ export interface GlassArcConfig {
  glassClarity:number;
  dispersion:number;
  ribbonWidth:number;
+ mouseMode:number;
  mouseStrength:number;
  mouseRadius:number;
  idleAmount:number;
