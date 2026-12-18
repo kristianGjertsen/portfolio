@@ -98,7 +98,7 @@ function ProjectBigCard({ project, onClose }: ProjectBigCardProps) {
       role="presentation"
     >
       <div
-        className={`flex max-h-[calc(100dvh-2rem)] w-full max-w-7xl flex-col overflow-hidden rounded-[2rem] border border-sand/80 bg-white shadow-card sm:max-h-[calc(100dvh-3rem)] ${layout.card}`}
+        className={`flex max-h-[calc(100dvh-2rem)] w-full max-w-7xl flex-col overflow-hidden rounded-[2rem] border border-sand/80 bg-card shadow-card sm:max-h-[calc(100dvh-3rem)] ${layout.card}`}
         onClick={(event) => event.stopPropagation()}
         role="dialog"
         aria-modal="true"
@@ -136,8 +136,8 @@ function ProjectBigCard({ project, onClose }: ProjectBigCardProps) {
               {previewUrl ? (
                 <>
                   {showPreviewChoice ? (
-                    <div className="absolute inset-0 z-10 flex overflow-y-auto overscroll-contain bg-white/95 p-4 text-center">
-                      <div className="m-auto max-w-md shrink-0 rounded-2xl border border-sand/80 bg-white p-6 shadow-card">
+                    <div className="absolute inset-0 z-10 flex overflow-y-auto overscroll-contain bg-card/95 p-4 text-center">
+                      <div className="m-auto max-w-md shrink-0 rounded-2xl border border-sand/80 bg-card p-6 shadow-card">
                         <p className="text-sm leading-relaxed text-ink/75 sm:text-base">
                           {t("preview_external_notice")}
                         </p>

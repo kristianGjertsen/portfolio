@@ -1,149 +1,95 @@
 import { useTranslation } from "react-i18next";
-import { useEffect, useState } from "react";
 
 import PageButton from "../../components/elements/PageButton";
 import Layout from "../../components/elements/Layout";
-
-import "./animateFrontPage.css";
+import { GlassArc, type GlassArcConfig } from "../../components/glass-arc";
+import glassArcConfig from "./glassArcConfig.json";
 
 import bg_noIcon from "../../assets/back3_overlay_fill.png";
 import lineOnly from "../../assets/back3LineOnly.png";
 
 type FrontPageProps = {
-    startLineAnimation?: boolean;
+    startIntro?: boolean;
 };
 
-const preloadImage = (src: string): Promise<void> => {
-    return new Promise((resolve) => {
-        const image = new Image();
+const GLASS_ARC_CONFIG: Partial<GlassArcConfig> = glassArcConfig;
 
-        const done = () => resolve();
+const fallbackLayerStyle = {
+    backgroundSize: "100% 100%",
+    backgroundRepeat: "no-repeat",
+} as const;
 
-        image.onload = done;
-        image.onerror = done;
-        image.src = src;
-
-        if (image.complete) {
-            if (typeof image.decode === "function") {
-                image.decode().catch(() => undefined).finally(done);
-            } else {
-                done();
-            }
-        }
-    });
-};
-
-function FrontPage({
-    startLineAnimation = true,
-}: FrontPageProps) {
+function FrontPage({ startIntro = true }: FrontPageProps) {
     const { t } = useTranslation("home");
-
-    const [canAnimate, setCanAnimate] = useState(false);
-
-    useEffect(() => {
-        if (!startLineAnimation) {
-            return;
-        }
-
-        let cancelled = false;
-        let frame1 = 0;
-        let frame2 = 0;
-
-        const prepareAnimation = async () => {
-            await Promise.all([
-                preloadImage(bg_noIcon),
-                preloadImage(lineOnly),
-            ]);
-
-            if (cancelled) return;
-
-            frame1 = requestAnimationFrame(() => {
-                frame2 = requestAnimationFrame(() => {
-                    if (!cancelled) {
-                        setCanAnimate(true);
-                    }
-                });
-            });
-        };
-
-        prepareAnimation();
-
-        return () => {
-            cancelled = true;
-            cancelAnimationFrame(frame1);
-            cancelAnimationFrame(frame2);
-        };
-    }, [startLineAnimation]);
+    const tagline = t("tagline");
 
     return (
         <Layout
-            className={`frontpage relative flex min-h-[100dvh] flex-col bg-[#d1e0ec] text-ink ${startLineAnimation && canAnimate ? "is-loaded" : ""}`}
-            mainClassName="relative flex flex-1 items-center justify-center px-3 py-3 text-center sm:px-6 sm:py-8"
+            className="relative flex h-[100dvh] flex-col overflow-hidden [&>header]:shrink-0 bg-header text-ink"
+            mainClassName="relative min-h-0"
+            hideFooter
         >
-            <div
-                className="pointer-events-none absolute inset-0"
-                style={{
-                    backgroundImage: `url(${bg_noIcon})`,
-                    backgroundSize: "100% 100%",
-                    backgroundRepeat: "no-repeat",
-                }}
-            />
+            <div className="h-full">
+                <GlassArc
+                    config={GLASS_ARC_CONFIG}
+                    startIntro={startIntro}
+                    fallback={
+                        <>
+                            <div
+                                className="absolute inset-0"
+                                style={{ ...fallbackLayerStyle, backgroundImage: `url(${bg_noIcon})` }}
+                            />
+                            <div
+                                className="absolute inset-0"
+                                style={{ ...fallbackLayerStyle, backgroundImage: `url(${lineOnly})` }}
+                            />
+                        </>
+                    }
+                    heroContent={
+                        <div className="flex w-full max-w-2xl flex-col items-center">
+                            {tagline ? (
+                                <p className="mb-6 text-xs uppercase tracking-[0.4em] text-ink/60">
+                                    {tagline}
+                                </p>
+                            ) : null}
 
-            <div className="line-animation pointer-events-none absolute inset-0">
-                <div className="line-reveal">
-                    <div
-                        className="line-reveal-image"
-                        style={{
-                            backgroundImage: `url(${lineOnly})`,
-                            backgroundSize: "100% 100%",
-                            backgroundRepeat: "no-repeat",
-                        }}
-                    />
-                </div>
-            </div>
+                            <h1 className="text-5xl tracking-[-0.02em] sm:text-6xl lg:text-7xl">
+                                {t("title")}
+                            </h1>
 
-            <div className="relative z-10 w-full max-w-2xl rounded-xl border-4 border-white/50 bg-white/30 p-6 shadow-2xl backdrop-blur-lg sm:border-8 sm:p-14 lg:p-20">
-                <p className="text-xs uppercase tracking-[0.4em] text-ink/60">
-                    {t("tagline")}
-                </p>
+                            <p className="mt-4 max-w-xl text-lg text-ink/80">
+                                {t("description")}
+                            </p>
 
-                <h1 className="mt-6 text-6xl sm:text-6xl lg:text-7xl">
-                    {t("title")}
-                </h1>
-
-                <p className="mt-4 max-w-xl text-lg text-black">
-                    {t("description")}
-                </p>
-
-                <div className="mt-8 grid w-full grid-cols-2 gap-3 min-[520px]:grid-cols-4 sm:gap-4">
-                    <PageButton
-                        to="/projects"
-                        variant="white"
-                        label={t("cta_project")}
-                        className="!min-w-0 !px-3"
-                    />
-
-                    <PageButton
-                        to="/about"
-                        variant="white"
-                        label={t("cta_about")}
-                        className="!min-w-0 !px-3"
-                    />
-
-                    <PageButton
-                        to="/cv"
-                        variant="white"
-                        label="CV"
-                        className="!min-w-0 !px-3"
-                    />
-
-                    <PageButton
-                        to="/contact"
-                        variant="white"
-                        label={t("cta_contact")}
-                        className="!min-w-0 !px-3"
-                    />
-                </div>
+                            <div className="mt-8 grid w-full grid-cols-2 gap-3 min-[520px]:grid-cols-4 sm:gap-4">
+                                <PageButton
+                                    to="/projects"
+                                    variant="white"
+                                    label={t("cta_project")}
+                                    className="!min-w-0 !px-3"
+                                />
+                                <PageButton
+                                    to="/about"
+                                    variant="white"
+                                    label={t("cta_about")}
+                                    className="!min-w-0 !px-3"
+                                />
+                                <PageButton
+                                    to="/cv"
+                                    variant="white"
+                                    label="CV"
+                                    className="!min-w-0 !px-3"
+                                />
+                                <PageButton
+                                    to="/contact"
+                                    variant="white"
+                                    label={t("cta_contact")}
+                                    className="!min-w-0 !px-3"
+                                />
+                            </div>
+                        </div>
+                    }
+                />
             </div>
         </Layout>
     );

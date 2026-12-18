@@ -1,0 +1,23 @@
+{
+  "blueStrength": 2.5,
+  "goldStrength": 0.7,
+  "punch": 1.09,
+  "chromeStrength": 0.55,
+  "gloss": 0.62,
+  "glassClarity": 1.8,
+  "dispersion": 0.011,
+  "ribbonWidth": 1,
+  "mouseMode": 2,
+  "mouseStrength": 1.6,
+  "mouseRadius": 0.4,
+  "idleAmount": 2,
+  "idleSpeed": 0.75,
+  "maxPixelRatio": 2,
+  "adaptiveResolution": 1,
+  "msaaSamples": 0,
+  "supersampling": 1,
+  "resampleFilter": 1,
+  "backFilter": 1,
+  "specularAA": 1,
+  "fxaa": 0
+}

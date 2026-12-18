@@ -18,7 +18,7 @@ function Header() {
   ];
 
   return (
-    <header className="sticky top-0 z-50 flex items-center justify-between bg-inherit px-6 py-4 text-ink shadow-lg backdrop-blur-none">
+    <header data-site-header className="sticky top-0 z-50 flex items-center justify-between bg-header px-6 py-4 text-ink shadow-lg backdrop-blur-none">
       {/* Venstre side */}
       <div className="flex items-center gap-10">
         <Link
@@ -76,7 +76,7 @@ function Header() {
                   className={({ isActive }) =>
                     [
                       "relative transition hover:text-ink whitespace-nowrap",
-                      "after:absolute after:left-0 after:-bottom-2 after:h-[1px] after:w-full after:bg-ink/40 after:origin-left after:scale-x-0 after:transition-transform after:duration-300 hover:after:scale-x-100",
+                      "after:absolute after:left-0 after:-bottom-2 after:h-[1px] after:w-full after:bg-accent after:origin-left after:scale-x-0 after:transition-transform after:duration-300 hover:after:scale-x-100",
                       isActive ? "text-ink after:scale-x-100" : "after:scale-x-0",
                     ].join(" ")
                   }
@@ -97,7 +97,7 @@ function Header() {
           <button
             tabIndex={-1}
             type="button"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-[#90a6bb] bg-white/90 text-ink transition hover:bg-white md:hidden"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-[#90a6bb] bg-card/90 text-ink transition hover:bg-card md:hidden"
             aria-label={isMenuOpen ? t("close_menu") : t("open_menu")}
             aria-expanded={isMenuOpen}
             onClick={() => setIsMenuOpen((prev) => !prev)}
@@ -112,7 +112,7 @@ function Header() {
       </div>
 
       {isMenuOpen && (
-        <div className="absolute right-3 top-full mt-3 w-[13rem] rounded-xl border border-sand/80 bg-white p-4 text-[0.75rem] uppercase tracking-[0.25em] text-ink/80 shadow-card backdrop-blur md:hidden">
+        <div className="absolute right-3 top-full mt-3 w-[13rem] rounded-xl border border-sand/80 bg-card p-4 text-[0.75rem] uppercase tracking-[0.25em] text-ink/80 shadow-card backdrop-blur md:hidden">
           {/* Mobilmeny med aktiv underline */}
           <nav className="flex flex-col gap-3 text-[0.9rem] uppercase tracking-[0.35em] text-ink/80">
             {navItems.map((item) => (

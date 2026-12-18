@@ -5,6 +5,11 @@
   "cta_contact": "Kontakt",
   "cta_project": "Prosjekter",
   "cta_about": "Om meg",
+  "featured": {
+    "tagline": "Nylig arbeid",
+    "title": "Utvalgte prosjekter",
+    "view_all": "Se alle prosjekter"
+  },
   "error": {
     "tagline": "Prosjekter",
     "title": "Kristian Gjertsen",
@@ -25,5 +30,12 @@
     ],
     "launching": "Starter...",
     "skip": "Hopp over intro"
+  },
+  "story": {
+    "about": "Om meg",
+    "playground": "Fra idé til eksperiment",
+    "experiment": "Glassbåndet øverst på siden er et eksperiment med 3D-geometri, lysbrytning og rolig bevegelse. Her møtes design og programmering.",
+    "contact": "Ta gjerne kontakt.",
+    "contactText": "Interessert i et prosjekt, samarbeid eller en prat?"
   }
 }

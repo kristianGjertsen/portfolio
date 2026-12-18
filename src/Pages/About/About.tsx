@@ -17,12 +17,9 @@ function About() {
                 <h1 className="text-4xl sm:text-5xl lg:text-6xl">
                     {t("title")}
                 </h1>
-                <p className="mt-4 max-w-3xl text-base text-ink/70 sm:text-lg">
-                    {t("lead")}
-                </p>
 
                 <div className="mt-12 grid gap-6 lg:grid-cols-2">
-                    <section className="rounded-xl border border-sand/80 bg-white/85 p-6 shadow-card lg:col-span-2">
+                    <section className="rounded-xl border border-sand/80 bg-card/85 p-6 shadow-card lg:col-span-2">
                         <p className="text-sm uppercase tracking-[0.24em]">
                             {education.label}
                         </p>
@@ -37,7 +34,7 @@ function About() {
                     {[studentRole, soleProprietorship].map((section) => (
                         <section
                             key={section.title}
-                            className="flex min-h-64 flex-col rounded-xl border border-sand/80 bg-white/85 p-6 shadow-card"
+                            className="flex min-h-64 flex-col rounded-xl border border-sand/80 bg-card/85 p-6 shadow-card"
                         >
                             <p className="text-sm uppercase tracking-[0.24em]">
                                 {section.label}

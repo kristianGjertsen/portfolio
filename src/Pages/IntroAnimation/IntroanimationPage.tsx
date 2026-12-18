@@ -208,7 +208,7 @@ function IntroanimationPage({ version }: IntroAnimationProps) {
 
     const errorView = <FrontPageError />;
     const finalView = version ?? (
-        <FrontPage startLineAnimation={finalAnimationReady} />
+        <FrontPage startIntro={finalAnimationReady} />
     );
 
     const handleOverlayTransitionEnd = (
