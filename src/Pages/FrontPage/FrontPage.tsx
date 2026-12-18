@@ -25,7 +25,7 @@ function FrontPage({ startIntro = true }: FrontPageProps) {
 
     return (
         <Layout
-            className="relative flex h-[100dvh] flex-col overflow-hidden [&>header]:shrink-0 bg-[#d1e0ec] text-ink"
+            className="relative flex h-[100dvh] flex-col overflow-hidden [&>header]:shrink-0 bg-header text-ink"
             mainClassName="relative min-h-0"
             hideFooter
         >
