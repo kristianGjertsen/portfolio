@@ -9,14 +9,11 @@ import bg_noIcon from "../../assets/back3_overlay_fill.png";
 import lineOnly from "../../assets/back3LineOnly.png";
 
 type FrontPageProps = {
-    /** Glassbåndet tegnes først når introen er ferdig og overlayet har fadet ut. */
     startIntro?: boolean;
 };
 
-// Stabil konfigurasjon for glasslinjens materiale og idle-animasjon.
 const GLASS_ARC_CONFIG: Partial<GlassArcConfig> = glassArcConfig;
 
-// Det gamle bakgrunnsbildet brukes som statisk fallback uten WebGL 2.
 const fallbackLayerStyle = {
     backgroundSize: "100% 100%",
     backgroundRepeat: "no-repeat",
@@ -36,7 +33,6 @@ function FrontPage({ startIntro = true }: FrontPageProps) {
                 <GlassArc
                     config={GLASS_ARC_CONFIG}
                     startIntro={startIntro}
-                    debug={import.meta.env.DEV}
                     fallback={
                         <>
                             <div

@@ -1,32 +1,30 @@
-import {geometry,LAYERS,INDICES,LAYER_FLOATS} from './geometry.js';
+import {geometry,blueBoost,LAYERS,INDICES,LAYER_FLOATS} from './geometry.js';
 import {fullVS,meshVS,depthFS,backFS,backgroundFS,finalFS,frontFS,copyFS,resampleFS,fxaaFS} from './shaders.js';
 import {normalizeConfig} from './config.js';
 
-/** Upper bound for internal render pixels (about 4K), e.g. with supersampling on a large Retina screen. */
 const MAX_INTERNAL_PIXELS=8.3e6;
-/** Upper bound for internal pixels × MSAA samples (about 250 MB of multisampled HDR colour + depth). */
-const MAX_MSAA_SAMPLES_TOTAL=21e6;
-/** Adaptive resolution steps, relative to the configured internal resolution. */
-const QUALITY_STEPS=[1,.85,.72,.6,.5,.42,.35];
-/** Adaptive resolution never goes below this many internal pixels per CSS pixel. */
-const MIN_ADAPTIVE_RATIO=.75;
-/** Frame interval the adaptive resolution aims for (60 fps), and the average that counts as too slow
- *  (below ~55 fps, i.e. regularly dropped frames at 60 Hz) or as having headroom (at the refresh limit). */
-const TARGET_FRAME_MS=16.7,SLOW_FRAME_MS=18,FAST_FRAME_MS=17.4;
-/** Frames per measurement window, frames ignored after a change, and the wait before stepping back up. */
-const PERF_WINDOW=16,PERF_WARMUP=8,STEP_UP_DELAY_MS=12000;
-/** The slowest frames of each window that are ignored, so a single hitch (GC, page work) does not count. */
-const PERF_TRIM=2;
-/** Vertex buffers uploaded in rotation, so a frame never overwrites one the GPU is still reading. */
-const VERTEX_RING=3;
-/** Settings that change the render targets; changing one restarts the adaptive measurement. */
-const RESOLUTION_KEYS=['maxPixelRatio','supersampling','msaaSamples','adaptiveResolution'];
 
-/** Browser-only renderer. No React state updates per animation frame. */
+const MAX_MSAA_SAMPLES_TOTAL=21e6;
+
+const QUALITY_STEPS=[1,.85,.72,.6,.5,.42,.35];
+
+const MIN_ADAPTIVE_RATIO=.75;
+
+const TARGET_FRAME_MS=16.7,SLOW_FRAME_MS=18,FAST_FRAME_MS=17.4;
+
+const PERF_WINDOW=16,PERF_WARMUP=8,STEP_UP_DELAY_MS=12000;
+
+const PERF_TRIM=2;
+
+const VERTEX_RING=3;
+
+const RESOLUTION_KEYS=['maxPixelRatio','supersampling','msaaSamples','adaptiveResolution'];
+const clamp01=x=>Math.max(0,Math.min(1,x)),ease=x=>{x=clamp01(x);return x*x*(3-2*x);};
+
 export function mountGlassArc({canvas,stage,config:initialConfig,holdIntro=false,onStatus=()=>{},onStats=()=>{}}){
- let config=normalizeConfig(initialConfig),disposed=false,introHeld=Boolean(holdIntro),raf=0,clock=0,playing=true,prev=performance.now(),dirty=true;
+ let config=normalizeConfig(initialConfig),disposed=false,introHeld=Boolean(holdIntro),raf=0,clock=0,elapsed=0,intro=0,playing=true,prev=performance.now(),dirty=true;
  let drewLastFrame=false;
- // Adaptive resolution state, see trackFrame().
+
  let quality=0,lastStepDown=-Infinity,configuredRatio=1;const perf={warmup:PERF_WARMUP*2,times:new Float64Array(PERF_WINDOW),frames:0,fastWindows:0};
  const stats={fps:0,lastReport:0};
  const reduced=matchMedia('(prefers-reduced-motion: reduce)'),events=new AbortController(),opts={signal:events.signal};
@@ -41,7 +39,7 @@ export function mountGlassArc({canvas,stage,config:initialConfig,holdIntro=false
  setConfig(config);
  function stopPointer(){target.force=0;dirty=true;}
  function onPointer(event){
-  if(event.pointerType==='touch'||reduced.matches||event.target.closest?.('[data-ga-controls]')){stopPointer();return;}
+  if(event.pointerType==='touch'||reduced.matches){stopPointer();return;}
   const rect=stage.getBoundingClientRect();if(!rect.height)return;
   target.x=(event.clientX-rect.left-rect.width*.5)/rect.height;
   target.y=(rect.height*.5-(event.clientY-rect.top))/rect.height;
@@ -55,12 +53,9 @@ export function mountGlassArc({canvas,stage,config:initialConfig,holdIntro=false
  reduced.addEventListener('change',()=>{stopPointer();pointer.force=0;},opts);
  const observer=new ResizeObserver(()=>{dirty=true;});observer.observe(stage);
 
- // Frame timing: feeds the stats line and, when enabled, the adaptive resolution.
- // When frames are slow it jumps straight to the step that should reach ~60 fps (cost is roughly
- // proportional to the pixel count), so a slow machine is smooth within a second or two instead of one
- // small step every few seconds. It steps back up one step at a time after sustained frames at the refresh
- // limit, never within STEP_UP_DELAY_MS of a step down, so it cannot oscillate.
- // Configured internal pixels per CSS pixel, limited by the memory budget (n = MSAA samples).
+
+
+
  function baseRatio(n){
   const cw=Math.max(1,canvas.clientWidth),ch=Math.max(1,canvas.clientHeight);
   const ratio=Math.min(devicePixelRatio||1,config.maxPixelRatio)*config.supersampling;
@@ -73,7 +68,7 @@ export function mountGlassArc({canvas,stage,config:initialConfig,holdIntro=false
   return last;
  }
  function trackFrame(ms,now){
-  if(ms<=0||ms>250)return; // Tab switch, debugger pause and similar.
+  if(ms<=0||ms>250)return;
   stats.fps=stats.fps?stats.fps*.9+100/ms:1000/ms;
   if(!config.adaptiveResolution)return;
   if(perf.warmup>0){perf.warmup--;return;}
@@ -92,16 +87,14 @@ export function mountGlassArc({canvas,stage,config:initialConfig,holdIntro=false
  }
 
  try{
- // The canvas only receives full-screen post passes, so it needs no MSAA or depth buffer.
- // Meshes are drawn into the offscreen HDR targets, which have their own (optionally multisampled) depth.
+
  const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:false});
  if(!gl)throw Error('WebGL 2 er ikke tilgjengelig.');
  if(!gl.getExtension('EXT_color_buffer_float'))throw Error('HDR-render targets er ikke tilgjengelige.');
  const maxSize=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE),gl.getParameter(gl.MAX_RENDERBUFFER_SIZE));
  const supportedSamples=[...(gl.getInternalformatParameter(gl.RENDERBUFFER,gl.RGBA16F,gl.SAMPLES)||[])].sort((a,b)=>b-a);
  const resources={programs:[],buffers:[],vaos:[]};
- // Render targets. scene: [src, dst, back] at internal size. msaa: multisampled colour+depth at internal size.
- // inter: horizontal resample result (output width × internal height). ldr: tonemapped image for FXAA.
+
  let scene=[],msaa=null,inter=null,ldr=null,W=0,H=0,OW=0,OH=0,samples=0,capped=false,msaaFailed=false,layoutKey='';
  function removeTarget(a){if(!a)return;gl.deleteFramebuffer(a.f);if(a.t)gl.deleteTexture(a.t);if(a.depthTex)gl.deleteTexture(a.depthTex);for(const rb of a.rbs??[])gl.deleteRenderbuffer(rb);}
  function removeTargets(){for(const a of scene)removeTarget(a);removeTarget(msaa);removeTarget(inter);removeTarget(ldr);scene=[];msaa=inter=ldr=null;}
@@ -113,10 +106,8 @@ export function mountGlassArc({canvas,stage,config:initialConfig,holdIntro=false
  const vf=(p,n,v)=>gl.uniform1f(loc(p,n),v),vi=(p,n,v)=>gl.uniform1i(loc(p,n),v),v2=(p,n,x,y)=>gl.uniform2f(loc(p,n),x,y);
  function tex(p,n,t,slot){gl.activeTexture(gl.TEXTURE0+slot);gl.bindTexture(gl.TEXTURE_2D,t);vi(p,n,slot);}
 
- // Vertex data for all layers, uploaded once per frame. The CPU-side arrays are allocated once and reused,
- // so drawing produces no garbage. The upload rotates through VERTEX_RING buffers: overwriting a buffer the
- // GPU is still drawing from makes the browser wait for the GPU (measured: >90 % of frame-loop CPU time),
- // so CPU and GPU could never work in parallel. Each ring slot has its own VAO per layer.
+
+
  const vertexData=new Float32Array(LAYER_FLOATS*LAYERS.length);
  const meshes=LAYERS.map((_,i)=>({vertices:vertexData.subarray(i*LAYER_FLOATS,(i+1)*LAYER_FLOATS),indices:INDICES}));
  const quad=gl.createVertexArray(),ibo=gl.createBuffer();resources.vaos.push(quad);resources.buffers.push(ibo);
@@ -147,8 +138,7 @@ export function mountGlassArc({canvas,stage,config:initialConfig,holdIntro=false
   const target={f,t,rbs};if(!complete()){removeTarget(target);throw Error('HDR framebuffer er ikke komplett.');}
   return target;
  }
- // Back faces: (packed normal, coverage) + packed depth (MRT). Cleared texels are all zero, which is what
- // makes hardware bilinear filtering validity-aware (see getBack() in the shader).
+
  function makeBackTarget(w,h){
   const f=gl.createFramebuffer(),rbs=[],tex2=(format,type)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,format,w,h,0,format===gl.R16F?gl.RED:gl.RGBA,type,null);for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);return t;};
   const t=tex2(gl.RGBA16F,gl.HALF_FLOAT),depthTex=tex2(gl.R16F,gl.HALF_FLOAT);
@@ -170,17 +160,16 @@ export function mountGlassArc({canvas,stage,config:initialConfig,holdIntro=false
   const target={f,rbs:[color,depth]};if(!complete()){removeTarget(target);return null;}
   return target;
  }
- // Largest supported sample count that does not exceed the request.
+
  function pickSamples(requested){if(requested<2||msaaFailed||!supportedSamples.length)return 0;return supportedSamples.find(n=>n<=requested)??supportedSamples[supportedSamples.length-1];}
 
  function resize(){
   const cw=canvas.clientWidth,ch=canvas.clientHeight,dpr=devicePixelRatio||1;
-  // Output is always at device resolution. If the browser had to rescale the canvas (e.g. 1.5x to 2x on
-  // Retina), thin highlights would crawl as they move; instead the renderer resamples with a proper filter.
+
   let ow=Math.max(2,Math.round(cw*dpr)),oh=Math.max(2,Math.round(ch*dpr));
   if(ow>maxSize||oh>maxSize){const k=maxSize/Math.max(ow,oh);ow=Math.max(2,Math.round(ow*k));oh=Math.max(2,Math.round(oh*k));}
   const n=pickSamples(config.msaaSamples);
-  // Adaptive steps scale the configured resolution after the memory cap, so every step is a real change.
+
   let ratio=configuredRatio=baseRatio(n);capped=ratio<Math.min(dpr,config.maxPixelRatio)*config.supersampling;
   if(config.adaptiveResolution)ratio*=QUALITY_STEPS[quality];
   let w=Math.max(2,Math.round(cw*ratio)),h=Math.max(2,Math.round(ch*ratio));
@@ -189,22 +178,21 @@ export function mountGlassArc({canvas,stage,config:initialConfig,holdIntro=false
   const key=[w,h,ow,oh,n,needInter,needLdr].join();
   if(key===layoutKey)return;
   layoutKey=key;removeTargets();W=w;H=h;OW=canvas.width=ow;OH=canvas.height=oh;
-  // With MSAA the depth test happens in the multisampled buffer, so the scene targets need no depth.
+
   scene=[makeTexture(w,h,{depth:!n}),makeTexture(w,h,{depth:!n}),makeBackTarget(w,h)];
   samples=0;
   if(n){msaa=makeMultisample(w,h,n);if(msaa)samples=n;else{msaaFailed=true;layoutKey='';resize();return;}}
   if(needInter)inter=makeTexture(ow,h);
   if(needLdr)ldr=makeTexture(ow,oh,{format:gl.RGBA8,type:gl.UNSIGNED_BYTE});
-  backDirty=null; // New textures start cleared.
+  backDirty=null;
  }
  function bindTo(f,w,h){gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.viewport(0,0,w,h);}
  const bind=a=>bindTo(a?a.f:null,W,H);
  function fullscreen(p,source){gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.useProgram(p);if(source)tex(p,'scene',source.t,0);gl.bindVertexArray(quad);gl.drawArrays(gl.TRIANGLES,0,3);}
  function drawMesh(p,aspect,face,vao,depthFunc=gl.LESS){gl.enable(gl.DEPTH_TEST);gl.depthFunc(depthFunc);gl.enable(gl.CULL_FACE);gl.cullFace(face);gl.useProgram(p);vf(p,'aspect',aspect);gl.bindVertexArray(vao);gl.drawElements(gl.TRIANGLES,INDICES.length,gl.UNSIGNED_SHORT,0);}
- // Copy (or resolve) a region between framebuffers. Blits are clipped by the scissor test too.
+
  function blit(fromF,toF,r){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,fromF);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,toF);scissor(r);gl.blitFramebuffer(r.x0,r.y0,r.x1,r.y1,r.x0,r.y0,r.x1,r.y1,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.bindFramebuffer(gl.READ_FRAMEBUFFER,null);}
- // Pixel bounds of each layer. Per-layer clears and copies only touch these regions, which gives
- // exactly the same image as full-screen passes (see the comments in draw()).
+
  const boxes=LAYERS.map(()=>({x0:0,y0:0,x1:0,y1:0})),full={x0:0,y0:0,x1:0,y1:0};let backDirty=null;
  function measureBoxes(aspect){
   for(let i=0;i<LAYERS.length;i++){
@@ -218,11 +206,10 @@ export function mountGlassArc({canvas,stage,config:initialConfig,holdIntro=false
  const union=(a,b)=>a?{x0:Math.min(a.x0,b.x0),y0:Math.min(a.y0,b.y0),x1:Math.max(a.x1,b.x1),y1:Math.max(a.y1,b.y1)}:b;
  const scissor=r=>gl.scissor(r.x0,r.y0,r.x1-r.x0,r.y1-r.y0);
 
- // Tonemap the HDR scene into the canvas (or into the LDR target when FXAA follows).
  function present(src){
   const ldrOut=config.fxaa>=.5&&ldr,out=ldrOut?ldr.f:null;
   if(W===OW&&H===OH||!inter){
-   // Same size: the original pass, unchanged. Different size without Mitchell: hardware bilinear.
+
    bindTo(out,OW,OH);fullscreen(programs.final,src);
   }else{
    const r=programs.resample;
@@ -236,8 +223,8 @@ export function mountGlassArc({canvas,stage,config:initialConfig,holdIntro=false
 
  draw=()=>{
   resize();const aspect=W/H;let [src,dst,back]=scene;setBackFilter(back);bind(src);fullscreen(programs.bg,null);
-  if(!introHeld){
-   for(let i=0;i<LAYERS.length;i++)geometry(LAYERS[i],aspect,clock,config,meshes[i].vertices,pointer);
+  if(!introHeld&&intro>.0001){
+   for(let i=0;i<LAYERS.length;i++)geometry(LAYERS[i],aspect,clock,config,meshes[i].vertices,pointer,intro);
    measureBoxes(aspect);full.x1=W;full.y1=H;
    const slot=vertexRing[ringSlot];ringSlot=(ringSlot+1)%VERTEX_RING;
    gl.bindBuffer(gl.ARRAY_BUFFER,slot.vbo);gl.bufferSubData(gl.ARRAY_BUFFER,0,vertexData);
@@ -245,21 +232,19 @@ export function mountGlassArc({canvas,stage,config:initialConfig,holdIntro=false
    for(let i=0;i<LAYERS.length;i++){
     const layer=LAYERS[i],vao=slot.vaos[i],box=boxes[i];
     if(box.x1<=box.x0||box.y1<=box.y0)continue;
-    // Back faces. Outside the previous layer's box the target is already empty, so clearing the
-    // union of both boxes leaves the whole texture exactly as a full clear would.
+
     bind(back);const clearBox=union(backDirty,box);scissor(clearBox);gl.clearColor(0,0,0,0);gl.clearDepth(1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     scissor(box);drawMesh(programs.back,aspect,gl.FRONT,vao);backDirty=box;
-    // dst holds the scene from before the previous layer; it only differs from src inside that layer's box.
-    // The first layer copies everything (dst still holds last frame).
+
     blit(src.f,dst.f,previousBox);
-    // With MSAA the layer is drawn into the multisampled buffer (pre-filled with the scene inside the box)
-    // and resolved into dst afterwards: edges get coverage-based anti-aliasing, the interior is shaded once.
+
     if(msaa){bind(msaa);scissor(box);fullscreen(programs.copy,src);}else{bind(dst);scissor(box);}
     gl.clear(gl.DEPTH_BUFFER_BIT);
-    // Depth pre-pass: afterwards each pixel runs the expensive glass shader once, for the nearest surface only.
+
     gl.colorMask(false,false,false,false);drawMesh(programs.depth,aspect,gl.BACK,vao);gl.colorMask(true,true,true,true);
     gl.useProgram(f);tex(f,'scene',src.t,0);tex(f,'back',back.t,1);tex(f,'backDepth',back.depthTex,2);v2(f,'resolution',W,H);vf(f,'ior',layer.core?1.49:1.46+.008*(i%4));vf(f,'thickness',layer.d);vf(f,'lightMode',0);vf(f,'layerId',i);vf(f,'materialMode',2);vf(f,'fade',1);
-    for(const key of ['blueStrength','goldStrength','punch','chromeStrength','gloss','glassClarity','dispersion','specularAA','backFilter'])vf(f,key,config[key]);
+    vf(f,'blueStrength',config.blueStrength*blueBoost(aspect));
+    for(const key of ['goldStrength','punch','chromeStrength','gloss','glassClarity','dispersion','specularAA','backFilter'])vf(f,key,config[key]);
     drawMesh(f,aspect,gl.BACK,vao,gl.EQUAL);
     if(msaa)blit(msaa.f,dst.f,box);
     [src,dst]=[dst,src];previousBox=box;
@@ -281,11 +266,16 @@ export function mountGlassArc({canvas,stage,config:initialConfig,holdIntro=false
  function frame(now){
   if(disposed)return;raf=requestAnimationFrame(frame);
   const frameMs=now-prev,dt=Math.min(.05,Math.max(0,frameMs/1000));prev=now;
-  // Read layout before any style writes below, so the reads never force a synchronous layout.
+
   if(document.hidden){drewLastFrame=false;return;}
   const rect=stage.getBoundingClientRect();
   if(!stage.offsetHeight||rect.bottom<=0||rect.top>=window.innerHeight){drewLastFrame=false;return;}
-  const animating=playing&&!reduced.matches&&!introHeld&&config.idleSpeed>0&&config.idleAmount>0;
+
+  const still=reduced.matches;
+  if(!still&&!introHeld&&intro<1)elapsed+=dt;
+  const introRunning=!still&&!introHeld&&intro<1;
+  intro=still||!hasGL?1:ease(elapsed/config.introDuration);
+  const animating=playing&&!still&&!introHeld&&config.idleSpeed>0&&config.idleAmount>0;
   if(animating)clock+=dt*config.idleSpeed;
   const interacting=pointer.force>0||target.force>0||(config.mouseMode!==0&&pointer.trail.some(p=>p.force>.0001));
   for(const axis of ['x','y'])pointer[axis]+=(target[axis]-pointer[axis])*(1-Math.exp(-dt*10));
@@ -293,15 +283,15 @@ export function mountGlassArc({canvas,stage,config:initialConfig,holdIntro=false
   if(reduced.matches||(!target.force&&pointer.force<.0001))pointer.force=0;
   for(let i=0;i<pointer.trail.length;i++){const p=pointer.trail[i],lead=i?pointer.trail[i-1]:pointer;const a=1-Math.exp(-dt*18);p.x+=(lead.x-p.x)*a;p.y+=(lead.y-p.y)*a;p.force+=(lead.force-p.force)*a;if(reduced.matches)p.force=0;}
   let drew=false;
-  if(draw&&(animating||interacting||dirty)){
+  if(draw&&(animating||introRunning||interacting||dirty)){
    try{draw();drew=true;}
    catch(e){draw=null;hasGL=false;canvas.style.visibility='hidden';setMode('fallback');release();onStatus('Statisk fallback: '+(e.message||e));}
   }
-  // Only consecutive drawn frames say anything about rendering cost.
+
   if(drew&&drewLastFrame)trackFrame(frameMs,now);
   drewLastFrame=drew;dirty=false;
   if(hasGL&&now-stats.lastReport>500){stats.lastReport=now;onStats(describe());}
  }
  raf=requestAnimationFrame(frame);
- return {setConfig,setPlaying(value){playing=Boolean(value);dirty=true;},startIntro(){if(!introHeld)return;introHeld=false;dirty=true;},dispose(){if(disposed)return;disposed=true;cancelAnimationFrame(raf);events.abort();observer.disconnect();release();}};
+ return {setConfig,setPlaying(value){playing=Boolean(value);dirty=true;},startIntro(){if(!introHeld)return;introHeld=false;elapsed=0;dirty=true;},replay(){introHeld=false;elapsed=0;intro=0;dirty=true;},dispose(){if(disposed)return;disposed=true;cancelAnimationFrame(raf);events.abort();observer.disconnect();release();}};
 }

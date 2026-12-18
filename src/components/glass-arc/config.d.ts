@@ -12,6 +12,7 @@ export interface GlassArcConfig {
  mouseRadius:number;
  idleAmount:number;
  idleSpeed:number;
+ introDuration:number;
  maxPixelRatio:number;
  adaptiveResolution:number;
  msaaSamples:number;

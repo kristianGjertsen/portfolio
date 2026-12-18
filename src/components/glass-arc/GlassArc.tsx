@@ -1,23 +1,32 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { DEFAULT_CONFIG, type GlassArcConfig } from './config.js';
-import { mountGlassArc, type GlassArcController } from './renderer.js';
-import { mountGlassControls } from './controls.js';
+import type { GlassArcController } from './renderer.js';
 import './glass-arc.css';
 
 export interface GlassArcProps {
   heroContent: ReactNode;
   config?: Partial<GlassArcConfig>;
-  /** Show parameter controls during development. */
-  debug?: boolean;
   fallback?: ReactNode;
-  /** Reveal the idle ribbon after the page intro overlay has finished. */
   startIntro?: boolean;
   className?: string;
 }
 
-export function GlassArc({heroContent,config=DEFAULT_CONFIG,debug=false,fallback,startIntro=true,className=''}:GlassArcProps) {
-  const root=useRef<HTMLDivElement>(null);
-  const panelRef=useRef<ReturnType<typeof mountGlassControls>|null>(null);
+function afterPageLoad(callback: () => void) {
+  let idle = 0, timer = 0;
+  const run = () => {
+    if (typeof window.requestIdleCallback === 'function') idle = window.requestIdleCallback(callback, { timeout: 1500 });
+    else timer = window.setTimeout(callback, 0);
+  };
+  if (document.readyState === 'complete') run();
+  else window.addEventListener('load', run, { once: true });
+  return () => {
+    window.removeEventListener('load', run);
+    if (idle) window.cancelIdleCallback(idle);
+    if (timer) window.clearTimeout(timer);
+  };
+}
+
+export function GlassArc({heroContent,config=DEFAULT_CONFIG,fallback,startIntro=true,className=''}:GlassArcProps) {
   const stage=useRef<HTMLDivElement>(null);
   const canvas=useRef<HTMLCanvasElement>(null);
   const controller=useRef<GlassArcController|null>(null);
@@ -26,25 +35,27 @@ export function GlassArc({heroContent,config=DEFAULT_CONFIG,debug=false,fallback
 
   useEffect(()=>{
     configRef.current=config;
-    if(panelRef.current)panelRef.current.setConfig(config);
-    else controller.current?.setConfig(config);
+    controller.current?.setConfig(config);
   },[config]);
   useEffect(()=>{
     startIntroRef.current=startIntro;
     if(startIntro)controller.current?.startIntro();
   },[startIntro]);
   useEffect(()=>{
-    if(!root.current||!stage.current||!canvas.current)return;
-    const panel=debug?mountGlassControls(root.current,configRef.current):null;
-    panelRef.current=panel;
-    const instance=mountGlassArc({stage:stage.current,canvas:canvas.current,config:configRef.current,holdIntro:!startIntroRef.current,onStatus:panel?.setStatus,onStats:panel?.setStats});
-    panel?.connect(instance);
-    controller.current=instance;
-    return ()=>{instance.dispose();panel?.dispose();panelRef.current=null;controller.current=null;};
-  },[debug]);
+    let disposed=false;
+    const cancel=afterPageLoad(()=>{
+      import('./renderer.js').then(({mountGlassArc})=>{
+        if(disposed||!stage.current||!canvas.current)return;
+        controller.current=mountGlassArc({stage:stage.current,canvas:canvas.current,config:configRef.current,holdIntro:!startIntroRef.current});
+      }).catch(()=>{
+        if(!disposed&&stage.current)stage.current.dataset.gaMode='fallback';
+      });
+    });
+    return ()=>{disposed=true;cancel();controller.current?.dispose();controller.current=null;};
+  },[]);
 
   return (
-    <div ref={root} className={`ga-layout ${className}`}>
+    <div className={`ga-layout ${className}`}>
       <div ref={stage} className="ga-stage">
         {fallback&&<div className="ga-fallback" aria-hidden="true">{fallback}</div>}
         <canvas ref={canvas} className="ga-canvas" aria-hidden="true" />

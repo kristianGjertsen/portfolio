@@ -1,4 +1,3 @@
-/** Glass material, idle motion and render quality. */
 export const DEFAULT_CONFIG=Object.freeze({
  blueStrength:2.5,
  goldStrength:0.7,
@@ -13,6 +12,7 @@ export const DEFAULT_CONFIG=Object.freeze({
  mouseRadius:0.4,
  idleAmount:1,
  idleSpeed:2,
+ introDuration:1.65,
  maxPixelRatio:2,
  adaptiveResolution:1,
  msaaSamples:0,
@@ -36,6 +36,7 @@ export const CONTROLS=[
  {key:'mouseRadius',label:'Museradius',min:.08,max:.40,step:.001,group:'Form og mus'},
  {key:'idleAmount',label:'Idle-bevegelse',min:0,max:2,step:.05,group:'Animasjon'},
  {key:'idleSpeed',label:'Idle-hastighet',min:0,max:2,step:.05,group:'Animasjon'},
+ {key:'introDuration',label:'Intro (sek)',min:.4,max:3,step:.05,group:'Animasjon'},
  {key:'msaaSamples',label:'MSAA (samples)',min:0,max:8,step:2,group:'Kantutjevning'},
  {key:'supersampling',label:'Supersampling',min:1,max:2.5,step:.25,group:'Kantutjevning'},
  {key:'specularAA',label:'Spekulær AA',min:0,max:2,step:.05,group:'Kantutjevning'},

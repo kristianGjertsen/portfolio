@@ -1,4 +1,3 @@
-/* The glass belongs to the hero only; content follows in normal document flow. */
 .ga-layout{height:100%;position:relative;isolation:isolate;}
 .ga-stage{position:relative;height:100%;min-height:0;display:grid;overflow:hidden;background:linear-gradient(120deg,#edf7ff,#d5e1ed 60%,#e8e5eb);}
 .ga-canvas{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none;}
@@ -7,32 +6,3 @@
 .ga-title{position:relative;display:grid;align-content:center;justify-items:center;text-align:center;padding:clamp(16px,5vh,48px) 24px;min-height:0;overflow:auto;}
 .ga-title h1{text-shadow:0 1px 22px #f6fbffb0;}
 .ga-title p{text-shadow:0 1px 12px white;}
-/* Development panel: compact, bottom right. Click the summary to collapse it. */
-.ga-controls{box-sizing:border-box;position:fixed;z-index:40;right:10px;bottom:10px;width:min(300px,calc(100% - 20px));max-height:min(72svh,calc(100svh - var(--ga-offset-top,0px) - 20px));overflow:auto;overscroll-behavior:contain;padding:5px 9px 7px;background:#f8fbfff0;backdrop-filter:blur(16px);border:1px solid #fff;border-radius:9px;box-shadow:0 6px 24px #405b7033;color:#20384b;font:10.5px/1.25 system-ui;}
-.ga-controls:not([open]){width:auto;padding-bottom:5px;}
-.ga-controls *{box-sizing:border-box;}
-.ga-controls summary{cursor:pointer;font-weight:650;font-size:11px;}
-.ga-controls .ga-actions{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:5px;}
-.ga-controls button{font:inherit;font-size:10px;cursor:pointer;color:#263e51;background:white;border:1px solid #c3d0dc;border-radius:4px;padding:2px 6px;}
-.ga-controls input{accent-color:#526e86;min-width:0;width:100%;height:12px;margin:0;}
-.ga-controls .ga-actions input{width:auto;flex:1;min-width:70px;}
-.ga-controls .ga-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 10px;margin:3px 0;}
-.ga-controls .ga-param{display:grid;grid-template-columns:minmax(0,auto) auto 1fr;align-items:center;gap:0 2px;}
-.ga-controls .ga-param output{justify-self:end;}
-.ga-controls .ga-param>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.ga-controls .ga-param input{grid-column:1/-1;}
-/* Toggles: checkbox at the end of the row instead of a slider under it. */
-.ga-controls .ga-toggle{grid-template-columns:minmax(0,auto) auto 1fr auto;}
-.ga-controls .ga-toggle output{display:none;}
-.ga-controls .ga-toggle input{grid-column:auto;grid-row:1;width:12px;justify-self:end;}
-.ga-controls output{font-variant-numeric:tabular-nums;color:#526a7c;}
-.ga-controls .ga-choice output{display:none;}
-.ga-controls .ga-top{margin:6px 0 2px;padding:5px 6px;background:#e8f0f6;border-radius:6px;font-weight:650;}
-.ga-controls .ga-top .ga-param{grid-template-columns:auto auto 1fr;}
-.ga-controls select{grid-column:1/-1;width:100%;height:22px;margin-top:3px;padding:0 4px;font:inherit;font-size:11px;font-weight:400;color:#263e51;background:white;border:1px solid #c3d0dc;border-radius:4px;cursor:pointer;}
-/* Per-variable reset: a small x right after the name. Darker when the value differs from the default. */
-.ga-controls .ga-reset{width:13px;height:13px;padding:0;border:0;background:none;color:#7d91a2;font-size:12px;line-height:12px;border-radius:3px;}
-.ga-controls .ga-reset[data-changed=true]{color:#20384b;font-weight:700;}
-.ga-controls .ga-reset:hover{background:#dde7ef;color:#20384b;}
-.ga-controls .ga-status{font-size:9.5px;color:#526a7c;margin-top:3px;}
-.ga-controls .ga-heading{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin:6px 0 0;color:#526a7c;}
