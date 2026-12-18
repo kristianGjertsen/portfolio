@@ -5,7 +5,6 @@
   "cta_contact": "Contact",
   "cta_project": "Projects",
   "cta_about": "About",
-  "scroll_cue": "Scroll to explore",
   "featured": {
     "tagline": "Recent work",
     "title": "Selected projects",
@@ -31,5 +30,12 @@
     ],
     "launching": "Launching...",
     "skip": "Skip intro"
+  },
+  "story": {
+    "about": "About me",
+    "playground": "From idea to experiment",
+    "experiment": "The glass ribbon at the top of this page is an experiment in 3D geometry, refraction and gentle motion. It brings design and programming together.",
+    "contact": "Get in touch.",
+    "contactText": "Interested in a project, collaboration or a conversation?"
   }
 }

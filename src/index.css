@@ -6,9 +6,12 @@
 
 :root {
   color-scheme: light;
-  --paper: #f6f1ea;
-  --ink: #0a0b0d;
-  --sand: #e8ddd0;
+  --paper: #eaf0f5;
+  --ink: #18232d;
+  --sand: #d0dfeb;
+  --header: #d0dfeb;
+  --card: #f8fbfd;
+  --accent: #8ac6eb;
   --clay: #c97b63;
   --sun: #f2a65a;
   --moss: #2f5d50;

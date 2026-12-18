@@ -30,17 +30,14 @@ in vec3 P;in vec3 N;out vec4 frag;
 uniform sampler2D scene;uniform sampler2D back;uniform sampler2D backDepth;uniform vec2 resolution;uniform float aspect,ior,thickness,lightMode,layerId,fade,dispersion,materialMode;
 uniform float blueStrength,goldStrength,punch,chromeStrength,gloss,glassClarity;
 uniform float specularAA,backFilter;
-// Angular size of a direction's change across one pixel (the larger of the two screen axes).
-// Must be called in uniform control flow.
+
 float footprint(vec3 v){return specularAA>0.?max(length(dFdx(v)),length(dFdy(v)))*specularAA:0.;}
-// fp = angular pixel footprint of d (from screen-space derivatives). The soft edge is widened
-// symmetrically by the projected footprint, so the light keeps its area. fp = 0 gives the original.
+
 float boxLight(vec3 d,vec3 center,vec3 up,float w,float h,float soft,float fp){vec3 a=normalize(cross(up,center)),b=cross(center,a);float front=dot(d,center);vec2 q=abs(vec2(dot(d,a),dot(d,b))/max(.001,front));
  if(fp>0.){float g=fp/max(.05,front);soft=sqrt(soft*soft+.25*g*g);}
  return smoothstep(.015,.14,front)*(1.-smoothstep(w-soft,w+soft,q.x))*(1.-smoothstep(h-soft,h+soft,q.y));}
 float stripe(float v,float center,float width,float feather){return 1.-smoothstep(width,width+feather,abs(v-center));}
-// Box-filtered stripe over a pixel footprint w (same units as v). Energy preserving: a stripe thinner than a
-// pixel becomes dimmer and wider instead of flickering on and off. Exactly the original while w is small.
+
 float stripeAA(float v,float center,float width,float feather,float w){
  float s=stripe(v,center,width,feather);
  if(w<=.5*feather)return s;
@@ -67,17 +64,16 @@ vec3 env(vec3 d,float fp){
  c+=goldStrength*vec3(2.65,1.35,.28)*boxLight(d,normalize(vec3(.50,.36,.79)),vec3(.18,1.,.0),.29,1.12,.11,fp);
  return c*gloss;
 }
-float fresnel(float cosine,float n1,float n2){float f=(n1-n2)/(n1+n2);f*=f;return f+(1.-f)*pow(1.-clamp(cosine,0.,1.),5.);} 
-vec2 toUV(vec3 p){return vec2(p.x/aspect+.5,p.y+.5);} 
+float fresnel(float cosine,float n1,float n2){float f=(n1-n2)/(n1+n2);f*=f;return f+(1.-f)*pow(1.-clamp(cosine,0.,1.),5.);}
+vec2 toUV(vec3 p){return vec2(p.x/aspect+.5,p.y+.5);}
 vec4 getBack(vec2 q){
  q=clamp(q,vec2(.001),vec2(.999));
- // back = (packed normal, coverage), backDepth = packed depth; empty texels are all zero.
+
  vec4 nc=texture(back,q);float d=texture(backDepth,q).r;
- if(backFilter<.5)return nc.a>.5?vec4(nc.rgb,d):vec4(0.); // Nearest sampler: the original values.
- // Validity-aware bilinear (hardware filtered): empty texels contribute zero to every channel, so dividing
- // by the filtered coverage averages normals and depth over the covered texels only.
+ if(backFilter<.5)return nc.a>.5?vec4(nc.rgb,d):vec4(0.);
+
  if(nc.a<.5)return vec4(0.);
- vec3 n=2.*nc.rgb-nc.a; // = sum of w*normal (the .5 packing bias is weighted by coverage too)
+ vec3 n=2.*nc.rgb-nc.a;
  return vec4(normalize(n)*.5+.5,d/nc.a);
 }
 
@@ -88,8 +84,7 @@ vec3 materialAbsorption(float mode,float seed,float bandA,float bandB){
  if(mode<2.5) return mix(vec3(3.10,1.25,.18)*blueStrength,vec3(.93,.26,.055)*blueStrength,bandA*.70);
  return mix(vec3(1.0,.40,.12),vec3(.36,.11,.05),bandB*.45+.15);
 }
-// Point on the scene seen through the exit face for a ray refracted with index n, given the path length
-// through the glass and the exit normal.
+
 vec2 exitUV(float n,vec3 normal,vec3 incident,float travel,vec3 exitN,out vec3 exitDir){
  vec3 ray=refract(incident,normal,1./n),transmitted=refract(ray,-exitN,n);
  exitDir=dot(transmitted,transmitted)>.00001?transmitted:vec3(0.,0.,-1.);
@@ -110,12 +105,11 @@ vec3 traceGlass(float n,vec3 normal,vec3 incident,vec2 uv,float mode,out float t
  vec3 bounce=reflect(ray,-exitN);float fe=fresnel(abs(dot(ray,exitN)),n,1.);
  exitReflect=mix(1.,fe,valid);
  vec2 dest=toUV(q)+transmitted.xy/vec2(aspect,1.)*(.30+.07*lightMode)/max(.25,abs(transmitted.z));
- // Footprints are taken here, after the loop, where control flow is uniform again.
+
  vec3 exitDir=valid>0.5?transmitted:vec3(0.,0.,-1.),internalDir=normalize(vec3(bounce.xy,-bounce.z));
  float exitFp=footprint(exitDir);vec3 outside=sceneAt(dest,exitDir,exitFp);
- // Dispersion: red and blue follow the green path through the glass (same length and exit normal) and only
- // refract differently, so each costs one extra scene lookup instead of a full trace with its own march.
- // The colour fringes in the refracted image are kept. dispersion is a uniform, so this branch is uniform.
+
+
  if(dispersion>0.){
   vec3 dirR,dirB;vec2 destR=exitUV(n-dispersion,normal,incident,travel,exitN,dirR),destB=exitUV(n+dispersion,normal,incident,travel,exitN,dirB);
   outside=vec3(sceneAt(destR,dirR,exitFp).r,outside.g,sceneAt(destB,dirB,exitFp).b);
@@ -171,7 +165,7 @@ void main(){
   color*=mix(vec3(1.),mix(vec3(.55,.66,.84),vec3(1.02,1.09,1.15),smoothstep(.25,.88,bandB)),clamp(blueStrength,0.,1.));
   color+=blueStrength*vec3(.045,.13,.39)*(1.-f)*(smoothstep(.18,.90,bandA));
   color+=goldStrength*vec3(1.18,.67,.19)*goldSweep*(.10+.30*chrome);
-  // A champagne-tinted outer lamina, with clear regions retained.
+
   float warmLamina=step(3.5,layerId)*smoothstep(.30,.88,bandB)*(.40+.60*cloud);
   color=mix(color,color*vec3(1.08,.84,.49)+vec3(.13,.06,.0),clamp(warmLamina*.65*goldStrength,0.,.90));
  }
@@ -184,10 +178,10 @@ void main(){
  }
  color+=edge*vec3(.18,.22,.28)*(1.+lightMode*.45);
  vec3 underlying=texture(scene,uv).rgb;
- // Adjust optical density separately from surface highlights; retain the original scene.
+
  color=mix(color,transmission,clamp((glassClarity-1.)*.55,0.,.65));
  color=mix(color,reflected,clamp((1.-glassClarity)*.45,0.,.45));
- // Contrast in linear HDR, pivot at a midtone; not applied to the page background.
+
  color=pow(max(color,vec3(.0001)),vec3(punch));
  frag=vec4(mix(underlying,max(color,vec3(0.)),fade),1.);
 }`;
@@ -196,11 +190,7 @@ export const copyFS=`#version 300 es
 precision highp float;
 in vec2 uv;out vec4 frag;uniform sampler2D scene;
 void main(){frag=texture(scene,uv);}`;
-/**
- * Separable Mitchell-Netravali (B=C=1/3) resampler. Pass 1 (axis 0) tonemaps every tap before filtering, so
- * bright HDR highlights cannot dominate an edge; pass 2 (axis 1) filters vertically and applies gamma.
- * scale = source/destination size along the axis: >1 supersampled downsampling, <1 upsampling.
- */
+
 export const resampleFS=`#version 300 es
 precision highp float;
 uniform sampler2D src;uniform vec2 srcSize;uniform float scale;uniform int axis,tonemap,gammaOut;out vec4 frag;
@@ -218,7 +208,7 @@ void main(){
  if(gammaOut==1)c=pow(c,vec3(1./2.2));
  frag=vec4(c,1.);
 }`;
-/** FXAA (Lottes), on the tonemapped gamma-space image. Low-contrast areas are left untouched. */
+
 export const fxaaFS=`#version 300 es
 precision highp float;
 uniform sampler2D src;uniform vec2 resolution;out vec4 frag;

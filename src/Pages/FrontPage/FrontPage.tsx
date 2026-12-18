@@ -1,25 +1,19 @@
-import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 import PageButton from "../../components/elements/PageButton";
 import Layout from "../../components/elements/Layout";
 import { GlassArc, type GlassArcConfig } from "../../components/glass-arc";
-import FeaturedProjects from "./FeaturedProjects";
 import glassArcConfig from "./glassArcConfig.json";
 
 import bg_noIcon from "../../assets/back3_overlay_fill.png";
 import lineOnly from "../../assets/back3LineOnly.png";
 
 type FrontPageProps = {
-    /** Glassbåndet tegnes først når introen er ferdig og overlayet har fadet ut. */
     startIntro?: boolean;
 };
 
-// Modulkonstant: stabil referanse, så debugjusteringer ikke overskrives ved re-render.
-// Juster i debugpanelet (kun i dev) og lim inn eksportert JSON i glassArcConfig.json.
 const GLASS_ARC_CONFIG: Partial<GlassArcConfig> = glassArcConfig;
 
-// Det gamle bakgrunnsbildet brukes som statisk fallback uten WebGL 2.
 const fallbackLayerStyle = {
     backgroundSize: "100% 100%",
     backgroundRepeat: "no-repeat",
@@ -27,39 +21,18 @@ const fallbackLayerStyle = {
 
 function FrontPage({ startIntro = true }: FrontPageProps) {
     const { t } = useTranslation("home");
-    const heroRef = useRef<HTMLDivElement>(null);
-
-    // Heroen sticker under den sticky headeren. Høyden varierer med skjermbredde,
-    // så den måles og sendes til glass-arc som CSS-variabel.
-    useEffect(() => {
-        const wrapper = heroRef.current;
-        const header = document.querySelector<HTMLElement>("[data-site-header]");
-        if (!wrapper || !header) return;
-
-        const update = () => {
-            wrapper.style.setProperty("--ga-offset-top", `${header.offsetHeight}px`);
-        };
-        update();
-
-        const observer = new ResizeObserver(update);
-        observer.observe(header);
-        return () => observer.disconnect();
-    }, []);
-
     const tagline = t("tagline");
 
     return (
         <Layout
-            className="relative flex min-h-[100dvh] flex-col bg-[#d1e0ec] text-ink"
-            mainClassName="relative"
+            className="relative flex h-[100dvh] flex-col overflow-hidden [&>header]:shrink-0 bg-header text-ink"
+            mainClassName="relative min-h-0"
+            hideFooter
         >
-            <div ref={heroRef}>
+            <div className="h-full">
                 <GlassArc
                     config={GLASS_ARC_CONFIG}
-                    debug={import.meta.env.DEV}
                     startIntro={startIntro}
-                    sectionId="selected-projects"
-                    scrollLabel={`${t("scroll_cue")} ↓`}
                     fallback={
                         <>
                             <div
@@ -116,9 +89,7 @@ function FrontPage({ startIntro = true }: FrontPageProps) {
                             </div>
                         </div>
                     }
-                >
-                    <FeaturedProjects />
-                </GlassArc>
+                />
             </div>
         </Layout>
     );

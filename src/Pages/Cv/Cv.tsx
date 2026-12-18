@@ -45,11 +45,7 @@ function Cv() {
             mainClassName="relative flex justify-center px-4 py-10 sm:px-6"
         >
             <section className="flex w-full max-w-5xl flex-col items-center">
-                <div className="mb-6 flex w-full max-w-[800px] items-center justify-between gap-4">
-                    <p className="text-sm uppercase tracking-[0.3em] text-ink/60">
-                        {t("description")}
-                    </p>
-
+                <div className="mb-6 flex w-full max-w-[800px] items-center justify-end gap-4">
                     <div className="flex shrink-0 gap-2">
                         <Button
                             href={cvSrc}

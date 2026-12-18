@@ -11,13 +11,10 @@ function Contact() {
         <h1 className="text-4xl sm:text-5xl lg:text-6xl">
           {t("title")}
         </h1>
-        <p className="mt-4 max-w-2xl text-base text-ink/70 sm:text-lg">
-          {t("description")}
-        </p>
 
         <div className="mt-10 grid gap-4 sm:grid-cols-2">
           <a
-            className="rounded-2xl border border-sand/80 bg-white/80 p-5 shadow-card"
+            className="rounded-2xl border border-sand/80 bg-card/80 p-5 shadow-card"
             href="mailto:kristiangjertsen5@gmail.com"
           >
             <p className="text-xs uppercase tracking-[0.3em] text-ink/60">
@@ -41,7 +38,7 @@ function Contact() {
             </div>
           </a>
           <a
-            className="rounded-2xl border border-sand/80 bg-white/80 p-5 shadow-card"
+            className="rounded-2xl border border-sand/80 bg-card/80 p-5 shadow-card"
             href="tel:+47 954 10 719"
           >
             <p className="text-xs uppercase tracking-[0.3em] text-ink/60">
