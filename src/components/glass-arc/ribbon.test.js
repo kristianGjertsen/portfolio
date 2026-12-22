@@ -11,7 +11,7 @@ test('rebasing after either travel direction preserves visible positions and nor
   const cfg={...DEFAULT_CONFIG,orientation};
   const current=ribbonGeometry(layer,aspect,time,cfg).vertices;
   const arrived=ribbonGeometry(layer,aspect,time,{...cfg,orientation:-orientation}).vertices;
-  const distance=travelDistance(aspect,orientation,direction);
+  const distance=travelDistance(aspect,direction);
   for(let i=2;i<S-2;i++)for(let j=0;j<=K;j++)for(let axis=0;axis<6;axis++){
    const a=(S*(1+direction)+i)*stride+j*6+axis,b=(S+i)*stride+j*6+axis;
    close(current[a]-(axis===0?distance:0),arrived[b],axis<3?2e-6:4e-4);
@@ -31,9 +31,7 @@ test('both seams share straight cross-sections and finite unit normals',()=>{
  for(const index of RIBBON_INDICES)assert.ok(index<RIBBON_FLOATS/6&&index<65536);
 });
 test('tiles are one page wide, so camera travel matches the content slide',()=>{
- for(const aspect of [.55,1.8])for(const orientation of [1,-1])for(const direction of [-1,1]){
-  assert.equal(travelDistance(aspect,orientation,direction),direction*aspect);
- }
+ for(const aspect of [.55,1.8])for(const direction of [-1,1])assert.equal(travelDistance(aspect,direction),direction*aspect);
 });
 
 test('idle and mobile seams have full cross-sections, matching tangents and mirrored normals',()=>{
@@ -64,12 +62,11 @@ test('the seam is a compact turning point, without the original flat tails',()=>
  close(v[S*stride],-.9);close(v[2*S*stride],.9);close(v[3*S*stride],2.7);
 });
 
-test('mouse deformations stay smooth across the seam for all five modes',()=>{
- const pointer={x:.3,y:.08,force:.7,trail:[{x:.28,y:.1,force:.6},{x:.24,y:.14,force:.4}]};
- for(const orientation of [1,-1])for(let mouseMode=0;mouseMode<=4;mouseMode++){
-  const layer=LAYERS[2],cfg={...DEFAULT_CONFIG,orientation,mouseMode},at=2*S*stride;
+test('hover stays smooth across the seam',()=>{
+ for(const orientation of [1,-1]){
+  const layer=LAYERS[2],cfg={...DEFAULT_CONFIG,orientation},at=2*S*stride;
   const base=ribbonGeometry(layer,1.8,1,cfg).vertices.slice();
-  const p={...pointer,x:.9+.05,y:base[at+1]+.02};
+  const p={x:.9+.05,y:base[at+1]+.02,force:.7};
   const {vertices:v}=ribbonGeometry(layer,1.8,1,cfg,undefined,p);
   for(let k=0;k<v.length;k+=6){for(let n=0;n<6;n++)assert.ok(Number.isFinite(v[k+n]));close(Math.hypot(...v.subarray(k+3,k+6)),1);}
   assert.notEqual(v[at+2],base[at+2]);
@@ -82,13 +79,12 @@ test('mouse deformations stay smooth across the seam for all five modes',()=>{
  }
 });
 
-test('rebasing also preserves a live pointer and its trail',()=>{
- for(const direction of [1,-1])for(const orientation of [1,-1])for(const mouseMode of [0,2,4]){
-  const aspect=1.8,cfg={...DEFAULT_CONFIG,orientation,mouseMode},layer=LAYERS[2];
-  const distance=travelDistance(aspect,orientation,direction);
-  const pointer={x:.2,y:.1,force:.6,trail:[{x:.1,y:.15,force:.4}]};
-  const translated={...pointer,x:pointer.x+distance,trail:pointer.trail.map(p=>({...p,x:p.x+distance}))};
-  const a=ribbonGeometry(layer,aspect,2,cfg,undefined,translated).vertices;
+test('rebasing also preserves a live pointer',()=>{
+ for(const direction of [1,-1])for(const orientation of [1,-1]){
+  const aspect=1.8,cfg={...DEFAULT_CONFIG,orientation},layer=LAYERS[2];
+  const distance=travelDistance(aspect,direction);
+  const pointer={x:.2,y:.1,force:.6},translated={...pointer,x:pointer.x+distance};
+  const a=ribbonGeometry(layer,aspect,2,cfg,undefined,translated).vertices.slice();
   const b=ribbonGeometry(layer,aspect,2,{...cfg,orientation:-orientation},undefined,pointer).vertices;
   for(let i=17;i<S-17;i++)for(let j=0;j<=K;j++)for(let axis=0;axis<6;axis++){
    close(a[(S*(1+direction)+i)*stride+j*6+axis]-(axis===0?distance:0),b[(S+i)*stride+j*6+axis],axis<3?2e-6:4e-4);

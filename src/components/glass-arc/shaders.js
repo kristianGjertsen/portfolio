@@ -27,7 +27,7 @@ void main(){vec3 c=max(vec3(0.),texture(scene,uv).rgb);c=1.-exp(-c*1.12);c=pow(c
 export const frontFS=`#version 300 es
 precision highp float;
 in vec3 P;in vec3 N;out vec4 frag;
-uniform sampler2D scene;uniform sampler2D back;uniform sampler2D backDepth;uniform vec2 resolution;uniform float aspect,ior,thickness,lightMode,layerId,fade,dispersion,materialMode;
+uniform sampler2D scene;uniform sampler2D back;uniform sampler2D backDepth;uniform vec2 resolution;uniform float aspect,ior,thickness,layerId,fade,dispersion;
 uniform float blueStrength,goldStrength,punch,chromeStrength,gloss,glassClarity;
 uniform float specularAA,backFilter;
 
@@ -58,8 +58,8 @@ vec3 env(vec3 d,float fp){
  c+=vec3(6.4,6.8,7.0)*stripeAA(d.y+.18*d.x,.57,.014,.018,fp*1.016);
  c+=vec3(2.8,3.2,3.9)*stripeAA(d.y-.30*d.x,-.46,.022,.037,fp*1.044);
  float warm=boxLight(d,normalize(vec3(.79,.13,-.56)),vec3(.18,1.,.0),.23,1.8,.055,fp);
- c+=goldStrength*mix(vec3(4.9,3.1,1.32),vec3(8.6,5.4,2.10),lightMode)*warm;
- c+=goldStrength*mix(vec3(1.8,1.14,.50),vec3(5.2,3.15,1.18),lightMode)*stripeAA(d.y-.23*d.x,-.73,.022,.027,fp*1.026);
+ c+=goldStrength*vec3(4.9,3.1,1.32)*warm;
+ c+=goldStrength*vec3(1.8,1.14,.50)*stripeAA(d.y-.23*d.x,-.73,.022,.027,fp*1.026);
  c+=vec3(1.7,1.95,2.35)*stripeAA(d.x+.31*d.z,.13,.055,.045,fp*1.047);
  c+=goldStrength*vec3(2.65,1.35,.28)*boxLight(d,normalize(vec3(.50,.36,.79)),vec3(.18,1.,.0),.29,1.12,.11,fp);
  return c*gloss;
@@ -78,19 +78,16 @@ vec4 getBack(vec2 q){
 }
 
 vec3 sceneAt(vec2 q,vec3 direction,float fp){vec2 bounded=clamp(q,vec2(.001),vec2(.999));float off=max(abs(q.x-.5)-.5,abs(q.y-.5)-.5);vec3 inside=texture(scene,bounded).rgb;if(off<=0.)return inside;return mix(inside,env(direction,fp)*.64,smoothstep(.0,.15,off));}
-vec3 materialAbsorption(float mode,float seed,float bandA,float bandB){
- if(mode<.5) return mix(vec3(2.0,.82,.16),vec3(.82,.25,.08),bandA*.55+.15*seed);
- if(mode<1.5) return mix(vec3(1.55,.52,.12),vec3(.58,.16,.06),bandB*.35+.55*seed);
- if(mode<2.5) return mix(vec3(3.10,1.25,.18)*blueStrength,vec3(.93,.26,.055)*blueStrength,bandA*.70);
- return mix(vec3(1.0,.40,.12),vec3(.36,.11,.05),bandB*.45+.15);
+vec3 materialAbsorption(float bandA){
+ return mix(vec3(3.10,1.25,.18)*blueStrength,vec3(.93,.26,.055)*blueStrength,bandA*.70);
 }
 
 vec2 exitUV(float n,vec3 normal,vec3 incident,float travel,vec3 exitN,out vec3 exitDir){
  vec3 ray=refract(incident,normal,1./n),transmitted=refract(ray,-exitN,n);
  exitDir=dot(transmitted,transmitted)>.00001?transmitted:vec3(0.,0.,-1.);
- return toUV(P+ray*travel)+transmitted.xy/vec2(aspect,1.)*(.30+.07*lightMode)/max(.25,abs(transmitted.z));
+ return toUV(P+ray*travel)+transmitted.xy/vec2(aspect,1.)*.30/max(.25,abs(transmitted.z));
 }
-vec3 traceGlass(float n,vec3 normal,vec3 incident,vec2 uv,float mode,out float travel,out float exitReflect){
+vec3 traceGlass(float n,vec3 normal,vec3 incident){
  vec3 ray=refract(incident,normal,1./n);vec3 q=P;float hit=0.;vec3 exitN=vec3(0.,0.,-1.);float dist=thickness*2./max(.20,-ray.z);
  for(int i=0;i<10;i++){
   q=P+ray*dist;vec2 u=toUV(q);vec4 sampleB=getBack(u);
@@ -99,12 +96,12 @@ vec3 traceGlass(float n,vec3 normal,vec3 incident,vec2 uv,float mode,out float t
    if(target>.0001&&target<.9){dist=mix(dist,target,.64);exitN=normalize(sampleB.rgb*2.-1.);hit=1.;}
   }else{dist*=.77;}
  }
- travel=clamp(dist,.003,.75);q=P+ray*travel;
+ float travel=clamp(dist,.003,.75);q=P+ray*travel;
  exitN=normalize(mix(vec3(normal.xy*.72,-max(.14,abs(normal.z))),exitN,hit));
  vec3 transmitted=refract(ray,-exitN,n);float valid=step(.00001,dot(transmitted,transmitted));
  vec3 bounce=reflect(ray,-exitN);float fe=fresnel(abs(dot(ray,exitN)),n,1.);
- exitReflect=mix(1.,fe,valid);
- vec2 dest=toUV(q)+transmitted.xy/vec2(aspect,1.)*(.30+.07*lightMode)/max(.25,abs(transmitted.z));
+ float exitReflect=mix(1.,fe,valid);
+ vec2 dest=toUV(q)+transmitted.xy/vec2(aspect,1.)*.30/max(.25,abs(transmitted.z));
 
  vec3 exitDir=valid>0.5?transmitted:vec3(0.,0.,-1.),internalDir=normalize(vec3(bounce.xy,-bounce.z));
  float exitFp=footprint(exitDir);vec3 outside=sceneAt(dest,exitDir,exitFp);
@@ -114,69 +111,31 @@ vec3 traceGlass(float n,vec3 normal,vec3 incident,vec2 uv,float mode,out float t
   vec3 dirR,dirB;vec2 destR=exitUV(n-dispersion,normal,incident,travel,exitN,dirR),destB=exitUV(n+dispersion,normal,incident,travel,exitN,dirB);
   outside=vec3(sceneAt(destR,dirR,exitFp).r,outside.g,sceneAt(destB,dirB,exitFp).b);
  }
- vec3 internal=env(internalDir,footprint(internalDir))*(.78+.16*lightMode);
- float seed=hash1(layerId*7.13+mode*13.1);
+ vec3 internal=env(internalDir,footprint(internalDir))*.78;
  float bandA=.5+.5*sin(P.x*7.8+P.y*9.6+layerId*1.9);
- float bandB=.5+.5*sin(P.x*3.1-P.y*15.4+layerId*2.7);
- vec3 attenuation=exp(-travel*materialAbsorption(mode,seed,bandA,bandB));
- vec3 base=mix(outside,internal,exitReflect)*attenuation;
- if(mode>.5&&mode<1.5){
-  float lamina=(.18+.28*seed)*smoothstep(.24,.90,bandB);
-  base=mix(base,base*vec3(.85,.93,1.10)+vec3(.08,.10,.15),lamina*.40);
- }
- if(mode>2.5){
-  float milk=.12+.28*smoothstep(.22,.82,bandA)*smoothstep(.18,.88,bandB);
-  vec3 haze=vec3(1.12,1.14,1.18)*(0.62+.38*seed);
-  base=mix(base,haze,milk*(1.-fe)*.36);
- }
- return base;
+ vec3 attenuation=exp(-travel*materialAbsorption(bandA));
+ return mix(outside,internal,exitReflect)*attenuation;
 }
 void main(){
  vec2 uv=gl_FragCoord.xy/resolution;vec3 normal=normalize(N),I=vec3(0.,0.,-1.);if(normal.z<0.)normal=-normal;
- float mode=materialMode;
- float path,exitR;vec3 transmission=traceGlass(ior,normal,I,uv,mode,path,exitR);
- vec3 reflectDir=reflect(I,normal),innerDir=reflect(refract(I,normal,1./ior),vec3(0.,0.,1.));
+ vec3 transmission=traceGlass(ior,normal,I);
+ vec3 reflectDir=reflect(I,normal);
  vec3 reflected=env(reflectDir,footprint(reflectDir));
  float f=fresnel(normal.z,1.,ior);
- float seed=hash1(layerId*17.3+mode*9.1);
  float bandA=.5+.5*sin(P.x*7.8+P.y*9.6+layerId*1.9);
  float bandB=.5+.5*sin(P.x*3.1-P.y*15.4+layerId*2.7);
- float cloud=noise2(P.xy*8.+vec2(layerId*1.7,mode*3.));
+ float cloud=noise2(P.xy*8.+vec2(layerId*1.7,6.));
  float edge=pow(1.-normal.z,6.0);
  float goldSweep=smoothstep(.35,.92,bandB)*(.55+.45*cloud);
- vec3 color=mix(transmission,reflected,f);
- color+=env(innerDir,footprint(innerDir))*(.030+.038*lightMode)*(1.-f)*(.55+.45*exitR);
- if(mode<.5){
-  float blueCore=smoothstep(.20,.95,bandA)*(1.-smoothstep(.25,.95,abs(P.z)*10.));
-  color*=mix(vec3(.98,.99,1.06),vec3(.72,.84,1.42),blueCore*.70+.10);
-  color+=vec3(.12,.22,.52)*blueCore*(1.-f)*.70;
-  color+=vec3(.78,.52,.21)*goldSweep*(.18+.56*f);
- }
- else if(mode<1.5){
-  float lamina=smoothstep(.18,.86,bandA)*(.25+.55*seed);
-  color*=mix(vec3(.97,.99,1.04),vec3(.80,.90,1.20),lamina*.55);
-  color+=vec3(.12,.18,.36)*lamina*(1.-f)*.38;
-  color=mix(color,vec3(1.06,1.08,1.11),smoothstep(.42,.90,bandB)*(.12+.18*seed)*(1.-f));
-  color+=vec3(.72,.47,.19)*goldSweep*(.12+.34*f);
- }
- else if(mode<2.5){
-  float chrome=clamp(.32+.42*bandA+.20*edge,0.,1.);
-  color=mix(transmission,reflected,clamp(f*1.18+chrome*.30*chromeStrength,0.,1.));
-  color*=mix(vec3(1.),mix(vec3(.55,.66,.84),vec3(1.02,1.09,1.15),smoothstep(.25,.88,bandB)),clamp(blueStrength,0.,1.));
-  color+=blueStrength*vec3(.045,.13,.39)*(1.-f)*(smoothstep(.18,.90,bandA));
-  color+=goldStrength*vec3(1.18,.67,.19)*goldSweep*(.10+.30*chrome);
+ float chrome=clamp(.32+.42*bandA+.20*edge,0.,1.);
+ vec3 color=mix(transmission,reflected,clamp(f*1.18+chrome*.30*chromeStrength,0.,1.));
+ color*=mix(vec3(1.),mix(vec3(.55,.66,.84),vec3(1.02,1.09,1.15),smoothstep(.25,.88,bandB)),clamp(blueStrength,0.,1.));
+ color+=blueStrength*vec3(.045,.13,.39)*(1.-f)*(smoothstep(.18,.90,bandA));
+ color+=goldStrength*vec3(1.18,.67,.19)*goldSweep*(.10+.30*chrome);
 
-  float warmLamina=step(3.5,layerId)*smoothstep(.30,.88,bandB)*(.40+.60*cloud);
-  color=mix(color,color*vec3(1.08,.84,.49)+vec3(.13,.06,.0),clamp(warmLamina*.65*goldStrength,0.,.90));
- }
- else {
-  float milk=(.20+.24*cloud)*smoothstep(.16,.86,bandA)*smoothstep(.10,.82,bandB);
-  color=mix(color,vec3(1.08,1.10,1.14),milk*(1.-f)*.55);
-  color*=mix(vec3(.94,.97,1.04),vec3(.83,.90,1.12),bandA*.40+.10);
-  color+=vec3(.14,.16,.28)*bandB*(1.-f)*.18;
-  color+=vec3(.68,.46,.22)*goldSweep*(.10+.24*f);
- }
- color+=edge*vec3(.18,.22,.28)*(1.+lightMode*.45);
+ float warmLamina=step(3.5,layerId)*smoothstep(.30,.88,bandB)*(.40+.60*cloud);
+ color=mix(color,color*vec3(1.08,.84,.49)+vec3(.13,.06,.0),clamp(warmLamina*.65*goldStrength,0.,.90));
+ color+=edge*vec3(.18,.22,.28);
  vec3 underlying=texture(scene,uv).rgb;
 
  color=mix(color,transmission,clamp((glassClarity-1.)*.55,0.,.65));

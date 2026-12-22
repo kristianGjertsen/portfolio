@@ -118,7 +118,7 @@ export default function PageTransitions({ children }: { children: (location: Loc
       controller.current = mountGlassArc({
         stage: viewport.current, canvas: canvas.current,
         config: { ...config, orientation: history.current.orientation },
-        routeBackground: true, holdIntro: !ready.current,
+        holdIntro: !ready.current,
         onFrame: now => frame.current(now),
       });
     }).catch(() => {

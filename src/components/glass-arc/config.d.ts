@@ -8,7 +8,6 @@ export interface GlassArcConfig {
  glassClarity:number;
  dispersion:number;
  ribbonWidth:number;
- mouseMode:number;
  mouseStrength:number;
  mouseRadius:number;
  idleAmount:number;
@@ -25,4 +24,3 @@ export interface GlassArcConfig {
 }
 export const DEFAULT_CONFIG:Readonly<GlassArcConfig>;
 export function normalizeConfig(input?:Partial<GlassArcConfig>):GlassArcConfig;
-export const CONTROLS:ReadonlyArray<{key:keyof GlassArcConfig;label:string;min:number;max:number;step:number;group:string;toggle?:boolean}>;

@@ -2,7 +2,7 @@ import {S,K,LAYER_FLOATS,joinedTileGeometry,joinedTileCentreline,updateNormals,d
 
 // Three tiles cover the current page and either neighbour. Rebase after each
 // journey; the mesh is periodic, so this does not change visible geometry.
-export const RIBBON_SEGMENTS=3*S;
+const RIBBON_SEGMENTS=3*S;
 export const RIBBON_FLOATS=(RIBBON_SEGMENTS+1)*(K+1)*6;
 export const RIBBON_INDICES=new Uint16Array(RIBBON_SEGMENTS*K*6);
 for(let i=0,k=0;i<RIBBON_SEGMENTS;i++)for(let j=0;j<K;j++){
@@ -12,12 +12,12 @@ for(let i=0,k=0;i<RIBBON_SEGMENTS;i++)for(let j=0;j<K;j++){
 const stride=(K+1)*6,tile=new Float32Array(LAYER_FLOATS);
 let deformationScratch;
 
-export function travelDistance(aspect,_orientation,direction){return direction*aspect;}
+export function travelDistance(aspect,direction){return direction*aspect;}
 
 // The shared centreline of all three tiles, laid out exactly like the vertices.
 function ribbonCentreline(aspect,time,cfg){
  const tile=joinedTileCentreline(aspect,time,cfg),line={};
- const left=travelDistance(aspect,cfg.orientation,-1),right=travelDistance(aspect,cfg.orientation,1);
+ const left=travelDistance(aspect,-1),right=travelDistance(aspect,1);
  for(const key of ['x','y','z','t']){
   const a=line[key]=new Float64Array(RIBBON_SEGMENTS+1),src=tile[key];a.set(src,S);
   for(let i=0;i<=S;i++){
@@ -37,7 +37,7 @@ export function ribbonGeometry(layer,aspect,time,cfg,out,pointer=null){
  const v=interacting?(deformationScratch??=new Float64Array(RIBBON_FLOATS)):result;
  joinedTileGeometry(layer,aspect,time,cfg,tile);
  v.set(tile,S*stride);
- const left=travelDistance(aspect,cfg.orientation,-1),right=travelDistance(aspect,cfg.orientation,1);
+ const left=travelDistance(aspect,-1),right=travelDistance(aspect,1);
  for(let i=0;i<=S;i++)for(let j=0;j<=K;j++){
   const src=(S-i)*stride+j*6;
   // Shared seam rows belong to the central tile, without duplicates.
