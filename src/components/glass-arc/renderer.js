@@ -1,4 +1,4 @@
-import {geometry,connectedGeometry,connectedSeamX,blueBoost,LAYERS,INDICES,LAYER_FLOATS,CONNECTED_INDICES,CONNECTED_LAYER_FLOATS} from './geometry.js';
+import {geometry,blueBoost,LAYERS,INDICES,LAYER_FLOATS} from './geometry.js';
 import {fullVS,meshVS,depthFS,backFS,backgroundFS,finalFS,frontFS,copyFS,resampleFS,fxaaFS} from './shaders.js';
 import {normalizeConfig} from './config.js';
 import {ribbonGeometry,travelDistance,RIBBON_FLOATS,RIBBON_INDICES} from './ribbon.js';
@@ -22,8 +22,8 @@ const VERTEX_RING=3;
 const RESOLUTION_KEYS=['maxPixelRatio','supersampling','msaaSamples','adaptiveResolution'];
 const clamp01=x=>Math.max(0,Math.min(1,x)),ease=x=>{x=clamp01(x);return x*x*(3-2*x);};
 
-export function mountGlassArc({canvas,stage,config:initialConfig,holdIntro=false,connectedPreview=false,routeBackground=false,onFrame=()=>{},onStatus=()=>{},onStats=()=>{}}){
- const meshIndices=routeBackground?RIBBON_INDICES:connectedPreview?CONNECTED_INDICES:INDICES,layerFloats=routeBackground?RIBBON_FLOATS:connectedPreview?CONNECTED_LAYER_FLOATS:LAYER_FLOATS;
+export function mountGlassArc({canvas,stage,config:initialConfig,holdIntro=false,routeBackground=false,onFrame=()=>{},onStatus=()=>{},onStats=()=>{}}){
+ const meshIndices=routeBackground?RIBBON_INDICES:INDICES,layerFloats=routeBackground?RIBBON_FLOATS:LAYER_FLOATS;
  let travel={orientation:initialConfig?.orientation===-1?-1:1,direction:0,progress:0},cameraX=0;
  let config=normalizeConfig(initialConfig),disposed=false,introHeld=Boolean(holdIntro),raf=0,clock=0,elapsed=0,intro=0,playing=true,prev=performance.now(),dirty=true;
  let drewLastFrame=false;
@@ -226,22 +226,12 @@ export function mountGlassArc({canvas,stage,config:initialConfig,holdIntro=false
 
  draw=()=>{
   resize();const aspect=W/H;let [src,dst,back]=scene;setBackFilter(back);bind(src);fullscreen(programs.bg,null);
-  const previewScale=connectedPreview?.9*aspect/(2.9*Math.max(aspect,1.7)):1;
   cameraX=routeBackground&&travel.direction?travelDistance(aspect,travel.orientation,travel.direction)*travel.progress:0;
   if(!introHeld&&intro>.0001){
    if(routeBackground){
     const cfg={...config,orientation:travel.orientation};
     const worldPointer={...pointer,x:pointer.x+cameraX,trail:pointer.trail.map(p=>({...p,x:p.x+cameraX}))};
     for(let i=0;i<LAYERS.length;i++)ribbonGeometry(LAYERS[i],aspect,clock,cfg,meshes[i].vertices,worldPointer);
-   }else if(connectedPreview){
-    // Static framing for the isolated geometry preview; no camera animation.
-    const origin=connectedSeamX(aspect,clock,config);
-    const worldPointer={...pointer,x:pointer.x/previewScale+origin,y:pointer.y/previewScale,
-     trail:pointer.trail.map(p=>({...p,x:p.x/previewScale+origin,y:p.y/previewScale}))};
-    for(let i=0;i<LAYERS.length;i++){
-     const v=connectedGeometry(LAYERS[i],aspect,clock,config,meshes[i].vertices,worldPointer).vertices;
-     for(let at=0;at<v.length;at+=6){v[at]=(v[at]-origin)*previewScale;v[at+1]*=previewScale;v[at+2]*=previewScale;}
-    }
    }else for(let i=0;i<LAYERS.length;i++)geometry(LAYERS[i],aspect,clock,config,meshes[i].vertices,pointer,intro);
    measureBoxes(aspect);full.x1=W;full.y1=H;
    const slot=vertexRing[ringSlot];ringSlot=(ringSlot+1)%VERTEX_RING;
@@ -260,7 +250,7 @@ export function mountGlassArc({canvas,stage,config:initialConfig,holdIntro=false
     gl.clear(gl.DEPTH_BUFFER_BIT);
 
     gl.colorMask(false,false,false,false);drawMesh(programs.depth,aspect,gl.BACK,vao);gl.colorMask(true,true,true,true);
-    gl.useProgram(f);tex(f,'scene',src.t,0);tex(f,'back',back.t,1);tex(f,'backDepth',back.depthTex,2);v2(f,'resolution',W,H);vf(f,'ior',layer.core?1.49:1.46+.008*(i%4));vf(f,'thickness',layer.d*previewScale);vf(f,'lightMode',0);vf(f,'layerId',i);vf(f,'materialMode',2);vf(f,'fade',routeBackground?intro:1);
+    gl.useProgram(f);tex(f,'scene',src.t,0);tex(f,'back',back.t,1);tex(f,'backDepth',back.depthTex,2);v2(f,'resolution',W,H);vf(f,'ior',layer.core?1.49:1.46+.008*(i%4));vf(f,'thickness',layer.d);vf(f,'lightMode',0);vf(f,'layerId',i);vf(f,'materialMode',2);vf(f,'fade',routeBackground?intro:1);
     vf(f,'blueStrength',config.blueStrength*blueBoost(aspect));
     for(const key of ['goldStrength','punch','chromeStrength','gloss','glassClarity','dispersion','specularAA','backFilter'])vf(f,key,config[key]);
     drawMesh(f,aspect,gl.BACK,vao,gl.EQUAL);

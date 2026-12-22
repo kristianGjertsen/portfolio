@@ -1,4 +1,4 @@
-import {S,K,LAYER_FLOATS,geometry,reflect,centreAt,connectedSeamX,updateNormals,deformConnected} from './geometry.js';
+import {S,K,LAYER_FLOATS,joinedTileGeometry,joinedTileCentreline,updateNormals,deformAlongCentreline} from './geometry.js';
 
 // Three tiles cover the current page and either neighbour. Rebase after each
 // journey; the mesh is periodic, so this does not change visible geometry.
@@ -12,40 +12,30 @@ for(let i=0,k=0;i<RIBBON_SEGMENTS;i++)for(let j=0;j<K;j++){
 const stride=(K+1)*6,tile=new Float32Array(LAYER_FLOATS);
 let deformationScratch;
 
-export function travelDistance(aspect,orientation,direction){
- return direction*2*connectedSeamX(aspect,0,{orientation:direction*orientation,idleAmount:0});
-}
+export function travelDistance(aspect,_orientation,direction){return direction*aspect;}
 
-function collar(v,aspect,time,cfg){
- // Keep both collars outside the desktop page viewport; the visible original
- // shape stays intact. The last four rows have an exactly matching tangent.
- const start=S-16,end=S-4,span=end-start;
- const a=centreAt(start/S,aspect,time,cfg),b=centreAt(1,aspect,time,cfg);
- const seam=connectedSeamX(aspect,time,cfg),step=(seam-a[0])/(S-start);
- for(let j=0;j<=K;j++)for(let axis=0;axis<3;axis++){
-  const at=start*stride+j*6+axis,value=v[at],tangent=(value-v[at-stride])*span;
-  const target=axis===0?seam-4*step:value+b[axis]-a[axis],dt=axis===0?step*span:0;
-  for(let i=start+1;i<=S;i++){
-   const t=(i-start)/span,t2=t*t,t3=t2*t;
-   v[i*stride+j*6+axis]=i<=end
-    ?(2*t3-3*t2+1)*value+(t3-2*t2+t)*tangent+(-2*t3+3*t2)*target+(t3-t2)*dt
-    :target+(axis===0?(i-end)*step:0);
+// The shared centreline of all three tiles, laid out exactly like the vertices.
+function ribbonCentreline(aspect,time,cfg){
+ const tile=joinedTileCentreline(aspect,time,cfg),line={};
+ const left=travelDistance(aspect,cfg.orientation,-1),right=travelDistance(aspect,cfg.orientation,1);
+ for(const key of ['x','y','z','t']){
+  const a=line[key]=new Float64Array(RIBBON_SEGMENTS+1),src=tile[key];a.set(src,S);
+  for(let i=0;i<=S;i++){
+   const value=src[S-i];
+   if(i<S)a[i]=key==='x'?left-value:value;
+   if(i>0)a[2*S+i]=key==='x'?right-value:value;
   }
  }
+ return line;
 }
 
 export function ribbonGeometry(layer,aspect,time,cfg,out,pointer=null){
  const result=out??new Float32Array(RIBBON_FLOATS);
- const interacting=pointer&&(pointer.force||pointer.trail?.some(p=>p.force));
+ const interacting=Boolean(pointer?.force);
  // Calculate deformed normals before rounding translated positions to float32.
  // Very thin glass otherwise shimmers when a completed journey is rebased.
  const v=interacting?(deformationScratch??=new Float64Array(RIBBON_FLOATS)):result;
- geometry(layer,aspect,time,cfg,tile);
- collar(tile,aspect,time,cfg);
- reflect(tile);
- collar(tile,aspect,time,{...cfg,orientation:-cfg.orientation});
- reflect(tile);
- updateNormals(tile,S);
+ joinedTileGeometry(layer,aspect,time,cfg,tile);
  v.set(tile,S*stride);
  const left=travelDistance(aspect,cfg.orientation,-1),right=travelDistance(aspect,cfg.orientation,1);
  for(let i=0;i<=S;i++)for(let j=0;j<=K;j++){
@@ -54,6 +44,9 @@ export function ribbonGeometry(layer,aspect,time,cfg,out,pointer=null){
   if(i<S){const at=i*stride+j*6;v[at]=left-tile[src];v[at+1]=tile[src+1];v[at+2]=tile[src+2];v[at+3]=-tile[src+3];v[at+4]=tile[src+4];v[at+5]=tile[src+5];}
   if(i>0){const at=(2*S+i)*stride+j*6;v[at]=right-tile[src];v[at+1]=tile[src+1];v[at+2]=tile[src+2];v[at+3]=-tile[src+3];v[at+4]=tile[src+4];v[at+5]=tile[src+5];}
  }
- if(interacting){deformConnected(v,layer,cfg,pointer);updateNormals(v,RIBBON_SEGMENTS);result.set(v);}
+ if(interacting){
+  deformAlongCentreline(v,ribbonCentreline(aspect,time,cfg),layer,cfg,pointer);
+  updateNormals(v,RIBBON_SEGMENTS);result.set(v);
+ }
  return {vertices:result,indices:RIBBON_INDICES};
 }

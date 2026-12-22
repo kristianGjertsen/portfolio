@@ -13,7 +13,7 @@ interface PageView { id: number; location: Location; orientation: Orientation; s
 interface Journey {
   from: PageView; to: PageView; next: PageHistory; direction: -1 | 1; start: number | null;
 }
-const DURATION = 760;
+const DURATION = 620;
 const ease = (t: number) => t * t * t * (10 + t * (-15 + 6 * t));
 function load(path: string) {
   try { return restoreHistory(sessionStorage.getItem(HISTORY_KEY), path); }
