@@ -84,7 +84,7 @@ function ProjectPage() {
   return (
     <Layout className="relative min-h-screen bg-paper text-ink">
       <section className="mx-auto w-full max-w-6xl px-6 pt-12 pb-10">
-        <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl">
+        <h1 className=" text-4xl sm:text-5xl lg:text-6xl">
           {t("title")}
         </h1>
       </section>

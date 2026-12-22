@@ -1,6 +1,5 @@
 import { useTranslation } from "react-i18next";
 
-import PageButton from "../../components/elements/PageButton";
 import Layout from "../../components/elements/Layout";
 import { GlassArc, type GlassArcConfig } from "../../components/glass-arc";
 import glassArcConfig from "./glassArcConfig.json";
@@ -21,7 +20,6 @@ const fallbackLayerStyle = {
 
 function FrontPage({ startIntro = true }: FrontPageProps) {
     const { t } = useTranslation("home");
-    const tagline = t("tagline");
 
     return (
         <Layout
@@ -46,47 +44,15 @@ function FrontPage({ startIntro = true }: FrontPageProps) {
                         </>
                     }
                     heroContent={
-                        <div className="flex w-full max-w-2xl flex-col items-center">
-                            {tagline ? (
-                                <p className="mb-6 text-xs uppercase tracking-[0.4em] text-ink/60">
-                                    {tagline}
-                                </p>
-                            ) : null}
-
-                            <h1 className="text-5xl tracking-[-0.02em] sm:text-6xl lg:text-7xl">
+                        <div className="flex w-full flex-col items-center">
+                            <h1 className="text-6xl sm:text-6xl lg:text-[100px]" >
                                 {t("title")}
                             </h1>
 
-                            <p className="mt-4 max-w-xl text-lg text-ink/80">
+                            <p className="mt-4 max-w-xl text-xl text-ink/80">
                                 {t("description")}
                             </p>
 
-                            <div className="mt-8 grid w-full grid-cols-2 gap-3 min-[520px]:grid-cols-4 sm:gap-4">
-                                <PageButton
-                                    to="/projects"
-                                    variant="white"
-                                    label={t("cta_project")}
-                                    className="!min-w-0 !px-3"
-                                />
-                                <PageButton
-                                    to="/about"
-                                    variant="white"
-                                    label={t("cta_about")}
-                                    className="!min-w-0 !px-3"
-                                />
-                                <PageButton
-                                    to="/cv"
-                                    variant="white"
-                                    label="CV"
-                                    className="!min-w-0 !px-3"
-                                />
-                                <PageButton
-                                    to="/contact"
-                                    variant="white"
-                                    label={t("cta_contact")}
-                                    className="!min-w-0 !px-3"
-                                />
-                            </div>
                         </div>
                     }
                 />
