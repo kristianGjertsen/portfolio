@@ -1,4 +1,5 @@
 export interface GlassArcConfig {
+ orientation:1|-1;
  blueStrength:number;
  goldStrength:number;
  punch:number;

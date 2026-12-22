@@ -1,3 +1,5 @@
+import { useContext, useEffect } from "react";
+import { PageTransitionContext } from "../../components/page-transitions/context";
 import { useTranslation } from "react-i18next";
 
 import Layout from "../../components/elements/Layout";
@@ -20,6 +22,14 @@ const fallbackLayerStyle = {
 
 function FrontPage({ startIntro = true }: FrontPageProps) {
     const { t } = useTranslation("home");
+    const shared = useContext(PageTransitionContext);
+    useEffect(() => { if (shared && startIntro) shared.startIntro(); }, [shared, startIntro]);
+    const hero = (
+        <div className="flex w-full flex-col items-center">
+            <h1 className="text-6xl sm:text-6xl lg:text-[100px]">{t("title")}</h1>
+            <p className="mt-4 max-w-xl text-xl text-ink/80">{t("description")}</p>
+        </div>
+    );
 
     return (
         <Layout
@@ -28,7 +38,7 @@ function FrontPage({ startIntro = true }: FrontPageProps) {
             hideFooter
         >
             <div className="h-full">
-                <GlassArc
+                {shared ? <div className="shared-hero"><div className="ga-title">{hero}</div></div> : <GlassArc
                     config={GLASS_ARC_CONFIG}
                     startIntro={startIntro}
                     fallback={
@@ -43,19 +53,8 @@ function FrontPage({ startIntro = true }: FrontPageProps) {
                             />
                         </>
                     }
-                    heroContent={
-                        <div className="flex w-full flex-col items-center">
-                            <h1 className="text-6xl sm:text-6xl lg:text-[100px]" >
-                                {t("title")}
-                            </h1>
-
-                            <p className="mt-4 max-w-xl text-xl text-ink/80">
-                                {t("description")}
-                            </p>
-
-                        </div>
-                    }
-                />
+                    heroContent={hero}
+                />}
             </div>
         </Layout>
     );

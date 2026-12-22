@@ -1,4 +1,5 @@
 export const DEFAULT_CONFIG=Object.freeze({
+ orientation:1,
  blueStrength:2.5,
  goldStrength:0.7,
  punch:1.09,
@@ -48,6 +49,7 @@ export const CONTROLS=[
 ];
 export function normalizeConfig(input={}){
  const result={...DEFAULT_CONFIG};
+ result.orientation=input.orientation===-1?-1:1;
  for(const {key,min,max} of CONTROLS){const value=input[key];if(typeof value==='number'&&Number.isFinite(value))result[key]=Math.max(min,Math.min(max,value));}
  result.mouseMode=Math.round(result.mouseMode);
  return result;

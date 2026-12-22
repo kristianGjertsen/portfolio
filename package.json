@@ -4,6 +4,8 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "test:glass-arc": "node --test src/components/glass-arc/*.test.js",
+    "test:transitions": "node --test src/components/page-transitions/*.test.js src/components/glass-arc/ribbon.test.js",
     "generate-projects": "node scripts/generate-projects.mjs",
     "dev": "vite",
     "build": "npm run generate-projects && tsc -b && vite build"

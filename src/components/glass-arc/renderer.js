@@ -1,6 +1,7 @@
-import {geometry,blueBoost,LAYERS,INDICES,LAYER_FLOATS} from './geometry.js';
+import {geometry,connectedGeometry,connectedSeamX,blueBoost,LAYERS,INDICES,LAYER_FLOATS,CONNECTED_INDICES,CONNECTED_LAYER_FLOATS} from './geometry.js';
 import {fullVS,meshVS,depthFS,backFS,backgroundFS,finalFS,frontFS,copyFS,resampleFS,fxaaFS} from './shaders.js';
 import {normalizeConfig} from './config.js';
+import {ribbonGeometry,travelDistance,RIBBON_FLOATS,RIBBON_INDICES} from './ribbon.js';
 
 const MAX_INTERNAL_PIXELS=8.3e6;
 
@@ -21,7 +22,9 @@ const VERTEX_RING=3;
 const RESOLUTION_KEYS=['maxPixelRatio','supersampling','msaaSamples','adaptiveResolution'];
 const clamp01=x=>Math.max(0,Math.min(1,x)),ease=x=>{x=clamp01(x);return x*x*(3-2*x);};
 
-export function mountGlassArc({canvas,stage,config:initialConfig,holdIntro=false,onStatus=()=>{},onStats=()=>{}}){
+export function mountGlassArc({canvas,stage,config:initialConfig,holdIntro=false,connectedPreview=false,routeBackground=false,onFrame=()=>{},onStatus=()=>{},onStats=()=>{}}){
+ const meshIndices=routeBackground?RIBBON_INDICES:connectedPreview?CONNECTED_INDICES:INDICES,layerFloats=routeBackground?RIBBON_FLOATS:connectedPreview?CONNECTED_LAYER_FLOATS:LAYER_FLOATS;
+ let travel={orientation:initialConfig?.orientation===-1?-1:1,direction:0,progress:0},cameraX=0;
  let config=normalizeConfig(initialConfig),disposed=false,introHeld=Boolean(holdIntro),raf=0,clock=0,elapsed=0,intro=0,playing=true,prev=performance.now(),dirty=true;
  let drewLastFrame=false;
 
@@ -108,15 +111,15 @@ export function mountGlassArc({canvas,stage,config:initialConfig,holdIntro=false
 
 
 
- const vertexData=new Float32Array(LAYER_FLOATS*LAYERS.length);
- const meshes=LAYERS.map((_,i)=>({vertices:vertexData.subarray(i*LAYER_FLOATS,(i+1)*LAYER_FLOATS),indices:INDICES}));
+ const vertexData=new Float32Array(layerFloats*LAYERS.length);
+ const meshes=LAYERS.map((_,i)=>({vertices:vertexData.subarray(i*layerFloats,(i+1)*layerFloats),indices:meshIndices}));
  const quad=gl.createVertexArray(),ibo=gl.createBuffer();resources.vaos.push(quad);resources.buffers.push(ibo);
- gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,INDICES,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,null);
+ gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,meshIndices,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,null);
  const vertexRing=Array.from({length:VERTEX_RING},()=>{
   const vbo=gl.createBuffer();resources.buffers.push(vbo);
   gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,vertexData.byteLength,gl.DYNAMIC_DRAW);
   const vaos=LAYERS.map((_,i)=>{
-   const vao=gl.createVertexArray();resources.vaos.push(vao);const base=i*LAYER_FLOATS*4;
+   const vao=gl.createVertexArray();resources.vaos.push(vao);const base=i*layerFloats*4;
    gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vbo);
    gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,24,base);
    gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,24,base+12);
@@ -189,7 +192,7 @@ export function mountGlassArc({canvas,stage,config:initialConfig,holdIntro=false
  function bindTo(f,w,h){gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.viewport(0,0,w,h);}
  const bind=a=>bindTo(a?a.f:null,W,H);
  function fullscreen(p,source){gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.useProgram(p);if(source)tex(p,'scene',source.t,0);gl.bindVertexArray(quad);gl.drawArrays(gl.TRIANGLES,0,3);}
- function drawMesh(p,aspect,face,vao,depthFunc=gl.LESS){gl.enable(gl.DEPTH_TEST);gl.depthFunc(depthFunc);gl.enable(gl.CULL_FACE);gl.cullFace(face);gl.useProgram(p);vf(p,'aspect',aspect);gl.bindVertexArray(vao);gl.drawElements(gl.TRIANGLES,INDICES.length,gl.UNSIGNED_SHORT,0);}
+ function drawMesh(p,aspect,face,vao,depthFunc=gl.LESS){gl.enable(gl.DEPTH_TEST);gl.depthFunc(depthFunc);gl.enable(gl.CULL_FACE);gl.cullFace(face);gl.useProgram(p);vf(p,'aspect',aspect);vf(p,'cameraX',cameraX);gl.bindVertexArray(vao);gl.drawElements(gl.TRIANGLES,meshIndices.length,gl.UNSIGNED_SHORT,0);}
 
  function blit(fromF,toF,r){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,fromF);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,toF);scissor(r);gl.blitFramebuffer(r.x0,r.y0,r.x1,r.y1,r.x0,r.y0,r.x1,r.y1,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.bindFramebuffer(gl.READ_FRAMEBUFFER,null);}
 
@@ -197,7 +200,7 @@ export function mountGlassArc({canvas,stage,config:initialConfig,holdIntro=false
  function measureBoxes(aspect){
   for(let i=0;i<LAYERS.length;i++){
    const v=meshes[i].vertices,b=boxes[i];let lx=Infinity,hx=-Infinity,ly=Infinity,hy=-Infinity;
-   for(let k=0;k<v.length;k+=6){const x=v[k],y=v[k+1];if(x<lx)lx=x;if(x>hx)hx=x;if(y<ly)ly=y;if(y>hy)hy=y;}
+   for(let k=0;k<v.length;k+=6){const x=v[k]-cameraX,y=v[k+1];if(x<lx)lx=x;if(x>hx)hx=x;if(y<ly)ly=y;if(y>hy)hy=y;}
    b.x0=Math.max(0,Math.floor((lx/aspect+.5)*W)-2);b.x1=Math.min(W,Math.ceil((hx/aspect+.5)*W)+2);
    b.y0=Math.max(0,Math.floor((ly+.5)*H)-2);b.y1=Math.min(H,Math.ceil((hy+.5)*H)+2);
    if(b.x1<b.x0)b.x1=b.x0;if(b.y1<b.y0)b.y1=b.y0;
@@ -223,8 +226,23 @@ export function mountGlassArc({canvas,stage,config:initialConfig,holdIntro=false
 
  draw=()=>{
   resize();const aspect=W/H;let [src,dst,back]=scene;setBackFilter(back);bind(src);fullscreen(programs.bg,null);
+  const previewScale=connectedPreview?.9*aspect/(2.9*Math.max(aspect,1.7)):1;
+  cameraX=routeBackground&&travel.direction?travelDistance(aspect,travel.orientation,travel.direction)*travel.progress:0;
   if(!introHeld&&intro>.0001){
-   for(let i=0;i<LAYERS.length;i++)geometry(LAYERS[i],aspect,clock,config,meshes[i].vertices,pointer,intro);
+   if(routeBackground){
+    const cfg={...config,orientation:travel.orientation};
+    const worldPointer={...pointer,x:pointer.x+cameraX,trail:pointer.trail.map(p=>({...p,x:p.x+cameraX}))};
+    for(let i=0;i<LAYERS.length;i++)ribbonGeometry(LAYERS[i],aspect,clock,cfg,meshes[i].vertices,worldPointer);
+   }else if(connectedPreview){
+    // Static framing for the isolated geometry preview; no camera animation.
+    const origin=connectedSeamX(aspect,clock,config);
+    const worldPointer={...pointer,x:pointer.x/previewScale+origin,y:pointer.y/previewScale,
+     trail:pointer.trail.map(p=>({...p,x:p.x/previewScale+origin,y:p.y/previewScale}))};
+    for(let i=0;i<LAYERS.length;i++){
+     const v=connectedGeometry(LAYERS[i],aspect,clock,config,meshes[i].vertices,worldPointer).vertices;
+     for(let at=0;at<v.length;at+=6){v[at]=(v[at]-origin)*previewScale;v[at+1]*=previewScale;v[at+2]*=previewScale;}
+    }
+   }else for(let i=0;i<LAYERS.length;i++)geometry(LAYERS[i],aspect,clock,config,meshes[i].vertices,pointer,intro);
    measureBoxes(aspect);full.x1=W;full.y1=H;
    const slot=vertexRing[ringSlot];ringSlot=(ringSlot+1)%VERTEX_RING;
    gl.bindBuffer(gl.ARRAY_BUFFER,slot.vbo);gl.bufferSubData(gl.ARRAY_BUFFER,0,vertexData);
@@ -242,7 +260,7 @@ export function mountGlassArc({canvas,stage,config:initialConfig,holdIntro=false
     gl.clear(gl.DEPTH_BUFFER_BIT);
 
     gl.colorMask(false,false,false,false);drawMesh(programs.depth,aspect,gl.BACK,vao);gl.colorMask(true,true,true,true);
-    gl.useProgram(f);tex(f,'scene',src.t,0);tex(f,'back',back.t,1);tex(f,'backDepth',back.depthTex,2);v2(f,'resolution',W,H);vf(f,'ior',layer.core?1.49:1.46+.008*(i%4));vf(f,'thickness',layer.d);vf(f,'lightMode',0);vf(f,'layerId',i);vf(f,'materialMode',2);vf(f,'fade',1);
+    gl.useProgram(f);tex(f,'scene',src.t,0);tex(f,'back',back.t,1);tex(f,'backDepth',back.depthTex,2);v2(f,'resolution',W,H);vf(f,'ior',layer.core?1.49:1.46+.008*(i%4));vf(f,'thickness',layer.d*previewScale);vf(f,'lightMode',0);vf(f,'layerId',i);vf(f,'materialMode',2);vf(f,'fade',routeBackground?intro:1);
     vf(f,'blueStrength',config.blueStrength*blueBoost(aspect));
     for(const key of ['goldStrength','punch','chromeStrength','gloss','glassClarity','dispersion','specularAA','backFilter'])vf(f,key,config[key]);
     drawMesh(f,aspect,gl.BACK,vao,gl.EQUAL);
@@ -282,6 +300,9 @@ export function mountGlassArc({canvas,stage,config:initialConfig,holdIntro=false
   pointer.force+=(target.force-pointer.force)*(1-Math.exp(-dt*7));
   if(reduced.matches||(!target.force&&pointer.force<.0001))pointer.force=0;
   for(let i=0;i<pointer.trail.length;i++){const p=pointer.trail[i],lead=i?pointer.trail[i-1]:pointer;const a=1-Math.exp(-dt*18);p.x+=(lead.x-p.x)*a;p.y+=(lead.y-p.y)*a;p.force+=(lead.force-p.force)*a;if(reduced.matches)p.force=0;}
+  // Page content and camera advance on this same animation frame, including
+  // fallback mode. The idle clock never resets when a route changes.
+  onFrame(now);
   let drew=false;
   if(draw&&(animating||introRunning||interacting||dirty)){
    try{draw();drew=true;}
@@ -293,5 +314,5 @@ export function mountGlassArc({canvas,stage,config:initialConfig,holdIntro=false
   if(hasGL&&now-stats.lastReport>500){stats.lastReport=now;onStats(describe());}
  }
  raf=requestAnimationFrame(frame);
- return {setConfig,setPlaying(value){playing=Boolean(value);dirty=true;},startIntro(){if(!introHeld)return;introHeld=false;elapsed=0;dirty=true;},replay(){introHeld=false;elapsed=0;intro=0;dirty=true;},dispose(){if(disposed)return;disposed=true;cancelAnimationFrame(raf);events.abort();observer.disconnect();release();}};
+ return {setConfig,setTravel(next){travel={...next};dirty=true;},setPlaying(value){playing=Boolean(value);dirty=true;},startIntro(){if(!introHeld)return;introHeld=false;elapsed=0;dirty=true;},replay(){introHeld=false;elapsed=0;intro=0;dirty=true;},dispose(){if(disposed)return;disposed=true;cancelAnimationFrame(raf);events.abort();observer.disconnect();release();}};
 }

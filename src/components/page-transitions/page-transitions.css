@@ -1,0 +1,21 @@
+html.with-page-transitions { overflow: hidden; scrollbar-gutter: auto; }
+.with-page-transitions body { overflow: hidden; }
+.page-shell { height: 100dvh; display: flex; flex-direction: column; isolation: isolate; }
+.page-shell > header { flex-shrink: 0; }
+.page-viewport { position: relative; flex: 1; min-height: 0; overflow: hidden; background: linear-gradient(120deg,#edf7ff,#d5e1ed 60%,#e8e5eb); }
+.page-background { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.page-panel { position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+.page-shell[data-transition-direction="1"] .page-panel,
+.page-shell[data-transition-direction="-1"] .page-panel { will-change: transform; overflow-y: hidden; }
+.page-content { position: relative; min-height: 100%; height: 100%; }
+.page-content > .page-layout, .page-content .intro-page .page-layout { min-height: 100%; background: transparent; }
+.page-content .page-layout.h-\[100dvh\] { height: 100%; }
+.page-content .intro-page { min-height: 100%; height: 100%; }
+.page-content .intro-page > .relative, .page-content .intro-page > .relative > div { height: 100%; }
+.page-content .intro-overlay-content { min-height: 100%; }
+.shared-hero, .shared-hero .ga-title { height: 100%; }
+.page-panel h1 { text-shadow: 0 1px 22px #f6fbffb0; }
+.page-panel :is(h1, main)[tabindex="-1"]:focus { outline: none; }
+.page-fallback { position: absolute; inset: 0; height: 100%; background-repeat: no-repeat; background-size: 100% 100%; pointer-events: none; display: none; }
+.page-viewport[data-ga-mode="fallback"] .page-fallback { display: block; }
+@media (prefers-reduced-motion: reduce) { .page-panel { will-change: auto; } }

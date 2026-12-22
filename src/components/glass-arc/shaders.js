@@ -5,9 +5,9 @@ void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));uv=p;gl_
 export const meshVS=`#version 300 es
 precision highp float;
 layout(location=0)in vec3 position;layout(location=1)in vec3 normal;
-uniform float aspect;out vec3 P;out vec3 N;
+uniform float aspect,cameraX;out vec3 P;out vec3 N;
 invariant gl_Position;
-void main(){P=position;N=normal;gl_Position=vec4(2.*position.x/aspect,2.*position.y,-position.z,1.);}`;
+void main(){P=position-vec3(cameraX,0.,0.);N=normal;gl_Position=vec4(2.*P.x/aspect,2.*P.y,-P.z,1.);}`;
 export const depthFS=`#version 300 es
 precision highp float;
 out vec4 frag;
