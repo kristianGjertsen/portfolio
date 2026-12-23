@@ -7,6 +7,23 @@ html.with-page-transitions { overflow: hidden; scrollbar-gutter: auto; }
 .page-panel { position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; scroll-padding-top: var(--header-h); }
 .page-shell[data-transition-direction="1"] .page-panel,
 .page-shell[data-transition-direction="-1"] .page-panel { will-change: transform; overflow-y: hidden; }
+/* Content pages: the arc is softened behind the content column and stays sharp in
+   the margins, so it frames the content. The layer is fixed to the page view and
+   slides with its page during transitions. */
+.page-panel:not([data-page-path="/"])::before {
+  content: "";
+  position: sticky;
+  top: 0;
+  display: block;
+  height: 100dvh;
+  margin-bottom: -100dvh;
+  pointer-events: none;
+  background: linear-gradient(90deg,
+    rgb(238 242 245 / 0) max(0px, calc(50% - 38rem)),
+    rgb(238 242 245 / 0.6) max(1.5rem, calc(50% - 30rem)),
+    rgb(238 242 245 / 0.6) min(calc(100% - 1.5rem), calc(50% + 30rem)),
+    rgb(238 242 245 / 0) min(100%, calc(50% + 38rem)));
+}
 .page-content { position: relative; min-height: 100%; height: 100%; }
 .page-content > .page-layout, .page-content .intro-page .page-layout { min-height: 100%; background: transparent; padding-top: var(--header-h); }
 /* The hero stays centred on the whole scene, like the arc behind it. */
