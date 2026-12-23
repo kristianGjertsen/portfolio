@@ -2,11 +2,12 @@ import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
-// Plain uppercase links; a thin line slides in under the active page.
+// Plain uppercase links; a thin line slides in under the active page. The line
+// hangs below the text without padding, so the text stays centred in the header.
 const linkClass = (isActive: boolean) =>
   [
-    "relative whitespace-nowrap pb-2 transition-colors duration-300 hover:text-ink",
-    "after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-ink/55 after:origin-left after:transition-transform after:duration-300",
+    "relative whitespace-nowrap transition-colors duration-300 hover:text-ink",
+    "after:absolute after:inset-x-0 after:-bottom-2 after:h-[2px] after:bg-ink/55 after:origin-left after:transition-transform after:duration-300",
     isActive ? "text-ink after:scale-x-100" : "text-ink/75 after:scale-x-0 hover:after:scale-x-100",
   ].join(" ");
 
@@ -51,8 +52,8 @@ function Header() {
 
   return (
     <header data-site-header className="site-header absolute inset-x-0 top-0 z-50 flex h-[var(--header-h)] items-center justify-between px-6 text-ink sm:px-12 drop">
-      <Link to="/" aria-label="Kristian Gjertsen" className="text-[2rem] font-semibold leading-none tracking-tight">
-        KG    
+      <Link to="/" aria-label="Kristian Gjertsen" className="text-[1.5rem] font-semibold leading-none tracking-tight">
+        Kristian Gjertsen 
       </Link>
 
       {/* Desktop */}
