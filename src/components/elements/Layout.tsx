@@ -1,12 +1,10 @@
 import type { ReactNode } from "react";
-import Header from "../pageSections/Header";
 import Footer from "../pageSections/Footer";
 
 type LayoutProps = {
   children: ReactNode;
   className?: string;
   mainClassName?: string;
-  hideHeader?: boolean;
   hideFooter?: boolean;
 };
 
@@ -14,13 +12,10 @@ function Layout({
   children,
   className = "",
   mainClassName = "",
-  hideHeader = false,
   hideFooter = false,
 }: LayoutProps) {
   return (
-    <div className={`${className}`}>
-      {!hideHeader && <Header />}
-
+    <div className={`page-layout ${className}`}>
       <main className={`flex-1 ${mainClassName}`}>
         {children}
       </main>

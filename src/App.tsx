@@ -7,18 +7,9 @@ import ProjectPage from './Pages/ProjectPage/ProjectPage'
 import CvPage from './Pages/Cv/Cv'
 import FrontPageError from './Pages/FrontPage/FrontPageError'
 import About from './Pages/About/About'
+import PageTransitions from './components/page-transitions/PageTransitions'
 
 import "./locales/i18n"
-
-function ScrollToTop() {
-  const { pathname } = useLocation()
-
-  useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [pathname])
-
-  return null
-}
 
 function MetaUpdater() {
   const { pathname } = useLocation()
@@ -111,17 +102,20 @@ function MetaUpdater() {
 function App() {
   return (
     <>
-      <ScrollToTop />
       <MetaUpdater />
-      <Routes>
-        <Route element={<IntroanimationPage />} path="/" />
-        <Route element={<ProjectPage />} path="/projects" />
-        <Route element={<ContactPage />} path="/contact" />
-        <Route element={<CvPage />} path="/cv" />
-        <Route element={<About />} path="/about" />
-        {/* Mulighet for å se error-siden direkte; finnes ikke knapp for dette på nettsiden */}
-        <Route element={<FrontPageError />} path="/errorSite" />
-      </Routes>
+      <PageTransitions>
+        {location => (
+          <Routes location={location}>
+            <Route element={<IntroanimationPage />} path="/" />
+            <Route element={<ProjectPage />} path="/projects" />
+            <Route element={<ContactPage />} path="/contact" />
+            <Route element={<CvPage />} path="/cv" />
+            <Route element={<About />} path="/about" />
+            {/* Direkte tilgang til error-siden uten lenke i navigasjonen. */}
+            <Route element={<FrontPageError />} path="/errorSite" />
+          </Routes>
+        )}
+      </PageTransitions>
     </>
   )
 }
