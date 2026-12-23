@@ -1,6 +1,7 @@
-import {geometry,blueBoost,LAYERS,INDICES,LAYER_FLOATS} from './geometry.js';
+import {blueBoost,LAYERS} from './geometry.js';
 import {fullVS,meshVS,depthFS,backFS,backgroundFS,finalFS,frontFS,copyFS,resampleFS,fxaaFS} from './shaders.js';
 import {normalizeConfig} from './config.js';
+import {ribbonGeometry,travelDistance,RIBBON_FLOATS,RIBBON_INDICES} from './ribbon.js';
 
 const MAX_INTERNAL_PIXELS=8.3e6;
 
@@ -18,32 +19,26 @@ const PERF_TRIM=2;
 
 const VERTEX_RING=3;
 
-const RESOLUTION_KEYS=['maxPixelRatio','supersampling','msaaSamples','adaptiveResolution'];
 const clamp01=x=>Math.max(0,Math.min(1,x)),ease=x=>{x=clamp01(x);return x*x*(3-2*x);};
 
-export function mountGlassArc({canvas,stage,config:initialConfig,holdIntro=false,onStatus=()=>{},onStats=()=>{}}){
- let config=normalizeConfig(initialConfig),disposed=false,introHeld=Boolean(holdIntro),raf=0,clock=0,elapsed=0,intro=0,playing=true,prev=performance.now(),dirty=true;
+export function mountGlassArc({canvas,stage,config:initialConfig,holdIntro=false,onFrame=()=>{}}){
+ const meshIndices=RIBBON_INDICES,layerFloats=RIBBON_FLOATS,config=normalizeConfig(initialConfig);
+ let travel={orientation:config.orientation,direction:0,progress:0},cameraX=0;
+ let disposed=false,introHeld=Boolean(holdIntro),raf=0,clock=0,elapsed=0,intro=0,prev=performance.now(),dirty=true;
  let drewLastFrame=false;
 
  let quality=0,lastStepDown=-Infinity,configuredRatio=1;const perf={warmup:PERF_WARMUP*2,times:new Float64Array(PERF_WINDOW),frames:0,fastWindows:0};
- const stats={fps:0,lastReport:0};
  const reduced=matchMedia('(prefers-reduced-motion: reduce)'),events=new AbortController(),opts={signal:events.signal};
- let draw=null,release=()=>{},hasGL=false,describe=()=>'';
- const pointer={x:0,y:0,force:0,trail:Array.from({length:8},()=>({x:0,y:0,force:0}))},target={x:0,y:0,force:0};
+ let draw=null,release=()=>{},hasGL=false;
+ const pointer={x:0,y:0,force:0},target={x:0,y:0,force:0};
  const setMode=mode=>{stage.dataset.gaMode=mode;};
- function setConfig(next){
-  const before=config;config=normalizeConfig(next);
-  if(RESOLUTION_KEYS.some(k=>config[k]!==before[k])){quality=0;perf.warmup=PERF_WARMUP*2;perf.frames=0;perf.fastWindows=0;}
-  dirty=true;
- }
- setConfig(config);
  function stopPointer(){target.force=0;dirty=true;}
  function onPointer(event){
   if(event.pointerType==='touch'||reduced.matches){stopPointer();return;}
   const rect=stage.getBoundingClientRect();if(!rect.height)return;
   target.x=(event.clientX-rect.left-rect.width*.5)/rect.height;
   target.y=(rect.height*.5-(event.clientY-rect.top))/rect.height;
-  if(!target.force&&!pointer.force){pointer.x=target.x;pointer.y=target.y;for(const p of pointer.trail){p.x=target.x;p.y=target.y;p.force=0;}}
+  if(!target.force&&!pointer.force){pointer.x=target.x;pointer.y=target.y;}
   target.force=1;dirty=true;
  }
  stage.addEventListener('pointermove',onPointer,opts);
@@ -69,7 +64,6 @@ export function mountGlassArc({canvas,stage,config:initialConfig,holdIntro=false
  }
  function trackFrame(ms,now){
   if(ms<=0||ms>250)return;
-  stats.fps=stats.fps?stats.fps*.9+100/ms:1000/ms;
   if(!config.adaptiveResolution)return;
   if(perf.warmup>0){perf.warmup--;return;}
   perf.times[perf.frames++]=ms;
@@ -95,7 +89,7 @@ export function mountGlassArc({canvas,stage,config:initialConfig,holdIntro=false
  const supportedSamples=[...(gl.getInternalformatParameter(gl.RENDERBUFFER,gl.RGBA16F,gl.SAMPLES)||[])].sort((a,b)=>b-a);
  const resources={programs:[],buffers:[],vaos:[]};
 
- let scene=[],msaa=null,inter=null,ldr=null,W=0,H=0,OW=0,OH=0,samples=0,capped=false,msaaFailed=false,layoutKey='';
+ let scene=[],msaa=null,inter=null,ldr=null,W=0,H=0,OW=0,OH=0,msaaFailed=false,layoutKey='';
  function removeTarget(a){if(!a)return;gl.deleteFramebuffer(a.f);if(a.t)gl.deleteTexture(a.t);if(a.depthTex)gl.deleteTexture(a.depthTex);for(const rb of a.rbs??[])gl.deleteRenderbuffer(rb);}
  function removeTargets(){for(const a of scene)removeTarget(a);removeTarget(msaa);removeTarget(inter);removeTarget(ldr);scene=[];msaa=inter=ldr=null;}
  release=()=>{removeTargets();for(const p of resources.programs)gl.deleteProgram(p);for(const b of resources.buffers)gl.deleteBuffer(b);for(const v of resources.vaos)gl.deleteVertexArray(v);resources.programs=[];resources.buffers=[];resources.vaos=[];};
@@ -108,15 +102,15 @@ export function mountGlassArc({canvas,stage,config:initialConfig,holdIntro=false
 
 
 
- const vertexData=new Float32Array(LAYER_FLOATS*LAYERS.length);
- const meshes=LAYERS.map((_,i)=>({vertices:vertexData.subarray(i*LAYER_FLOATS,(i+1)*LAYER_FLOATS),indices:INDICES}));
+ const vertexData=new Float32Array(layerFloats*LAYERS.length);
+ const meshes=LAYERS.map((_,i)=>({vertices:vertexData.subarray(i*layerFloats,(i+1)*layerFloats),indices:meshIndices}));
  const quad=gl.createVertexArray(),ibo=gl.createBuffer();resources.vaos.push(quad);resources.buffers.push(ibo);
- gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,INDICES,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,null);
+ gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,meshIndices,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,null);
  const vertexRing=Array.from({length:VERTEX_RING},()=>{
   const vbo=gl.createBuffer();resources.buffers.push(vbo);
   gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,vertexData.byteLength,gl.DYNAMIC_DRAW);
   const vaos=LAYERS.map((_,i)=>{
-   const vao=gl.createVertexArray();resources.vaos.push(vao);const base=i*LAYER_FLOATS*4;
+   const vao=gl.createVertexArray();resources.vaos.push(vao);const base=i*layerFloats*4;
    gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vbo);
    gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,24,base);
    gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,24,base+12);
@@ -170,18 +164,17 @@ export function mountGlassArc({canvas,stage,config:initialConfig,holdIntro=false
   if(ow>maxSize||oh>maxSize){const k=maxSize/Math.max(ow,oh);ow=Math.max(2,Math.round(ow*k));oh=Math.max(2,Math.round(oh*k));}
   const n=pickSamples(config.msaaSamples);
 
-  let ratio=configuredRatio=baseRatio(n);capped=ratio<Math.min(dpr,config.maxPixelRatio)*config.supersampling;
+  let ratio=configuredRatio=baseRatio(n);
   if(config.adaptiveResolution)ratio*=QUALITY_STEPS[quality];
   let w=Math.max(2,Math.round(cw*ratio)),h=Math.max(2,Math.round(ch*ratio));
-  if(w>maxSize||h>maxSize){const k=maxSize/Math.max(w,h);w=Math.max(2,Math.round(w*k));h=Math.max(2,Math.round(h*k));capped=true;}
+  if(w>maxSize||h>maxSize){const k=maxSize/Math.max(w,h);w=Math.max(2,Math.round(w*k));h=Math.max(2,Math.round(h*k));}
   const needInter=(w!==ow||h!==oh)&&config.resampleFilter>=.5,needLdr=config.fxaa>=.5;
   const key=[w,h,ow,oh,n,needInter,needLdr].join();
   if(key===layoutKey)return;
   layoutKey=key;removeTargets();W=w;H=h;OW=canvas.width=ow;OH=canvas.height=oh;
 
   scene=[makeTexture(w,h,{depth:!n}),makeTexture(w,h,{depth:!n}),makeBackTarget(w,h)];
-  samples=0;
-  if(n){msaa=makeMultisample(w,h,n);if(msaa)samples=n;else{msaaFailed=true;layoutKey='';resize();return;}}
+  if(n){msaa=makeMultisample(w,h,n);if(!msaa){msaaFailed=true;layoutKey='';resize();return;}}
   if(needInter)inter=makeTexture(ow,h);
   if(needLdr)ldr=makeTexture(ow,oh,{format:gl.RGBA8,type:gl.UNSIGNED_BYTE});
   backDirty=null;
@@ -189,7 +182,7 @@ export function mountGlassArc({canvas,stage,config:initialConfig,holdIntro=false
  function bindTo(f,w,h){gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.viewport(0,0,w,h);}
  const bind=a=>bindTo(a?a.f:null,W,H);
  function fullscreen(p,source){gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.useProgram(p);if(source)tex(p,'scene',source.t,0);gl.bindVertexArray(quad);gl.drawArrays(gl.TRIANGLES,0,3);}
- function drawMesh(p,aspect,face,vao,depthFunc=gl.LESS){gl.enable(gl.DEPTH_TEST);gl.depthFunc(depthFunc);gl.enable(gl.CULL_FACE);gl.cullFace(face);gl.useProgram(p);vf(p,'aspect',aspect);gl.bindVertexArray(vao);gl.drawElements(gl.TRIANGLES,INDICES.length,gl.UNSIGNED_SHORT,0);}
+ function drawMesh(p,aspect,face,vao,depthFunc=gl.LESS){gl.enable(gl.DEPTH_TEST);gl.depthFunc(depthFunc);gl.enable(gl.CULL_FACE);gl.cullFace(face);gl.useProgram(p);vf(p,'aspect',aspect);vf(p,'cameraX',cameraX);gl.bindVertexArray(vao);gl.drawElements(gl.TRIANGLES,meshIndices.length,gl.UNSIGNED_SHORT,0);}
 
  function blit(fromF,toF,r){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,fromF);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,toF);scissor(r);gl.blitFramebuffer(r.x0,r.y0,r.x1,r.y1,r.x0,r.y0,r.x1,r.y1,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.bindFramebuffer(gl.READ_FRAMEBUFFER,null);}
 
@@ -197,7 +190,7 @@ export function mountGlassArc({canvas,stage,config:initialConfig,holdIntro=false
  function measureBoxes(aspect){
   for(let i=0;i<LAYERS.length;i++){
    const v=meshes[i].vertices,b=boxes[i];let lx=Infinity,hx=-Infinity,ly=Infinity,hy=-Infinity;
-   for(let k=0;k<v.length;k+=6){const x=v[k],y=v[k+1];if(x<lx)lx=x;if(x>hx)hx=x;if(y<ly)ly=y;if(y>hy)hy=y;}
+   for(let k=0;k<v.length;k+=6){const x=v[k]-cameraX,y=v[k+1];if(x<lx)lx=x;if(x>hx)hx=x;if(y<ly)ly=y;if(y>hy)hy=y;}
    b.x0=Math.max(0,Math.floor((lx/aspect+.5)*W)-2);b.x1=Math.min(W,Math.ceil((hx/aspect+.5)*W)+2);
    b.y0=Math.max(0,Math.floor((ly+.5)*H)-2);b.y1=Math.min(H,Math.ceil((hy+.5)*H)+2);
    if(b.x1<b.x0)b.x1=b.x0;if(b.y1<b.y0)b.y1=b.y0;
@@ -223,8 +216,10 @@ export function mountGlassArc({canvas,stage,config:initialConfig,holdIntro=false
 
  draw=()=>{
   resize();const aspect=W/H;let [src,dst,back]=scene;setBackFilter(back);bind(src);fullscreen(programs.bg,null);
+  cameraX=travel.direction?travelDistance(aspect,travel.direction)*travel.progress:0;
   if(!introHeld&&intro>.0001){
-   for(let i=0;i<LAYERS.length;i++)geometry(LAYERS[i],aspect,clock,config,meshes[i].vertices,pointer,intro);
+   const cfg={...config,orientation:travel.orientation},worldPointer={...pointer,x:pointer.x+cameraX};
+   for(let i=0;i<LAYERS.length;i++)ribbonGeometry(LAYERS[i],aspect,clock,cfg,meshes[i].vertices,worldPointer);
    measureBoxes(aspect);full.x1=W;full.y1=H;
    const slot=vertexRing[ringSlot];ringSlot=(ringSlot+1)%VERTEX_RING;
    gl.bindBuffer(gl.ARRAY_BUFFER,slot.vbo);gl.bufferSubData(gl.ARRAY_BUFFER,0,vertexData);
@@ -242,7 +237,7 @@ export function mountGlassArc({canvas,stage,config:initialConfig,holdIntro=false
     gl.clear(gl.DEPTH_BUFFER_BIT);
 
     gl.colorMask(false,false,false,false);drawMesh(programs.depth,aspect,gl.BACK,vao);gl.colorMask(true,true,true,true);
-    gl.useProgram(f);tex(f,'scene',src.t,0);tex(f,'back',back.t,1);tex(f,'backDepth',back.depthTex,2);v2(f,'resolution',W,H);vf(f,'ior',layer.core?1.49:1.46+.008*(i%4));vf(f,'thickness',layer.d);vf(f,'lightMode',0);vf(f,'layerId',i);vf(f,'materialMode',2);vf(f,'fade',1);
+    gl.useProgram(f);tex(f,'scene',src.t,0);tex(f,'back',back.t,1);tex(f,'backDepth',back.depthTex,2);v2(f,'resolution',W,H);vf(f,'ior',layer.core?1.49:1.46+.008*(i%4));vf(f,'thickness',layer.d);vf(f,'layerId',i);vf(f,'fade',intro);
     vf(f,'blueStrength',config.blueStrength*blueBoost(aspect));
     for(const key of ['goldStrength','punch','chromeStrength','gloss','glassClarity','dispersion','specularAA','backFilter'])vf(f,key,config[key]);
     drawMesh(f,aspect,gl.BACK,vao,gl.EQUAL);
@@ -253,15 +248,9 @@ export function mountGlassArc({canvas,stage,config:initialConfig,holdIntro=false
   }
   present(src);
  };
- describe=()=>{
-  const scale=(W/Math.max(1,canvas.clientWidth)).toFixed(2);
-  return [`Intern ${W}×${H} (${scale}x)`,`ut ${OW}×${OH}`,samples?`MSAA ${samples}x`:(config.msaaSamples>=2?'MSAA ikke støttet':'MSAA av'),
-   config.adaptiveResolution?`adaptiv ${Math.round(QUALITY_STEPS[quality]*100)} %`:null,capped?'begrenset av minnebudsjett':null,
-   stats.fps?`${Math.round(stats.fps)} fps`:null].filter(Boolean).join(' · ');
- };
- function contextLost(e){e.preventDefault();hasGL=false;draw=null;canvas.style.visibility='hidden';setMode('fallback');onStatus('WebGL-kontekst mistet. Last inn siden på nytt.');}
- canvas.addEventListener('webglcontextlost',contextLost,opts);hasGL=true;canvas.style.visibility='visible';setMode('webgl');onStatus('WebGL 2 · HDR Hybrid');
- }catch(e){release();draw=null;canvas.style.visibility='hidden';setMode('fallback');onStatus('Statisk fallback: '+(e.message||e));}
+ function contextLost(e){e.preventDefault();hasGL=false;draw=null;canvas.style.visibility='hidden';setMode('fallback');}
+ canvas.addEventListener('webglcontextlost',contextLost,opts);hasGL=true;canvas.style.visibility='visible';setMode('webgl');
+ }catch{release();draw=null;canvas.style.visibility='hidden';setMode('fallback');}
 
  function frame(now){
   if(disposed)return;raf=requestAnimationFrame(frame);
@@ -275,23 +264,24 @@ export function mountGlassArc({canvas,stage,config:initialConfig,holdIntro=false
   if(!still&&!introHeld&&intro<1)elapsed+=dt;
   const introRunning=!still&&!introHeld&&intro<1;
   intro=still||!hasGL?1:ease(elapsed/config.introDuration);
-  const animating=playing&&!still&&!introHeld&&config.idleSpeed>0&&config.idleAmount>0;
+  const animating=!still&&!introHeld&&config.idleSpeed>0&&config.idleAmount>0;
   if(animating)clock+=dt*config.idleSpeed;
-  const interacting=pointer.force>0||target.force>0||(config.mouseMode!==0&&pointer.trail.some(p=>p.force>.0001));
+  const interacting=pointer.force>0||target.force>0;
   for(const axis of ['x','y'])pointer[axis]+=(target[axis]-pointer[axis])*(1-Math.exp(-dt*10));
   pointer.force+=(target.force-pointer.force)*(1-Math.exp(-dt*7));
   if(reduced.matches||(!target.force&&pointer.force<.0001))pointer.force=0;
-  for(let i=0;i<pointer.trail.length;i++){const p=pointer.trail[i],lead=i?pointer.trail[i-1]:pointer;const a=1-Math.exp(-dt*18);p.x+=(lead.x-p.x)*a;p.y+=(lead.y-p.y)*a;p.force+=(lead.force-p.force)*a;if(reduced.matches)p.force=0;}
+  // Page content and camera advance on this same animation frame, including
+  // fallback mode. The idle clock never resets when a route changes.
+  onFrame(now);
   let drew=false;
   if(draw&&(animating||introRunning||interacting||dirty)){
    try{draw();drew=true;}
-   catch(e){draw=null;hasGL=false;canvas.style.visibility='hidden';setMode('fallback');release();onStatus('Statisk fallback: '+(e.message||e));}
+   catch{draw=null;hasGL=false;canvas.style.visibility='hidden';setMode('fallback');release();}
   }
 
   if(drew&&drewLastFrame)trackFrame(frameMs,now);
   drewLastFrame=drew;dirty=false;
-  if(hasGL&&now-stats.lastReport>500){stats.lastReport=now;onStats(describe());}
  }
  raf=requestAnimationFrame(frame);
- return {setConfig,setPlaying(value){playing=Boolean(value);dirty=true;},startIntro(){if(!introHeld)return;introHeld=false;elapsed=0;dirty=true;},replay(){introHeld=false;elapsed=0;intro=0;dirty=true;},dispose(){if(disposed)return;disposed=true;cancelAnimationFrame(raf);events.abort();observer.disconnect();release();}};
+ return {setTravel(next){travel={...next};dirty=true;},startIntro(){if(!introHeld)return;introHeld=false;elapsed=0;dirty=true;},dispose(){if(disposed)return;disposed=true;cancelAnimationFrame(raf);events.abort();observer.disconnect();release();}};
 }

@@ -1,4 +1,5 @@
 export const DEFAULT_CONFIG=Object.freeze({
+ orientation:1,
  blueStrength:2.5,
  goldStrength:0.7,
  punch:1.09,
@@ -7,7 +8,6 @@ export const DEFAULT_CONFIG=Object.freeze({
  glassClarity:1.8,
  dispersion:0.011,
  ribbonWidth:1,
- mouseMode:0,
  mouseStrength:1,
  mouseRadius:0.4,
  idleAmount:1,
@@ -22,33 +22,33 @@ export const DEFAULT_CONFIG=Object.freeze({
  specularAA:1,
  fxaa:0
 });
-export const CONTROLS=[
- {key:'blueStrength',label:'Blåtoner',min:0,max:2.5,step:.01,group:'Materiale'},
- {key:'goldStrength',label:'Gull / champagne',min:0,max:2.5,step:.05,group:'Materiale'},
- {key:'punch',label:'Kontrast / punch',min:.65,max:1.65,step:.01,group:'Materiale'},
- {key:'chromeStrength',label:'Krom',min:0,max:2.5,step:.05,group:'Materiale'},
- {key:'gloss',label:'Refleksjonslys',min:.45,max:1.8,step:.01,group:'Materiale'},
- {key:'glassClarity',label:'Klarhet',min:.3,max:1.8,step:.05,group:'Materiale'},
- {key:'dispersion',label:'Fargebrytning',min:0,max:.018,step:.001,group:'Materiale'},
- {key:'ribbonWidth',label:'Båndbredde',min:.65,max:1.2,step:.05,group:'Form og mus'},
- {key:'mouseMode',label:'Musemodus',min:0,max:4,step:1,group:'Form og mus'},
- {key:'mouseStrength',label:'Musestyrke',min:0,max:1.6,step:.05,group:'Form og mus'},
- {key:'mouseRadius',label:'Museradius',min:.08,max:.40,step:.001,group:'Form og mus'},
- {key:'idleAmount',label:'Idle-bevegelse',min:0,max:2,step:.05,group:'Animasjon'},
- {key:'idleSpeed',label:'Idle-hastighet',min:0,max:2,step:.05,group:'Animasjon'},
- {key:'introDuration',label:'Intro (sek)',min:.4,max:3,step:.05,group:'Animasjon'},
- {key:'msaaSamples',label:'MSAA (samples)',min:0,max:8,step:2,group:'Kantutjevning'},
- {key:'supersampling',label:'Supersampling',min:1,max:2.5,step:.25,group:'Kantutjevning'},
- {key:'specularAA',label:'Spekulær AA',min:0,max:2,step:.05,group:'Kantutjevning'},
- {key:'backFilter',label:'Filtrert bakside',min:0,max:1,step:1,toggle:true,group:'Kantutjevning'},
- {key:'resampleFilter',label:'Mitchell-skalering',min:0,max:1,step:1,toggle:true,group:'Kantutjevning'},
- {key:'fxaa',label:'FXAA',min:0,max:1,step:1,toggle:true,group:'Kantutjevning'},
- {key:'maxPixelRatio',label:'Render-DPR',min:.75,max:2,step:.05,group:'Ytelse'},
- {key:'adaptiveResolution',label:'Adaptiv oppløsning',min:0,max:1,step:1,toggle:true,group:'Ytelse'},
-];
+// Valid range for each numeric setting; values outside are clamped.
+const RANGES={
+ blueStrength:[0,2.5],
+ goldStrength:[0,2.5],
+ punch:[.65,1.65],
+ chromeStrength:[0,2.5],
+ gloss:[.45,1.8],
+ glassClarity:[.3,1.8],
+ dispersion:[0,.018],
+ ribbonWidth:[.65,1.2],
+ mouseStrength:[0,1.6],
+ mouseRadius:[.08,.40],
+ idleAmount:[0,2],
+ idleSpeed:[0,2],
+ introDuration:[.4,3],
+ msaaSamples:[0,8],
+ supersampling:[1,2.5],
+ specularAA:[0,2],
+ backFilter:[0,1],
+ resampleFilter:[0,1],
+ fxaa:[0,1],
+ maxPixelRatio:[.75,2],
+ adaptiveResolution:[0,1],
+};
 export function normalizeConfig(input={}){
  const result={...DEFAULT_CONFIG};
- for(const {key,min,max} of CONTROLS){const value=input[key];if(typeof value==='number'&&Number.isFinite(value))result[key]=Math.max(min,Math.min(max,value));}
- result.mouseMode=Math.round(result.mouseMode);
+ result.orientation=input.orientation===-1?-1:1;
+ for(const [key,[min,max]] of Object.entries(RANGES)){const value=input[key];if(typeof value==='number'&&Number.isFinite(value))result[key]=Math.max(min,Math.min(max,value));}
  return result;
 }
