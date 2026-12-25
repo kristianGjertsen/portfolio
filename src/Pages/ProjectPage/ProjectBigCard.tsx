@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import Button from "../../components/elements/Button";
@@ -47,29 +48,18 @@ function ProjectBigCard({ project, onClose }: ProjectBigCardProps) {
   );
 
   useEffect(() => {
-    const scrollY = window.scrollY;
-    const previousHtmlOverflow = document.documentElement.style.overflow;
-    const previousPaddingRight = document.body.style.paddingRight;
-    const previousOverflow = document.body.style.overflow;
-    const previousPosition = document.body.style.position;
-    const previousTop = document.body.style.top;
-    const previousWidth = document.body.style.width;
-    const scrollbarWidth =
-      window.innerWidth - document.documentElement.clientWidth;
+    // Pages scroll inside .page-panel (see PageTransitions), not on the body.
+    const panels = [...document.querySelectorAll<HTMLElement>(".page-panel")];
+    const previousOverflows = panels.map((panel) => panel.style.overflow);
     const activeElement = document.activeElement;
 
     if (activeElement instanceof HTMLElement) {
       activeElement.blur();
     }
 
-    document.documentElement.style.overflow = "hidden";
-    document.body.style.overflow = "hidden";
-    document.body.style.position = "fixed";
-    document.body.style.top = `-${scrollY}px`;
-    document.body.style.width = "100%";
-    if (scrollbarWidth > 0) {
-      document.body.style.paddingRight = `${scrollbarWidth}px`;
-    }
+    panels.forEach((panel) => {
+      panel.style.overflow = "hidden";
+    });
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -80,20 +70,17 @@ function ProjectBigCard({ project, onClose }: ProjectBigCardProps) {
     window.addEventListener("keydown", onKeyDown);
 
     return () => {
-      document.documentElement.style.overflow = previousHtmlOverflow;
-      document.body.style.overflow = previousOverflow;
-      document.body.style.paddingRight = previousPaddingRight;
-      document.body.style.position = previousPosition;
-      document.body.style.top = previousTop;
-      document.body.style.width = previousWidth;
+      panels.forEach((panel, index) => {
+        panel.style.overflow = previousOverflows[index];
+      });
       window.removeEventListener("keydown", onKeyDown);
-      window.scrollTo(0, scrollY);
     };
   }, [onClose]);
 
-  return (
+  // Portal: the transform on .page-panel would otherwise anchor "fixed" to the panel.
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center overscroll-contain bg-ink/65 p-4 sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center overscroll-contain bg-ink/65 p-4 text-ink sm:p-6"
       onClick={onClose}
       role="presentation"
     >
@@ -212,7 +199,8 @@ function ProjectBigCard({ project, onClose }: ProjectBigCardProps) {
           </footer>
         ) : null}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 
