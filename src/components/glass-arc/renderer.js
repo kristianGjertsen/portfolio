@@ -21,10 +21,10 @@ const VERTEX_RING=3;
 
 const clamp01=x=>Math.max(0,Math.min(1,x)),ease=x=>{x=clamp01(x);return x*x*(3-2*x);};
 
-export function mountGlassArc({canvas,stage,config:initialConfig,holdIntro=false,onFrame=()=>{}}){
+export function mountGlassArc({canvas,stage,config:initialConfig,onFrame=()=>{}}){
  const meshIndices=RIBBON_INDICES,layerFloats=RIBBON_FLOATS,config=normalizeConfig(initialConfig);
  let travel={orientation:config.orientation,direction:0,progress:0},cameraX=0;
- let disposed=false,introHeld=Boolean(holdIntro),raf=0,clock=0,elapsed=0,intro=0,prev=performance.now(),dirty=true;
+ let disposed=false,raf=0,clock=0,elapsed=0,intro=0,prev=performance.now(),dirty=true;
  let drewLastFrame=false;
 
  let quality=0,lastStepDown=-Infinity,configuredRatio=1;const perf={warmup:PERF_WARMUP*2,times:new Float64Array(PERF_WINDOW),frames:0,fastWindows:0};
@@ -217,7 +217,7 @@ export function mountGlassArc({canvas,stage,config:initialConfig,holdIntro=false
  draw=()=>{
   resize();const aspect=W/H;let [src,dst,back]=scene;setBackFilter(back);bind(src);fullscreen(programs.bg,null);
   cameraX=travel.direction?travelDistance(aspect,travel.direction)*travel.progress:0;
-  if(!introHeld&&intro>.0001){
+  if(intro>.0001){
    const cfg={...config,orientation:travel.orientation},worldPointer={...pointer,x:pointer.x+cameraX};
    for(let i=0;i<LAYERS.length;i++)ribbonGeometry(LAYERS[i],aspect,clock,cfg,meshes[i].vertices,worldPointer);
    measureBoxes(aspect);full.x1=W;full.y1=H;
@@ -260,13 +260,14 @@ export function mountGlassArc({canvas,stage,config:initialConfig,holdIntro=false
   const rect=stage.getBoundingClientRect();
   if(!stage.offsetHeight||rect.bottom<=0||rect.top>=window.innerHeight){drewLastFrame=false;return;}
 
-  const still=reduced.matches;
-  if(!still&&!introHeld&&intro<1)elapsed+=dt;
-  const introRunning=!still&&!introHeld&&intro<1;
+  // Set while a modal covers the page: keep the last image, skip the redraws.
+  const still=reduced.matches,paused=stage.dataset.gaPaused==='true';
+  if(!still&&!paused&&intro<1)elapsed+=dt;
+  const introRunning=!still&&!paused&&intro<1;
   intro=still||!hasGL?1:ease(elapsed/config.introDuration);
-  const animating=!still&&!introHeld&&config.idleSpeed>0&&config.idleAmount>0;
+  const animating=!still&&!paused&&config.idleSpeed>0&&config.idleAmount>0;
   if(animating)clock+=dt*config.idleSpeed;
-  const interacting=pointer.force>0||target.force>0;
+  const interacting=!paused&&(pointer.force>0||target.force>0);
   for(const axis of ['x','y'])pointer[axis]+=(target[axis]-pointer[axis])*(1-Math.exp(-dt*10));
   pointer.force+=(target.force-pointer.force)*(1-Math.exp(-dt*7));
   if(reduced.matches||(!target.force&&pointer.force<.0001))pointer.force=0;
@@ -283,5 +284,5 @@ export function mountGlassArc({canvas,stage,config:initialConfig,holdIntro=false
   drewLastFrame=drew;dirty=false;
  }
  raf=requestAnimationFrame(frame);
- return {setTravel(next){travel={...next};dirty=true;},startIntro(){if(!introHeld)return;introHeld=false;elapsed=0;dirty=true;},dispose(){if(disposed)return;disposed=true;cancelAnimationFrame(raf);events.abort();observer.disconnect();release();}};
+ return {setTravel(next){travel={...next};dirty=true;},dispose(){if(disposed)return;disposed=true;cancelAnimationFrame(raf);events.abort();observer.disconnect();release();}};
 }
