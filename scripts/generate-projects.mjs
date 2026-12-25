@@ -1,9 +1,13 @@
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import sharp from "sharp";
 
 const OWNER = "kristianGjertsen";
 const PROJECT_CONFIG_PATH = "portfolio/project.json";
+// Wide enough for the large project card on retina screens.
+const MAX_IMAGE_WIDTH = 1600;
+const WEBP_QUALITY = 80;
 const GENERATED_IMAGE_DIR = "public/generated-project-images";
 const GENERATED_PROJECTS_PATH =
   "src/Pages/ProjectPage/projects.generated.json";
@@ -227,12 +231,11 @@ function getRelativeImagePath(img, repoName) {
   return normalized;
 }
 
-function getGeneratedImageName(project, repo, imagePath) {
-  const extension = path.extname(imagePath) || ".img";
+function getGeneratedImageName(project, repo) {
   const safeRepoName = repo.name.replace(/[^a-zA-Z0-9_-]+/g, "-");
   const safeProjectId = project.id.replace(/[^a-zA-Z0-9_-]+/g, "-");
 
-  return `${safeRepoName}-${safeProjectId}${extension}`.toLowerCase();
+  return `${safeRepoName}-${safeProjectId}.webp`.toLowerCase();
 }
 
 async function downloadImage(repo, project) {
@@ -259,8 +262,16 @@ async function downloadImage(repo, project) {
     throw new Error(`${repo.full_name}: image portfolio/${imagePath} is empty`);
   }
 
-  const generatedImageName = getGeneratedImageName(project, repo, imagePath);
-  await writeFile(path.join(outputImageDir, generatedImageName), imageBuffer);
+  const generatedImageName = getGeneratedImageName(project, repo);
+  const optimizedImage = await sharp(imageBuffer)
+    .rotate()
+    .resize({ width: MAX_IMAGE_WIDTH, withoutEnlargement: true })
+    .webp({ quality: WEBP_QUALITY })
+    .toBuffer();
+  await writeFile(path.join(outputImageDir, generatedImageName), optimizedImage);
+  console.log(
+    `${repo.full_name}: image ${Math.round(imageBuffer.length / 1024)} KB -> ${Math.round(optimizedImage.length / 1024)} KB`
+  );
 
   return `/generated-project-images/${generatedImageName}`;
 }
