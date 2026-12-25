@@ -1,11 +1,10 @@
 import { Route, Routes, useLocation } from 'react-router-dom'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import IntroanimationPage from './Pages/IntroAnimation/IntroanimationPage'
+import FrontPage from './Pages/FrontPage/FrontPage'
 import ContactPage from './Pages/ContactPage/Contact'
 import ProjectPage from './Pages/ProjectPage/ProjectPage'
 import CvPage from './Pages/Cv/Cv'
-import FrontPageError from './Pages/FrontPage/FrontPageError'
 import About from './Pages/About/About'
 import PageTransitions from './components/page-transitions/PageTransitions'
 
@@ -60,9 +59,6 @@ function MetaUpdater() {
       '/test3': {
         title: `${t('home:title')} - Test 3`,
       },
-      '/errorSite': {
-        title: t('seo:error_title'),
-      },
     }
     const meta = metaByPath[pathname as keyof typeof metaByPath] ?? metaByPath['/']
     const canonicalUrl = `${siteUrl}${pathname === '/' ? '/' : pathname}`
@@ -106,13 +102,11 @@ function App() {
       <PageTransitions>
         {location => (
           <Routes location={location}>
-            <Route element={<IntroanimationPage />} path="/" />
+            <Route element={<FrontPage />} path="/" />
             <Route element={<ProjectPage />} path="/projects" />
             <Route element={<ContactPage />} path="/contact" />
             <Route element={<CvPage />} path="/cv" />
             <Route element={<About />} path="/about" />
-            {/* Direkte tilgang til error-siden uten lenke i navigasjonen. */}
-            <Route element={<FrontPageError />} path="/errorSite" />
           </Routes>
         )}
       </PageTransitions>

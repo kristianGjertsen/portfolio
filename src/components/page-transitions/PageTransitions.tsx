@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useLocation, type Location } from 'react-router-dom';
 import Header from '../pageSections/Header';
-import { PageTransitionContext } from './context';
 import { HISTORY_KEY, restoreHistory, serializeHistory, visit, type PageHistory, type Orientation } from './history.js';
 import type { GlassArcController } from '../glass-arc/renderer.js';
 import config from '../../Pages/FrontPage/glassArcConfig.json';
@@ -35,10 +34,7 @@ export default function PageTransitions({ children }: { children: (location: Loc
   const controller = useRef<GlassArcController | null>(null);
   const journey = useRef<Journey | null>(null);
   const frame = useRef<(now: number) => void>(() => {});
-  const ready = useRef(location.pathname !== '/');
   const motion = useRef<MediaQueryList | null>(null);
-  const startIntro = useCallback(() => { ready.current = true; controller.current?.startIntro(); }, []);
-  const [context] = useState(() => ({ startIntro }));
 
   const focusPage = (view: PageView) => {
     const pane = panes.current.get(view.id);
@@ -92,9 +88,8 @@ export default function PageTransitions({ children }: { children: (location: Loc
     }
     const to: PageView = { id: ++sequence.current, location, orientation: next.state.orientation, scroll: next.state.tail.scroll };
     journey.current = { from: current, to, next: next.state, direction: next.direction, start: null };
-    startIntro();
     setViews([current, to]);
-  }, [location, views, startIntro]);
+  }, [location, views]);
 
   useLayoutEffect(() => {
     document.documentElement.classList.add('with-page-transitions');
@@ -118,7 +113,6 @@ export default function PageTransitions({ children }: { children: (location: Loc
       controller.current = mountGlassArc({
         stage: viewport.current, canvas: canvas.current,
         config: { ...config, orientation: history.current.orientation },
-        holdIntro: !ready.current,
         onFrame: now => frame.current(now),
       });
     }).catch(() => {
@@ -139,27 +133,25 @@ export default function PageTransitions({ children }: { children: (location: Loc
   }, []);
 
   return (
-    <PageTransitionContext.Provider value={context}>
-      <div className="page-shell" data-page-orientation={views[views.length - 1].orientation} data-transition-direction={journey.current?.direction ?? 0}>
-        <Header />
-        <div ref={viewport} className="page-viewport">
-          <canvas ref={canvas} className="page-background" aria-hidden="true" />
-          {views.map(view => {
-            const active = journey.current;
-            const incoming = active?.to.id === view.id;
-            return (
-              <div key={view.id} ref={element => { if (element) panes.current.set(view.id, element); else panes.current.delete(view.id); }}
-                className="page-panel" data-page-path={view.location.pathname}
-                inert={Boolean(active)} aria-hidden={active?.from.id === view.id || undefined}
-                style={{ transform: incoming ? `translate3d(${active!.direction * 100}%,0,0)` : 'translate3d(0,0,0)' }}
-                onScroll={event => { if (!journey.current) history.current.tail.scroll = event.currentTarget.scrollTop; }}>
-                <div className="page-fallback" aria-hidden="true" style={{ backgroundImage: `url(${lines}),url(${background})`, transform: `scaleX(${view.orientation})` }} />
-                <div className="page-content">{children(view.location)}</div>
-              </div>
-            );
-          })}
-        </div>
+    <div className="page-shell" data-page-orientation={views[views.length - 1].orientation} data-transition-direction={journey.current?.direction ?? 0}>
+      <Header />
+      <div ref={viewport} className="page-viewport">
+        <canvas ref={canvas} className="page-background" aria-hidden="true" />
+        {views.map(view => {
+          const active = journey.current;
+          const incoming = active?.to.id === view.id;
+          return (
+            <div key={view.id} ref={element => { if (element) panes.current.set(view.id, element); else panes.current.delete(view.id); }}
+              className="page-panel" data-page-path={view.location.pathname}
+              inert={Boolean(active)} aria-hidden={active?.from.id === view.id || undefined}
+              style={{ transform: incoming ? `translate3d(${active!.direction * 100}%,0,0)` : 'translate3d(0,0,0)' }}
+              onScroll={event => { if (!journey.current) history.current.tail.scroll = event.currentTarget.scrollTop; }}>
+              <div className="page-fallback" aria-hidden="true" style={{ backgroundImage: `url(${lines}),url(${background})`, transform: `scaleX(${view.orientation})` }} />
+              <div className="page-content">{children(view.location)}</div>
+            </div>
+          );
+        })}
       </div>
-    </PageTransitionContext.Provider>
+    </div>
   );
 }

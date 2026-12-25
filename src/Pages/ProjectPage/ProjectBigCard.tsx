@@ -51,6 +51,7 @@ function ProjectBigCard({ project, onClose }: ProjectBigCardProps) {
     // Pages scroll inside .page-panel (see PageTransitions), not on the body.
     const panels = [...document.querySelectorAll<HTMLElement>(".page-panel")];
     const previousOverflows = panels.map((panel) => panel.style.overflow);
+    const viewport = document.querySelector<HTMLElement>(".page-viewport");
     const activeElement = document.activeElement;
 
     if (activeElement instanceof HTMLElement) {
@@ -60,6 +61,8 @@ function ProjectBigCard({ project, onClose }: ProjectBigCardProps) {
     panels.forEach((panel) => {
       panel.style.overflow = "hidden";
     });
+    // Leave the GPU to the preview while the glass arc is covered.
+    if (viewport) viewport.dataset.gaPaused = "true";
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -73,6 +76,7 @@ function ProjectBigCard({ project, onClose }: ProjectBigCardProps) {
       panels.forEach((panel, index) => {
         panel.style.overflow = previousOverflows[index];
       });
+      if (viewport) delete viewport.dataset.gaPaused;
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [onClose]);
@@ -150,13 +154,13 @@ function ProjectBigCard({ project, onClose }: ProjectBigCardProps) {
                         </div>
                       </div>
                     </div>
-                  ) : null}
-
-                  <iframe
-                    className="h-full w-full bg-white"
-                    src={previewUrl}
-                    title={t("preview_title", { title: copy.title })}
-                  />
+                  ) : (
+                    <iframe
+                      className="h-full w-full bg-white"
+                      src={previewUrl}
+                      title={t("preview_title", { title: copy.title })}
+                    />
+                  )}
                 </>
               ) : (
                 <img

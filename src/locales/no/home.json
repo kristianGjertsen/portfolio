@@ -10,27 +10,6 @@
     "title": "Utvalgte prosjekter",
     "view_all": "Se alle prosjekter"
   },
-  "error": {
-    "tagline": "Prosjekter",
-    "title": "Kristian Gjertsen",
-    "description": "Informatikkstudent med fokus på design og frontend som lager tydelige og moderne nettsider.",
-    "cta_contact": "Kontakt",
-    "cta_project": "Prosjekter"
-  },
-  "intro": {
-    "model": "KI-modell 4.2",
-    "prompt_first": "Lag en porteføljeside for Kristian Gjertsen nå!",
-    "prompt_second": "hva er dette, få den til å se bra ut!!!",
-    "submitting": "Sender forespørsel...",
-    "loading_steps": [
-      "Genererer oppsett...",
-      "Bygger seksjoner...",
-      "Legger til stiler...",
-      "Ferdigstiller detaljer..."
-    ],
-    "launching": "Starter...",
-    "skip": "Hopp over intro"
-  },
   "story": {
     "about": "Om meg",
     "playground": "Fra idé til eksperiment",
