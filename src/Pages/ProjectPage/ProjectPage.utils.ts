@@ -1,7 +1,7 @@
-import builderImg from "../../assets/ProjectImages/Builder.png";
-import dotdageneImg from "../../assets/ProjectImages/dotdagene.png";
+import builderImg from "../../assets/ProjectImages/Builder.webp";
+import dotdageneImg from "../../assets/ProjectImages/dotdagene.webp";
 import noImg from "../../assets/ProjectImages/noimg.avif";
-import rotatePlatformImg from "../../assets/ProjectImages/RotatePlatform.png";
+import rotatePlatformImg from "../../assets/ProjectImages/RotatePlatform.webp";
 import fallbackProjectData from "./projects.json";
 import generatedProjectData from "./projects.generated.json";
 import type {

@@ -30,6 +30,8 @@ function ProjectSmallCard({ project, onOpen }: ProjectSmallCardProps) {
           className="max-h-full max-w-full rounded-lg"
           src={getProjectImageSrc(project.img)}
           alt={project.imgAlt ?? copy.title}
+          loading="lazy"
+          decoding="async"
           onError={(event) => {
             event.currentTarget.onerror = null;
             event.currentTarget.src = PROJECT_IMAGE_FALLBACK_SRC;
